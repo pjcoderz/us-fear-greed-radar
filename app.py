@@ -1,8 +1,14 @@
+import asyncio
 import io
 import json
+import math
 import os
 import random
+import struct
+import subprocess
+import tempfile
 import urllib.parse
+import wave
 import altair as alt
 import pandas as pd
 import qrcode
@@ -23,7 +29,7 @@ COUNTER_PATH = os.path.join("data", "visitor_count.txt")
 AUDIO_PATH = os.path.join("data", "daily_brief.mp3")
 
 GITHUB_REPO_URL = "https://github.com/pjcoderz/us-fear-greed-radar"
-APP_BRIEF_URL = "https://us-fear-greed-radar.streamlit.app/?view=brief"
+APP_BRIEF_URL = "https://tinyurl.com/4scx4u6y"
 
 # 請將下方 8 行替換為執行 Google Apps Script 後「執行紀錄」印出的實際內容
 GOOGLE_FORM_ACTION_URL = "https://docs.google.com/forms/d/e/YOUR_FORM_ID/formResponse"
@@ -119,6 +125,7 @@ I18N = {
         "brief_audio_title": "🔊 聽 1 分鐘「登、登、登」語音結論",
         "brief_audio_pending": "⏳ 語音檔將於下一次 GitHub Actions 更新時自動產生，下方先為您呈現今日 1 分鐘語音播報內容：",
         "brief_download_btn": "⬇️ 一鍵下載戰情圖卡 (PNG 存檔檢驗)",
+        "brief_copy_btn": "📋 一鍵複製文案與連結",
         "brief_copy_title": "📄 完整可編輯分享文案",
         "no_data": "⚠️ 尚未產生資料檔，請先至 GitHub Actions 手動執行一次 Update Fear & Greed Data。",
         "academic_md": (
@@ -208,6 +215,7 @@ I18N = {
         "brief_audio_title": "🔊 Play 1-Min Audio Brief",
         "brief_audio_pending": "⏳ Audio MP3 will be generated on the next GitHub Actions run. Here is today's 1-minute brief:",
         "brief_download_btn": "⬇️ Download Radar Card (PNG)",
+        "brief_copy_btn": "📋 Copy Text & Link",
         "brief_copy_title": "📄 Editable Share Caption",
         "no_data": "⚠️ No dataset found yet. Please run Update Fear & Greed Data in GitHub Actions first.",
         "academic_md": (
@@ -261,7 +269,7 @@ I18N = {
         "card2_ext": "極値：最小 {min_v:.2f} / 最大 {max_v:.2f}（現在恐怖パーセンタイル {pct:.0f}%）",
         "card3_title": "3. AAII 個人投資家弱気比率 ({date})",
         "card3_sub": "強気 {bull}% / 中立 {neut}%（強弱スプレッド {spread}%）<br>極端な弱気補正：<b>+{bonus}%</b>",
-        "card3_ext": "極値：最小 {min_v:.1f}% / 最大 {max_v:.1f}%（現在弱気パーセンタイル {pct:.0f}%）",
+        "card3_ext": "極値：最小 {min_v:.1f}% / 最大 {max_v:.1f}（現在弱気パーセンタイル {pct:.0f}%）",
         "bearish_unit": "弱気",
         "lights": {
             "cnn": {"green": "🟢 極度の恐怖 (買い点灯)", "yellow": "🟡 恐怖警戒", "red": "🔴 中立・強欲"},
@@ -296,6 +304,7 @@ I18N = {
         "brief_audio_title": "🔊 1分で結論を聴く（音声ブリーフ）",
         "brief_audio_pending": "⏳ 次回の GitHub Actions 実行後に音声 MP3 が生成されます。",
         "brief_download_btn": "⬇️ 戦情カード (PNG) をダウンロード",
+        "brief_copy_btn": "📋 テキストとURLをコピー",
         "brief_copy_title": "📄 SNS投稿用テキスト",
         "no_data": "⚠️ データファイルが未生成です。先に GitHub Actions から Update Fear & Greed Data を実行してください。",
         "academic_md": (
@@ -385,6 +394,133 @@ def load_cjk_font(size):
     return ImageFont.load_default()
 
 
+def build_dengdengdeng_chime_wav(wav_path):
+    """合成開頭清脆『登、登、登』三連音提示音效"""
+    sample_rate = 24000
+    notes = [(523.25, 0.22), (659.25, 0.22), (783.99, 0.36)]
+    gap_sec = 0.06
+    frames = bytearray()
+
+    for freq, dur in notes:
+        total_samples = int(sample_rate * dur)
+        for i in range(total_samples):
+            t = i / sample_rate
+            env = min(1.0, i / (sample_rate * 0.015)) * math.exp(-3.2 * t)
+            val = 0.45 * env * (
+                math.sin(2 * math.pi * freq * t)
+                + 0.25 * math.sin(2 * math.pi * freq * 2 * t)
+            )
+            sample_int = max(-32767, min(32767, int(val * 32767)))
+            frames.extend(struct.pack("<h", sample_int))
+        for _ in range(int(sample_rate * gap_sec)):
+            frames.extend(struct.pack("<h", 0))
+
+    with wave.open(wav_path, "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(sample_rate)
+        wf.writeframes(bytes(frames))
+
+
+def build_brief_scripts(payload):
+    """回傳 (主講稿, 專業快速財經警語)"""
+    g_cnt = payload["lights"]["green_count"]
+    cnn_val = payload["cnn"]["score"]
+    vix_val = payload["vix"]["vix"]
+    aaii_val = payload["aaii"]["bearish"]
+    win_126 = payload["win_rates"]["126D"]["final_win_rate"]
+    sp_avg = payload["win_rates"]["126D"]["sp_avg_ret"]
+    sp_dd = payload.get("sp500", {}).get("drawdown_pct", 0.0)
+
+    if g_cnt >= 3:
+        action_line = "三盞逆向綠燈已經全面亮起，歷史上屬於中長線均值回歸的高勝率區間，適合依紀律分批布局。"
+    elif g_cnt == 2:
+        action_line = "目前已經亮起兩盞綠燈，恐慌正在累積但尚未全面投降，建議分批試單，不急著一次重壓。"
+    elif g_cnt == 1:
+        action_line = "目前只有單燈初亮，局部情緒開始緊繃，先列入觀察清單、保留現金彈性即可。"
+    else:
+        action_line = "目前三盞燈都還沒亮起，市場情緒相對冷靜，維持原本節奏，不追高也不急著猜底。"
+
+    main_script = (
+        f"這裡是等燈燈美股逆向雷達，今天，你的燈亮了嗎？"
+        f"新聞在賣驚嚇，數據在算機率，別猜底，等燈燈。"
+        f"最新掃描結果，三大情緒指標共亮起 {g_cnt} 盞綠燈。"
+        f"CNN 恐慌與貪婪指數 {cnn_val}，VIX 波動率 {vix_val}，AAII 散戶看空比例 {aaii_val}%；"
+        f"標普五百指數目前距離歷史前高回檔 {abs(sp_dd):.1f}%。"
+        f"以六個月持有週期來看，歷史相似條件上漲勝率 {win_126}%，平均報酬 {sp_avg:+.1f}%。"
+        f"{action_line}"
+        f"我們不帶風向，我們分享趨勢；認同就分享，讓更多人站在你這邊。"
+        f"記下網址，每天搶先收到最新資訊。今天燈號就到這裡，登登燈，我們下次亮燈見。"
+    )
+
+    disclaimer_script = (
+        "本節目內容僅供行為財務學與歷史數據研究參考，不構成任何投資買賣建議，投資人應獨立判斷並自負風險。"
+    )
+    return main_script, disclaimer_script
+
+
+@st.cache_data(show_spinner=False)
+def synthesize_brief_audio_bytes(date_key, g_cnt, cnn_val, vix_val, aaii_val, win_126, sp_avg, sp_dd):
+    """前端即時合成（登、登、登 ＋ 主講稿 ＋ 快速警語）MP3 位元組"""
+    try:
+        import edge_tts
+
+        dummy_payload = {
+            "lights": {"green_count": g_cnt},
+            "cnn": {"score": cnn_val},
+            "vix": {"vix": vix_val},
+            "aaii": {"bearish": aaii_val},
+            "win_rates": {"126D": {"final_win_rate": win_126, "sp_avg_ret": sp_avg}},
+            "sp500": {"drawdown_pct": sp_dd},
+        }
+        main_script, disclaimer_script = build_brief_scripts(dummy_payload)
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            chime_wav = os.path.join(tmpdir, "chime.wav")
+            main_mp3 = os.path.join(tmpdir, "main.mp3")
+            disc_mp3 = os.path.join(tmpdir, "disclaimer.mp3")
+            out_mp3 = os.path.join(tmpdir, "out.mp3")
+            build_dengdengdeng_chime_wav(chime_wav)
+
+            async def _run_tts():
+                comm_main = edge_tts.Communicate(main_script, voice="zh-TW-HsiaoChenNeural", rate="+4%")
+                await comm_main.save(main_mp3)
+                comm_disc = edge_tts.Communicate(disclaimer_script, voice="zh-TW-HsiaoChenNeural", rate="+28%")
+                await comm_disc.save(disc_mp3)
+
+            asyncio.run(_run_tts())
+
+            cmd = [
+                "ffmpeg",
+                "-y",
+                "-i",
+                chime_wav,
+                "-i",
+                main_mp3,
+                "-i",
+                disc_mp3,
+                "-filter_complex",
+                "[0:a]aresample=24000,aformat=channel_layouts=mono[a0];[1:a]aresample=24000,aformat=channel_layouts=mono[a1];[2:a]aresample=24000,aformat=channel_layouts=mono[a2];[a0][a1][a2]concat=n=3:v=0:a=1[out]",
+                "-map",
+                "[out]",
+                "-codec:a",
+                "libmp3lame",
+                "-qscale:a",
+                "4",
+                out_mp3,
+            ]
+            res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            if res.returncode == 0 and os.path.exists(out_mp3) and os.path.getsize(out_mp3) > 1000:
+                with open(out_mp3, "rb") as f:
+                    return f.read()
+            if os.path.exists(main_mp3) and os.path.getsize(main_mp3) > 1000:
+                with open(main_mp3, "rb") as f:
+                    return f.read()
+    except Exception:
+        pass
+    return None
+
+
 def generate_dengdengdeng_poster_png(data):
     """生成 3:4 (1080x1440) 米白黑框＋亮黃螢光筆記風爆款圖卡（固定鎖定 6 個月 126D）"""
     w, h = 1080, 1440
@@ -409,7 +545,7 @@ def generate_dengdengdeng_poster_png(data):
     f_card_tag = load_cjk_font(28)
     f_slogan = load_cjk_font(36)
     f_footer_title = load_cjk_font(32)
-    f_footer_sub = load_cjk_font(23)
+    f_footer_sub = load_cjk_font(25)
 
     cnn = data["cnn"]
     vix = data["vix"]
@@ -526,7 +662,7 @@ def generate_dengdengdeng_poster_png(data):
     img.paste(qr_img, (88, fy0 + (fy1 - fy0 - qr_size) // 2))
 
     tx_x = 88 + qr_size + 32
-    draw.text((tx_x, fy0 + 24), "掃描 QR Code 或輸入網址開啟「等燈燈」快報：", font=f_footer_title, fill=ink)
+    draw.text((tx_x, fy0 + 24), "掃描 QR Code 或輸入短網址開啟「等燈燈」快報：", font=f_footer_title, fill=ink)
     draw.text((tx_x, fy0 + 76), APP_BRIEF_URL, font=f_footer_sub, fill=ink)
     draw.text((tx_x, fy0 + 120), "僅供行為財務學與投資情緒研究參考，非投資建議。", font=f_footer_sub, fill="#4B5563")
 
@@ -551,7 +687,7 @@ def build_brief_share_text(data):
         f"• CNN 恐慌貪婪：{cnn['score']:.1f}\n"
         f"• CBOE VIX：{vix['vix']:.1f}\n"
         f"• AAII 散戶看空：{aaii['bearish']:.1f}%\n"
-        f"新聞在賣驚嚇，數據在算機率——別猜底，等燈燈。\n"
+        f"我們不帶風向，我們分享趨勢；認同就分享，讓更多人站在你這邊。\n"
         f"👉 聽 1 分鐘語音＆下載戰情圖卡：{APP_BRIEF_URL}\n"
         f"#等燈燈 #美股 #行為財務學 #VIX #逆向投資（非投資建議）"
     )
@@ -1338,31 +1474,54 @@ with tab_dash:
 with tab_brief:
     st.subheader(t["brief_title"])
 
-    # 1. 置頂：60 秒「登、登、登」語音播放器
+    # 1. 置頂：60 秒「登、登、登」語音播放器（後端音檔優先，缺檔則前端即時合成）
     st.markdown(f"**{t['brief_audio_title']}**")
+    audio_bytes = None
     if os.path.exists(AUDIO_PATH) and os.path.getsize(AUDIO_PATH) > 1000:
         with open(AUDIO_PATH, "rb") as af:
-            st.audio(af.read(), format="audio/mp3")
+            audio_bytes = af.read()
     else:
+        stat_126_a = win_rates["126D"]
+        audio_bytes = synthesize_brief_audio_bytes(
+            date_key=str(data.get("updated_at", "")),
+            g_cnt=int(lights["green_count"]),
+            cnn_val=float(cnn["score"]),
+            vix_val=float(vix["vix"]),
+            aaii_val=float(aaii["bearish"]),
+            win_126=float(stat_126_a["final_win_rate"]),
+            sp_avg=float(stat_126_a["sp_avg_ret"]),
+            sp_dd=float(data.get("sp500", {}).get("drawdown_pct", 0.0)),
+        )
+
+    if audio_bytes:
+        st.audio(audio_bytes, format="audio/mp3")
+    else:
+        main_txt, disc_txt = build_brief_scripts(data)
         st.info(t["brief_audio_pending"])
+        st.caption(f"（音效：登、登、登）{main_txt} {disc_txt}")
 
     # 2. 中央：直接呈現「等燈燈」爆款戰情圖卡（固定 6 個月基準、含日期與滿版 QR Code）
     date_slug = str(data.get("updated_at", "")).split(" ")[0] or "latest"
     poster_bytes = generate_dengdengdeng_poster_png(data)
     st.image(poster_bytes, use_container_width=True)
 
-    # 3. 圖卡正下方：一鍵下載 ＋ 真剪貼簿一鍵複製按鈕 ＋ 各大社群分享列
+    # 3. 圖卡正下方：第一排等高對齊（下載 PNG ＋ 一鍵複製）＋ 第二排 8 顆滿版社群按鈕
     share_caption = build_brief_share_text(data)
     encoded_text = urllib.parse.quote(share_caption)
     encoded_url = urllib.parse.quote(APP_BRIEF_URL)
 
     threads_share_url = f"https://www.threads.net/intent/post?text={encoded_text}"
     fb_share_url = f"https://www.facebook.com/sharer/sharer.php?u={encoded_url}&quote={encoded_text}"
-    x_share_url = f"https://twitter.com/intent/tweet?text={encoded_text}"
     line_share_url = f"https://social-plugins.line.me/lineit/share?url={encoded_url}&text={encoded_text}"
+    x_share_url = f"https://twitter.com/intent/tweet?text={encoded_text}"
+    tg_share_url = f"https://t.me/share/url?url={encoded_url}&text={encoded_text}"
 
-    top_col1, top_col2 = st.columns(2)
-    with top_col1:
+    # 使用原生按鈕＋JS 剪貼簿同步器，確保第一排兩顆高度完全一致且左右撐滿
+    if "copy_clicked_tick" not in st.session_state:
+        st.session_state["copy_clicked_tick"] = 0
+
+    row1_c1, row1_c2 = st.columns(2, gap="medium")
+    with row1_c1:
         st.download_button(
             label=t["brief_download_btn"],
             data=poster_bytes,
@@ -1371,51 +1530,48 @@ with tab_brief:
             type="primary",
             use_container_width=True,
         )
-    with top_col2:
-        copy_html = f"""
-        <button id="copyBriefBtn" onclick="copyBriefText()" style="
-            width: 100%;
-            height: 38.4px;
-            background-color: #111827;
-            color: #FACC15;
-            border: 1.5px solid #111827;
-            border-radius: 8px;
-            font-weight: 700;
-            font-size: 15px;
-            cursor: pointer;
-        ">📋 一鍵複製文案與連結（IG / 抖音 / 群組貼上）</button>
+    with row1_c2:
+        if st.button(t["brief_copy_btn"], key="btn_copy_main", use_container_width=True):
+            st.session_state["copy_clicked_tick"] += 1
+            st.toast("✅ 已準備好分享文案與短網址，下方可直接貼上或開啟社群！", icon="📋")
+
+    # 8 顆滿版社群按鈕（4 格 × 2 列，每顆皆撐滿整欄寬度）
+    grid_row_a = st.columns(4, gap="small")
+    with grid_row_a[0]:
+        st.link_button("🧵 Threads", threads_share_url, use_container_width=True)
+    with grid_row_a[1]:
+        st.link_button("📘 Facebook", fb_share_url, use_container_width=True)
+    with grid_row_a[2]:
+        st.link_button("💬 LINE", line_share_url, use_container_width=True)
+    with grid_row_a[3]:
+        st.link_button("𝕏 X / Twitter", x_share_url, use_container_width=True)
+
+    grid_row_b = st.columns(4, gap="small")
+    with grid_row_b[0]:
+        if st.button("📸 Instagram (IG)", key="btn_ig", use_container_width=True):
+            st.session_state["copy_clicked_tick"] += 1
+            st.toast("📸 文案已同步！先下載圖卡再貼上 IG 發文即可。", icon="📸")
+    with grid_row_b[1]:
+        if st.button("🎵 抖音 / TikTok", key="btn_tt", use_container_width=True):
+            st.session_state["copy_clicked_tick"] += 1
+            st.toast("🎵 文案已同步！可至抖音／TikTok 貼上使用。", icon="🎵")
+    with grid_row_b[2]:
+        if st.button("📕 小紅書", key="btn_xhs", use_container_width=True):
+            st.session_state["copy_clicked_tick"] += 1
+            st.toast("📕 文案已同步！3:4 圖卡很適合發小紅書。", icon="📕")
+    with grid_row_b[3]:
+        st.link_button("✈️ Telegram", tg_share_url, use_container_width=True)
+
+    # 零高度剪貼簿寫入腳本（按下複製或 IG / 抖音 / 小紅書時自動寫入剪貼簿）
+    if st.session_state["copy_clicked_tick"] > 0:
+        clip_js = f"""
         <script>
-        function copyBriefText() {{
-            const text = {json.dumps(share_caption)};
-            navigator.clipboard.writeText(text).then(function() {{
-                const btn = document.getElementById('copyBriefBtn');
-                btn.innerText = '✅ 已複製！可直接去 IG / 抖音 / 群組貼上';
-                btn.style.backgroundColor = '#166534';
-                btn.style.color = '#FFFFFF';
-                setTimeout(function() {{
-                    btn.innerText = '📋 一鍵複製文案與連結（IG / 抖音 / 群組貼上）';
-                    btn.style.backgroundColor = '#111827';
-                    btn.style.color = '#FACC15';
-                }}, 3000);
-            }});
-        }}
+        navigator.clipboard.writeText({json.dumps(share_caption)}).catch(function(){{}});
         </script>
         """
-        st.components.v1.html(copy_html, height=46)
+        st.components.v1.html(clip_js, height=0)
 
-    s_col1, s_col2, s_col3, s_col4, s_col5 = st.columns(5)
-    with s_col1:
-        st.link_button("🧵 Threads", threads_share_url, use_container_width=True)
-    with s_col2:
-        st.link_button("📘 Facebook", fb_share_url, use_container_width=True)
-    with s_col3:
-        st.link_button("𝕏 X / Twitter", x_share_url, use_container_width=True)
-    with s_col4:
-        st.link_button("💬 LINE", line_share_url, use_container_width=True)
-    with s_col5:
-        st.link_button("📸 IG / 抖音", "https://www.instagram.com/", use_container_width=True)
-
-    st.caption(f"🔗 乾淨快報網址（可直接長按或點擊右側複製圖示）：`{APP_BRIEF_URL}`")
+    st.caption(f"🔗 短網址：`{APP_BRIEF_URL}`")
     with st.expander(t["brief_copy_title"], expanded=False):
         st.code(share_caption, language=None)
 
