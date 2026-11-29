@@ -4,6 +4,7 @@ import glob
 import json
 import math
 import os
+import shutil
 import smtplib
 import struct
 import subprocess
@@ -344,6 +345,19 @@ def build_dengdengdeng_chime_wav(wav_path):
         wf.writeframes(bytes(frames))
 
 
+def get_indicator_stage_labels(payload):
+    """回傳與圖卡一致的三指標階段評價標籤"""
+    lights = payload.get("lights", {})
+    cnn_lvl = lights.get("cnn_level", "yellow")
+    vix_lvl = lights.get("vix_level", "yellow")
+    aaii_lvl = lights.get("aaii_level", "yellow")
+
+    cnn_stage = "極度恐慌" if cnn_lvl == "green" else ("恐慌觀察" if cnn_lvl == "yellow" else "中性貪婪")
+    vix_stage = "恐慌噴出" if vix_lvl == "green" else ("波動升溫" if vix_lvl == "yellow" else "市場平靜")
+    aaii_stage = "散戶投降" if aaii_lvl == "green" else ("散戶偏空" if aaii_lvl == "yellow" else "偏多中性")
+    return cnn_stage, vix_stage, aaii_stage
+
+
 def build_brief_scripts(payload):
     """回傳 (主講稿, 專業快速財經警語)"""
     g_cnt = payload["lights"]["green_count"]
@@ -353,6 +367,8 @@ def build_brief_scripts(payload):
     win_126 = payload["win_rates"]["126D"]["final_win_rate"]
     sp_avg = payload["win_rates"]["126D"]["sp_avg_ret"]
     sp_dd = payload["sp500"]["drawdown_pct"]
+
+    cnn_stage, vix_stage, aaii_stage = get_indicator_stage_labels(payload)
 
     if g_cnt >= 3:
         action_line = "三盞逆向綠燈已經全面亮起，歷史上屬於中長線均值回歸的高勝率區間，適合依紀律分批布局。"
@@ -365,9 +381,11 @@ def build_brief_scripts(payload):
 
     main_script = (
         f"這裡是等燈燈美股逆向雷達，今天，你的燈亮了嗎？"
-        f"新聞在賣驚嚇，數據在算機率，別猜底，等燈燈。"
+        f"新聞在賣驚嚇，數據在算機率，別猜了，等燈燈。"
         f"最新掃描結果，三大情緒指標共亮起 {g_cnt} 盞綠燈。"
-        f"CNN 恐慌與貪婪指數 {cnn_val}，VIX 波動率 {vix_val}，AAII 散戶看空比例 {aaii_val}%；"
+        f"CNN 恐慌與貪婪指數 {cnn_val}，處於 {cnn_stage} 階段；"
+        f"VIX 波動率 {vix_val}，屬於 {vix_stage} 階段；"
+        f"AAII 散戶看空比例 {aaii_val}%，來到 {aaii_stage} 階段。"
         f"標普五百指數目前距離歷史前高回檔 {abs(sp_dd):.1f}%。"
         f"以六個月持有週期來看，歷史相似條件上漲勝率 {win_126}%，平均報酬 {sp_avg:+.1f}%。"
         f"{action_line}"
@@ -402,29 +420,31 @@ def generate_daily_brief_audio(payload):
 
             asyncio.run(_run_tts())
 
-            cmd = [
-                "ffmpeg",
-                "-y",
-                "-i",
-                chime_wav,
-                "-i",
-                main_mp3,
-                "-i",
-                disc_mp3,
-                "-filter_complex",
-                "[0:a]aresample=24000,aformat=channel_layouts=mono[a0];[1:a]aresample=24000,aformat=channel_layouts=mono[a1];[2:a]aresample=24000,aformat=channel_layouts=mono[a2];[a0][a1][a2]concat=n=3:v=0:a=1[out]",
-                "-map",
-                "[out]",
-                "-codec:a",
-                "libmp3lame",
-                "-qscale:a",
-                "4",
-                AUDIO_PATH,
-            ]
-            res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-            if res.returncode != 0 or not os.path.exists(AUDIO_PATH):
-                with open(main_mp3, "rb") as src_f, open(AUDIO_PATH, "wb") as dst_f:
-                    dst_f.write(src_f.read())
+            if not os.path.exists(main_mp3) or os.path.getsize(main_mp3) == 0:
+                raise RuntimeError("edge_tts produced empty main.mp3")
+
+            ffmpeg_bin = shutil.which("ffmpeg")
+            merged_ok = False
+            if ffmpeg_bin:
+                cmd = [
+                    ffmpeg_bin,
+                    "-y",
+                    "-i", chime_wav,
+                    "-i", main_mp3,
+                    "-i", disc_mp3,
+                    "-filter_complex",
+                    "[0:a]aresample=24000,aformat=channel_layouts=mono[a0];[1:a]aresample=24000,aformat=channel_layouts=mono[a1];[2:a]aresample=24000,aformat=channel_layouts=mono[a2];[a0][a1][a2]concat=n=3:v=0:a=1[out]",
+                    "-map", "[out]",
+                    "-codec:a", "libmp3lame",
+                    "-qscale:a", "4",
+                    AUDIO_PATH,
+                ]
+                res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+                merged_ok = (res.returncode == 0 and os.path.exists(AUDIO_PATH) and os.path.getsize(AUDIO_PATH) > 1000)
+
+            if not merged_ok:
+                shutil.copyfile(main_mp3, AUDIO_PATH)
+
         print(f"[INFO] Generated daily brief audio at {AUDIO_PATH}")
     except Exception as e:
         print(f"[WARN] generate_daily_brief_audio skipped: {e}")
@@ -563,4 +583,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
