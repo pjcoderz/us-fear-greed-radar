@@ -1,4 +1,5 @@
 import asyncio
+import datetime
 import io
 import json
 import math
@@ -33,15 +34,22 @@ GITHUB_REPO_URL = "https://github.com/pjcoderz/us-fear-greed-radar"
 CONTACT_FORM_URL = "https://forms.gle/cPhF8jTsEaycnrGdA"
 APP_BRIEF_URL = "https://tinyurl.com/4scx4u6y"
 
-# 下一輪調整再接上實際 Google Form 表單回應網址與 entry 欄位編號
-GOOGLE_FORM_ACTION_URL = "https://docs.google.com/forms/d/e/YOUR_FORM_ID/formResponse"
-ENTRY_UPDATED_AT = "entry.000001"
-ENTRY_LANG = "entry.000002"
-ENTRY_CNN = "entry.000003"
-ENTRY_VIX = "entry.000004"
-ENTRY_AAII = "entry.000005"
-ENTRY_EMOTION = "entry.000006"
-ENTRY_ACTION = "entry.000007"
+# 全新建表對應之 Google Form 提交網址與 14 個欄位 entry 編號
+GOOGLE_FORM_ACTION_URL = "https://docs.google.com/forms/d/e/1FAIpQLSdxa5tF6jrC5MfpoTq1hfWZsL7QlbocaH904YZuCBjlY8R8Kw/formResponse"
+ENTRY_DATA_UPDATED_AT = "entry.2007834422"
+ENTRY_SUBMITTED_AT_TW = "entry.1038895532"
+ENTRY_UI_LANG = "entry.2115794121"
+ENTRY_CNN_SCORE = "entry.745788636"
+ENTRY_CNN_LEVEL = "entry.879691721"
+ENTRY_VIX_VAL = "entry.1538113836"
+ENTRY_VIX_LEVEL = "entry.469396298"
+ENTRY_AAII_BEARISH = "entry.2001619914"
+ENTRY_AAII_LEVEL = "entry.1878214624"
+ENTRY_GREEN_LIGHTS_COUNT = "entry.5776640"
+ENTRY_SP500_DRAWDOWN_PCT = "entry.1442009453"
+ENTRY_WIN_RATE_126D = "entry.164236776"
+ENTRY_EMOTION_5PT = "entry.1658062715"
+ENTRY_ACTION_5PT = "entry.328618401"
 
 CUTE_ANIMALS = [
     ("🦫", "水豚", "Capybara", "カピバラ"),
@@ -587,7 +595,6 @@ def generate_dengdengdeng_poster_png(data):
     sp_dd = data.get("sp500", {}).get("drawdown_pct", 0.0)
     date_only = str(data.get("updated_at", "")).split(" ")[0]
 
-    # 1. 頂部膠囊標籤（含明確日期）
     top_text = f"等燈燈｜美股逆向情緒雷達 · 日期 {date_only}"
     tb = draw.textbbox((0, 0), top_text, font=f_pill)
     tw = tb[2] - tb[0]
@@ -596,7 +603,6 @@ def generate_dengdengdeng_poster_png(data):
     draw.rounded_rectangle([pill_x0, 44, pill_x0 + pill_w, 104], radius=30, fill=card_bg, outline=ink, width=4)
     draw.text((pill_x0 + 34, 56), top_text, font=f_pill, fill=ink)
 
-    # 2. 主標題兩行
     line1 = "【美股恐慌掃描】"
     line2 = f"6 個月歷史勝率 {win_pct}"
 
@@ -612,7 +618,6 @@ def generate_dengdengdeng_poster_png(data):
     draw.rectangle([x2 - 16, 248, x2 + w2 + 16, 310], fill=neon_yellow)
     draw.text((x2, 230), line2, font=f_h1, fill=ink)
 
-    # 3. 中央巨無霸核心數字便當盒
     mx0, my0, mx1, my1 = 64, 355, w - 64, 675
     draw.rounded_rectangle([mx0 + 10, my0 + 10, mx1 + 10, my1 + 10], radius=28, fill=ink)
     draw.rounded_rectangle([mx0, my0, mx1, my1], radius=28, fill=card_bg, outline=ink, width=5)
@@ -638,7 +643,6 @@ def generate_dengdengdeng_poster_png(data):
     db = draw.textbbox((0, 0), dd_str, font=f_sub_bold)
     draw.text((mx1 - 48 - (db[2] - db[0]), 535), dd_str, font=f_sub_bold, fill=ink)
 
-    # 4. 中下三格粗黑框便當盒（CNN / VIX / AAII）
     cnn_tag, vix_tag, aaii_tag = get_indicator_stage_labels(data)
     level_bg = {"green": green_pill, "yellow": neon_yellow, "red": red_pill}
     cards = [
@@ -668,7 +672,6 @@ def generate_dengdengdeng_poster_png(data):
         draw.rounded_rectangle([px0, cy0 + 250, px0 + pw, cy0 + 306], radius=28, fill=c_pill_bg, outline=ink, width=4)
         draw.text((px0 + 23, cy0 + 260), c_tag, font=f_card_tag, fill=ink)
 
-    # 5. 底部亮黃色金句橫幅
     sy0, sy1 = 1095, 1192
     draw.rounded_rectangle([64 + 8, sy0 + 8, w - 64 + 8, sy1 + 8], radius=20, fill=ink)
     draw.rounded_rectangle([64, sy0, w - 64, sy1], radius=20, fill=neon_yellow, outline=ink, width=5)
@@ -676,7 +679,6 @@ def generate_dengdengdeng_poster_png(data):
     bs = draw.textbbox((0, 0), slogan, font=f_slogan)
     draw.text(((w - (bs[2] - bs[0])) // 2, sy0 + 24), slogan, font=f_slogan, fill=ink)
 
-    # 6. 最底部滿版橫列：左側 QR Code ＋ 右側乾淨網址與免責聲明橫跨全幅
     fy0, fy1 = 1222, 1396
     draw.rounded_rectangle([64, fy0, w - 64, fy1], radius=20, fill=card_bg, outline=ink, width=4)
 
@@ -1418,6 +1420,8 @@ with tab_dash:
                 type="primary",
                 use_container_width=True,
             ):
+                tz_tw = datetime.timezone(datetime.timedelta(hours=8))
+                now_tw_str = datetime.datetime.now(tz_tw).strftime("%Y-%m-%d %H:%M:%S")
                 emo_payload = str(emo_score) + " | " + survey_texts["q1_opts"][emo_score]
                 act_payload = (
                     str(act_score)
@@ -1427,16 +1431,23 @@ with tab_dash:
                     + survey_texts["q2_opts"][act_score]
                 )
                 form_data = {
-                    ENTRY_UPDATED_AT: str(data.get("updated_at", "")),
-                    ENTRY_LANG: str(selected_lang),
-                    ENTRY_CNN: str(cnn["score"]),
-                    ENTRY_VIX: str(vix["vix"]),
-                    ENTRY_AAII: str(aaii["bearish"]),
-                    ENTRY_EMOTION: emo_payload,
-                    ENTRY_ACTION: act_payload,
+                    ENTRY_DATA_UPDATED_AT: str(data.get("updated_at", "")),
+                    ENTRY_SUBMITTED_AT_TW: now_tw_str,
+                    ENTRY_UI_LANG: str(selected_lang),
+                    ENTRY_CNN_SCORE: str(cnn["score"]),
+                    ENTRY_CNN_LEVEL: str(lights.get("cnn_level", "")),
+                    ENTRY_VIX_VAL: str(vix["vix"]),
+                    ENTRY_VIX_LEVEL: str(lights.get("vix_level", "")),
+                    ENTRY_AAII_BEARISH: str(aaii["bearish"]),
+                    ENTRY_AAII_LEVEL: str(lights.get("aaii_level", "")),
+                    ENTRY_GREEN_LIGHTS_COUNT: str(lights.get("green_count", "")),
+                    ENTRY_SP500_DRAWDOWN_PCT: str(data.get("sp500", {}).get("drawdown_pct", "")),
+                    ENTRY_WIN_RATE_126D: str(win_rates["126D"]["final_win_rate"]),
+                    ENTRY_EMOTION_5PT: emo_payload,
+                    ENTRY_ACTION_5PT: act_payload,
                 }
                 try:
-                    req_lib.post(GOOGLE_FORM_ACTION_URL, data=form_data, timeout=5)
+                    req_lib.post(GOOGLE_FORM_ACTION_URL, data=form_data, timeout=8)
                 except Exception:
                     pass
                 st.session_state["thank_animal"] = random.choice(CUTE_ANIMALS)
@@ -1543,111 +1554,4 @@ with tab_dash:
             target_color = "#334155" if bench_choice == 0 else "#7C3AED"
 
             bench_chart = build_parallel_index_chart(df_chart_src, target_col, target_label, target_color)
-            if bench_chart is not None:
-                st.altair_chart(bench_chart, use_container_width=True)
-                st.caption(t["bench_caption"])
-            else:
-                st.info(t["bench_pending"])
-
-# ================= 分頁二：⚡ 點這裡直接看結論（極簡懶人漏斗） =================
-with tab_brief:
-    st.subheader(t["brief_title"])
-    stat_126_b = win_rates["126D"]
-    g_cnt_b = int(lights["green_count"])
-    win_126_b = float(stat_126_b["final_win_rate"])
-
-    # 1. 置頂：高對比語音戰情室卡片（使用 st.container 包覆標題、引子與播放器本體）
-    with st.container(key="audio_pod_box", border=True):
-        pod_head_html = (
-            "<div class='audio-pod-badge'>" + t["brief_audio_badge"] + "</div>"
-            "<div class='audio-pod-title'>" + t["brief_audio_title"] + "</div>"
-            "<div class='audio-pod-sub'>" + t["brief_audio_sub"] + "</div>"
-            "<div class='audio-pod-lead'>" + t["brief_audio_lead"].format(g_cnt=g_cnt_b, win_126=win_126_b) + "</div>"
-        )
-        st.markdown(pod_head_html, unsafe_allow_html=True)
-
-        audio_bytes = None
-        if os.path.exists(AUDIO_PATH) and os.path.getsize(AUDIO_PATH) > 1000:
-            with open(AUDIO_PATH, "rb") as af:
-                audio_bytes = af.read()
-        else:
-            audio_bytes = synthesize_brief_audio_bytes(
-                date_key=str(data.get("updated_at", "")),
-                g_cnt=g_cnt_b,
-                cnn_lvl=str(lights.get("cnn_level", "yellow")),
-                vix_lvl=str(lights.get("vix_level", "yellow")),
-                aaii_lvl=str(lights.get("aaii_level", "yellow")),
-                cnn_val=float(cnn["score"]),
-                vix_val=float(vix["vix"]),
-                aaii_val=float(aaii["bearish"]),
-                win_126=win_126_b,
-                sp_avg=float(stat_126_b["sp_avg_ret"]),
-                sp_dd=float(data.get("sp500", {}).get("drawdown_pct", 0.0)),
-            )
-
-        if audio_bytes:
-            st.audio(audio_bytes, format="audio/mp3")
-        else:
-            main_txt, disc_txt = build_brief_scripts(data)
-            st.info(t["brief_audio_pending"])
-            st.caption(f"（音效：登、登、登）{main_txt} {disc_txt}")
-
-    # 2. 中央：呈現「等燈燈」3:4 戰情圖卡（固定 6 個月基準、含日期與 QR Code）
-    date_slug = str(data.get("updated_at", "")).split(" ")[0] or "latest"
-    poster_bytes = generate_dengdengdeng_poster_png(data)
-    st.image(poster_bytes, use_container_width=True)
-
-    # 3. 圖卡正下方：第一排等高對齊（下載 PNG ＋ 一鍵複製）＋ 第二排 4 顆精簡社群按鈕（X / LINE / Threads / Facebook）
-    share_caption = build_brief_share_text(data, lang=selected_lang)
-    encoded_text = urllib.parse.quote(share_caption)
-    encoded_url = urllib.parse.quote(APP_BRIEF_URL)
-
-    x_share_url = f"https://twitter.com/intent/tweet?text={encoded_text}"
-    line_share_url = f"https://social-plugins.line.me/lineit/share?url={encoded_url}&text={encoded_text}"
-    threads_share_url = f"https://www.threads.net/intent/post?text={encoded_text}"
-    fb_share_url = f"https://www.facebook.com/sharer/sharer.php?u={encoded_url}&quote={encoded_text}"
-
-    if "copy_clicked_tick" not in st.session_state:
-        st.session_state["copy_clicked_tick"] = 0
-
-    row1_c1, row1_c2 = st.columns(2, gap="medium")
-    with row1_c1:
-        st.download_button(
-            label=t["brief_download_btn"],
-            data=poster_bytes,
-            file_name=f"dengdengdeng_{date_slug}.png",
-            mime="image/png",
-            type="primary",
-            use_container_width=True,
-        )
-    with row1_c2:
-        if st.button(t["brief_copy_btn"], key="btn_copy_main", use_container_width=True):
-            st.session_state["copy_clicked_tick"] += 1
-            st.toast("✅ 已複製分享文案與短網址！", icon="📋")
-
-    grid_row = st.columns(4, gap="small")
-    with grid_row[0]:
-        st.link_button("𝕏 X", x_share_url, use_container_width=True)
-    with grid_row[1]:
-        st.link_button("💬 LINE", line_share_url, use_container_width=True)
-    with grid_row[2]:
-        st.link_button("🧵 Threads", threads_share_url, use_container_width=True)
-    with grid_row[3]:
-        st.link_button("📘 Facebook", fb_share_url, use_container_width=True)
-
-    if st.session_state["copy_clicked_tick"] > 0:
-        clip_js = f"""
-        <script>
-        navigator.clipboard.writeText({json.dumps(share_caption)}).catch(function(){{}});
-        </script>
-        """
-        st.components.v1.html(clip_js, height=0)
-
-    st.caption(f"🔗 短網址：`{APP_BRIEF_URL}`")
-    with st.expander(t["brief_copy_title"], expanded=False):
-        st.code(share_caption, language=None)
-
-# ================= 分頁三：維持原樣不改 =================
-with tab_acad:
-    st.markdown(t["academic_md"])
-    st.link_button(t["github_btn"], GITHUB_REPO_URL)
+            if
