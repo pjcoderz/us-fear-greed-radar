@@ -1153,7 +1153,7 @@ lights = data["lights"]
 win_rates = data["win_rates"]
 ext_stats = compute_extremes_summary(df_hist, cnn["score"], vix["vix"], aaii["bearish"])
 
-# ================= 分頁一：維持原樣不改 =================
+# ================= 分頁一：即時指標與勝率儀表板 =================
 with tab_dash:
     h_keys = ["126D", "252D", "63D", "21D"]
     h_code = st.radio(
@@ -1256,6 +1256,9 @@ with tab_dash:
             + "</div></div>"
         )
         st.markdown(c3_html, unsafe_allow_html=True)
+
+    # 先取得當前圖表時間區間（若尚未渲染圖表則預設 ALL）
+    active_chart_range = st.session_state.get("chart_range_switch", "ALL")
 
     # ================= 官方 .st-key-survey_lab_box 整塊色塊投票容器 =================
     survey_texts = {
@@ -1425,9 +1428,13 @@ with tab_dash:
                 emo_payload = str(emo_score) + " | " + survey_texts["q1_opts"][emo_score]
                 act_payload = (
                     str(act_score)
-                    + " | 126D_Win:"
-                    + str(win_rates["126D"]["final_win_rate"])
-                    + "% | "
+                    + " | Horizon:"
+                    + str(h_code)
+                    + "(Win:"
+                    + str(win_val)
+                    + "%) | Range:"
+                    + str(active_chart_range)
+                    + " | "
                     + survey_texts["q2_opts"][act_score]
                 )
                 form_data = {
@@ -1501,6 +1508,7 @@ with tab_dash:
         )
         selected_range = st.radio(
             "chart_range_switch",
+            key="chart_range_switch",
             options=t["range_opts"],
             format_func=lambda r: t["range_labels"][r],
             index=len(t["range_opts"]) - 1,
