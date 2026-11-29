@@ -4,6 +4,7 @@ import json
 import math
 import os
 import random
+import shutil
 import struct
 import subprocess
 import tempfile
@@ -29,9 +30,10 @@ COUNTER_PATH = os.path.join("data", "visitor_count.txt")
 AUDIO_PATH = os.path.join("data", "daily_brief.mp3")
 
 GITHUB_REPO_URL = "https://github.com/pjcoderz/us-fear-greed-radar"
+CONTACT_FORM_URL = "https://forms.gle/cPhF8jTsEaycnrGdA"
 APP_BRIEF_URL = "https://tinyurl.com/4scx4u6y"
 
-# 請將下方 8 行替換為執行 Google Apps Script 後「執行紀錄」印出的實際內容
+# 下一輪調整再接上實際 Google Form 表單回應網址與 entry 欄位編號
 GOOGLE_FORM_ACTION_URL = "https://docs.google.com/forms/d/e/YOUR_FORM_ID/formResponse"
 ENTRY_UPDATED_AT = "entry.000001"
 ENTRY_LANG = "entry.000002"
@@ -62,6 +64,7 @@ I18N = {
         "sidebar_note": "本系統將行為財務學中「投資人情緒與報酬反轉」之實證研究轉化為自動化監控工具。",
         "contact_header": "📬 專案與學術說明",
         "github_btn": "💻 GitHub 專案原始碼",
+        "contact_btn": "✉️ 聯絡作者（回饋表單）",
         "contact_desc": "本系統僅供行為財務學與投資情緒研究探討（開發者：pjcoderz）。",
         "meta_line": "資料更新：{updated} ｜ 累積瀏覽人次：{visitors:,} ｜ 寄信警報門檻：≥ {threshold}%",
         "tab_dashboard": "📊 即時指標與勝率儀表板",
@@ -122,9 +125,12 @@ I18N = {
         "bench_pending": "⏳ 平行指數收盤序列將於下一次 GitHub Actions 更新後顯示。",
         # 分頁二：等燈燈懶人包與分享圖卡
         "brief_title": "🚦 等燈燈｜美股逆向情緒雷達快報",
-        "brief_audio_title": "🔊 聽 1 分鐘「登、登、登」語音結論",
+        "brief_audio_badge": "🎧 60 秒語音戰情室 · 點擊 ▶ 立即收聽",
+        "brief_audio_title": "🎙️ 60 秒語音戰情室｜今天美股燈亮了嗎？",
+        "brief_audio_sub": "懶得看長文？直接按 ▶ 收聽今日恐慌三指標 白話解讀六個月勝率。",
+        "brief_audio_lead": "今日燈號：{g_cnt} / 3 綠燈 ｜ 6 個月歷史勝率：{win_126:.1f}%",
         "brief_audio_pending": "⏳ 語音檔將於下一次 GitHub Actions 更新時自動產生，下方先為您呈現今日 1 分鐘語音播報內容：",
-        "brief_download_btn": "⬇️ 一鍵下載戰情圖卡 (PNG 存檔檢驗)",
+        "brief_download_btn": "⬇️ 一鍵下載戰情圖卡 (PNG)",
         "brief_copy_btn": "📋 一鍵複製文案與連結",
         "brief_copy_title": "📄 完整可編輯分享文案",
         "no_data": "⚠️ 尚未產生資料檔，請先至 GitHub Actions 手動執行一次 Update Fear & Greed Data。",
@@ -153,6 +159,7 @@ I18N = {
         "sidebar_note": "Translates empirical Behavioral Finance research on investor sentiment and return reversals into an automated monitor.",
         "contact_header": "📬 Project & Academic Info",
         "github_btn": "💻 GitHub Repository",
+        "contact_btn": "✉️ Contact Author (Feedback Form)",
         "contact_desc": "Academic and educational dashboard on behavioral sentiment and return reversals (Author: pjcoderz).",
         "meta_line": "Updated: {updated} ｜ Visitors: {visitors:,} ｜ Email Alert Threshold: ≥ {threshold}%",
         "tab_dashboard": "📊 Live Sentiment & Win-Rate Dashboard",
@@ -212,7 +219,10 @@ I18N = {
         "bench_caption": "Pure background price reference layer (excluded from sentiment signal logic) for post-survey visual comparison.",
         "bench_pending": "⏳ Parallel index price series will appear after the next GitHub Actions run.",
         "brief_title": "🚦 Deng-Deng-Deng | US Contrarian Sentiment Brief",
-        "brief_audio_title": "🔊 Play 1-Min Audio Brief",
+        "brief_audio_badge": "🎧 60-Sec Audio War Room · Tap ▶ to Listen",
+        "brief_audio_title": "🎙️ 60-Sec Audio War Room | Are Your Lights On Today?",
+        "brief_audio_sub": "Skip the long read? Tap ▶ to hear today's 3 fear indicators and 6-month win rate in plain words.",
+        "brief_audio_lead": "Lights Today: {g_cnt} / 3 Green ｜ 6M Historical Win Rate: {win_126:.1f}%",
         "brief_audio_pending": "⏳ Audio MP3 will be generated on the next GitHub Actions run. Here is today's 1-minute brief:",
         "brief_download_btn": "⬇️ Download Radar Card (PNG)",
         "brief_copy_btn": "📋 Copy Text & Link",
@@ -243,6 +253,7 @@ I18N = {
         "sidebar_note": "行動ファイナンスにおける投資家心理とリターン反転の実証研究を自動モニタリングツールとして実装しています。",
         "contact_header": "📬 プロジェクト・学術情報",
         "github_btn": "💻 GitHub リポジトリ",
+        "contact_btn": "✉️ 作成者に連絡（フィードバック）",
         "contact_desc": "行動ファイナンスと投資心理の学術・教育向けダッシュボードです（開発者：pjcoderz）。",
         "meta_line": "最終更新：{updated} ｜ 累計訪問者数：{visitors:,} ｜ メール通知閾値：≥ {threshold}%",
         "tab_dashboard": "📊 リアルタイム指標・勝率ダッシュボード",
@@ -269,7 +280,7 @@ I18N = {
         "card2_ext": "極値：最小 {min_v:.2f} / 最大 {max_v:.2f}（現在恐怖パーセンタイル {pct:.0f}%）",
         "card3_title": "3. AAII 個人投資家弱気比率 ({date})",
         "card3_sub": "強気 {bull}% / 中立 {neut}%（強弱スプレッド {spread}%）<br>極端な弱気補正：<b>+{bonus}%</b>",
-        "card3_ext": "極値：最小 {min_v:.1f}% / 最大 {max_v:.1f}（現在弱気パーセンタイル {pct:.0f}%）",
+        "card3_ext": "極値：最小 {min_v:.1f}% / 最大 {max_v:.1f}%（現在弱気パーセンタイル {pct:.0f}%）",
         "bearish_unit": "弱気",
         "lights": {
             "cnn": {"green": "🟢 極度の恐怖 (買い点灯)", "yellow": "🟡 恐怖警戒", "red": "🔴 中立・強欲"},
@@ -301,7 +312,10 @@ I18N = {
         "bench_caption": "センチメント判定には含めない純粋な背景参照チャートです。",
         "bench_pending": "⏳ 次回の GitHub Actions 実行後に平行株価データが表示されます。",
         "brief_title": "🚦 等燈燈｜米国株逆張りセンチメント速報",
-        "brief_audio_title": "🔊 1分で結論を聴く（音声ブリーフ）",
+        "brief_audio_badge": "🎧 60秒音声ブリーフィング · ▶ で今すぐ再生",
+        "brief_audio_title": "🎙️ 60秒音声ブリーフィング｜今日のランプは点灯した？",
+        "brief_audio_sub": "長文はスキップ？▶ を押して恐怖3指標と6ヶ月勝率をわかりやすく聴く。",
+        "brief_audio_lead": "本日の点灯：{g_cnt} / 3 緑ランプ ｜ 6ヶ月実証勝率：{win_126:.1f}%",
         "brief_audio_pending": "⏳ 次回の GitHub Actions 実行後に音声 MP3 が生成されます。",
         "brief_download_btn": "⬇️ 戦情カード (PNG) をダウンロード",
         "brief_copy_btn": "📋 テキストとURLをコピー",
@@ -422,6 +436,19 @@ def build_dengdengdeng_chime_wav(wav_path):
         wf.writeframes(bytes(frames))
 
 
+def get_indicator_stage_labels(payload):
+    """回傳與圖卡一致的三指標階段評價標籤"""
+    lights = payload.get("lights", {})
+    cnn_lvl = lights.get("cnn_level", "yellow")
+    vix_lvl = lights.get("vix_level", "yellow")
+    aaii_lvl = lights.get("aaii_level", "yellow")
+
+    cnn_stage = "極度恐慌" if cnn_lvl == "green" else ("恐慌觀察" if cnn_lvl == "yellow" else "中性貪婪")
+    vix_stage = "恐慌噴出" if vix_lvl == "green" else ("波動升溫" if vix_lvl == "yellow" else "市場平靜")
+    aaii_stage = "散戶投降" if aaii_lvl == "green" else ("散戶偏空" if aaii_lvl == "yellow" else "偏多中性")
+    return cnn_stage, vix_stage, aaii_stage
+
+
 def build_brief_scripts(payload):
     """回傳 (主講稿, 專業快速財經警語)"""
     g_cnt = payload["lights"]["green_count"]
@@ -431,6 +458,8 @@ def build_brief_scripts(payload):
     win_126 = payload["win_rates"]["126D"]["final_win_rate"]
     sp_avg = payload["win_rates"]["126D"]["sp_avg_ret"]
     sp_dd = payload.get("sp500", {}).get("drawdown_pct", 0.0)
+
+    cnn_stage, vix_stage, aaii_stage = get_indicator_stage_labels(payload)
 
     if g_cnt >= 3:
         action_line = "三盞逆向綠燈已經全面亮起，歷史上屬於中長線均值回歸的高勝率區間，適合依紀律分批布局。"
@@ -443,9 +472,11 @@ def build_brief_scripts(payload):
 
     main_script = (
         f"這裡是等燈燈美股逆向雷達，今天，你的燈亮了嗎？"
-        f"新聞在賣驚嚇，數據在算機率，別猜底，等燈燈。"
+        f"新聞在賣驚嚇，數據在算機率，別猜了，等燈燈。"
         f"最新掃描結果，三大情緒指標共亮起 {g_cnt} 盞綠燈。"
-        f"CNN 恐慌與貪婪指數 {cnn_val}，VIX 波動率 {vix_val}，AAII 散戶看空比例 {aaii_val}%；"
+        f"CNN 恐慌與貪婪指數 {cnn_val}，處於 {cnn_stage} 階段；"
+        f"VIX 波動率 {vix_val}，屬於 {vix_stage} 階段；"
+        f"AAII 散戶看空比例 {aaii_val}%，來到 {aaii_stage} 階段。"
         f"標普五百指數目前距離歷史前高回檔 {abs(sp_dd):.1f}%。"
         f"以六個月持有週期來看，歷史相似條件上漲勝率 {win_126}%，平均報酬 {sp_avg:+.1f}%。"
         f"{action_line}"
@@ -460,13 +491,13 @@ def build_brief_scripts(payload):
 
 
 @st.cache_data(show_spinner=False)
-def synthesize_brief_audio_bytes(date_key, g_cnt, cnn_val, vix_val, aaii_val, win_126, sp_avg, sp_dd):
+def synthesize_brief_audio_bytes(date_key, g_cnt, cnn_lvl, vix_lvl, aaii_lvl, cnn_val, vix_val, aaii_val, win_126, sp_avg, sp_dd):
     """前端即時合成（登、登、登 ＋ 主講稿 ＋ 快速警語）MP3 位元組"""
     try:
         import edge_tts
 
         dummy_payload = {
-            "lights": {"green_count": g_cnt},
+            "lights": {"green_count": g_cnt, "cnn_level": cnn_lvl, "vix_level": vix_lvl, "aaii_level": aaii_lvl},
             "cnn": {"score": cnn_val},
             "vix": {"vix": vix_val},
             "aaii": {"bearish": aaii_val},
@@ -490,32 +521,31 @@ def synthesize_brief_audio_bytes(date_key, g_cnt, cnn_val, vix_val, aaii_val, wi
 
             asyncio.run(_run_tts())
 
-            cmd = [
-                "ffmpeg",
-                "-y",
-                "-i",
-                chime_wav,
-                "-i",
-                main_mp3,
-                "-i",
-                disc_mp3,
-                "-filter_complex",
-                "[0:a]aresample=24000,aformat=channel_layouts=mono[a0];[1:a]aresample=24000,aformat=channel_layouts=mono[a1];[2:a]aresample=24000,aformat=channel_layouts=mono[a2];[a0][a1][a2]concat=n=3:v=0:a=1[out]",
-                "-map",
-                "[out]",
-                "-codec:a",
-                "libmp3lame",
-                "-qscale:a",
-                "4",
-                out_mp3,
-            ]
-            res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-            if res.returncode == 0 and os.path.exists(out_mp3) and os.path.getsize(out_mp3) > 1000:
-                with open(out_mp3, "rb") as f:
-                    return f.read()
-            if os.path.exists(main_mp3) and os.path.getsize(main_mp3) > 1000:
-                with open(main_mp3, "rb") as f:
-                    return f.read()
+            if not os.path.exists(main_mp3) or os.path.getsize(main_mp3) == 0:
+                return None
+
+            ffmpeg_bin = shutil.which("ffmpeg")
+            merged_ok = False
+            if ffmpeg_bin:
+                cmd = [
+                    ffmpeg_bin,
+                    "-y",
+                    "-i", chime_wav,
+                    "-i", main_mp3,
+                    "-i", disc_mp3,
+                    "-filter_complex",
+                    "[0:a]aresample=24000,aformat=channel_layouts=mono[a0];[1:a]aresample=24000,aformat=channel_layouts=mono[a1];[2:a]aresample=24000,aformat=channel_layouts=mono[a2];[a0][a1][a2]concat=n=3:v=0:a=1[out]",
+                    "-map", "[out]",
+                    "-codec:a", "libmp3lame",
+                    "-qscale:a", "4",
+                    out_mp3,
+                ]
+                res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+                merged_ok = (res.returncode == 0 and os.path.exists(out_mp3) and os.path.getsize(out_mp3) > 1000)
+
+            target_path = out_mp3 if merged_ok else main_mp3
+            with open(target_path, "rb") as f:
+                return f.read()
     except Exception:
         pass
     return None
@@ -566,7 +596,7 @@ def generate_dengdengdeng_poster_png(data):
     draw.rounded_rectangle([pill_x0, 44, pill_x0 + pill_w, 104], radius=30, fill=card_bg, outline=ink, width=4)
     draw.text((pill_x0 + 34, 56), top_text, font=f_pill, fill=ink)
 
-    # 2. 主標題兩行（第一行：【美股恐慌掃描】，第二行另起：6 個月歷史勝率 XX.X%）
+    # 2. 主標題兩行
     line1 = "【美股恐慌掃描】"
     line2 = f"6 個月歷史勝率 {win_pct}"
 
@@ -582,7 +612,7 @@ def generate_dengdengdeng_poster_png(data):
     draw.rectangle([x2 - 16, 248, x2 + w2 + 16, 310], fill=neon_yellow)
     draw.text((x2, 230), line2, font=f_h1, fill=ink)
 
-    # 3. 中央巨無霸核心數字便當盒（帶粗黑立體陰影）
+    # 3. 中央巨無霸核心數字便當盒
     mx0, my0, mx1, my1 = 64, 355, w - 64, 675
     draw.rounded_rectangle([mx0 + 10, my0 + 10, mx1 + 10, my1 + 10], radius=28, fill=ink)
     draw.rounded_rectangle([mx0, my0, mx1, my1], radius=28, fill=card_bg, outline=ink, width=5)
@@ -609,10 +639,7 @@ def generate_dengdengdeng_poster_png(data):
     draw.text((mx1 - 48 - (db[2] - db[0]), 535), dd_str, font=f_sub_bold, fill=ink)
 
     # 4. 中下三格粗黑框便當盒（CNN / VIX / AAII）
-    cnn_tag = "極度恐慌" if lights["cnn_level"] == "green" else ("恐慌觀察" if lights["cnn_level"] == "yellow" else "中性貪婪")
-    vix_tag = "恐慌噴出" if lights["vix_level"] == "green" else ("波動升溫" if lights["vix_level"] == "yellow" else "市場平靜")
-    aaii_tag = "散戶投降" if lights["aaii_level"] == "green" else ("散戶偏空" if lights["aaii_level"] == "yellow" else "偏多中性")
-
+    cnn_tag, vix_tag, aaii_tag = get_indicator_stage_labels(data)
     level_bg = {"green": green_pill, "yellow": neon_yellow, "red": red_pill}
     cards = [
         ("CNN 恐慌貪婪", f"{cnn['score']:.1f}", cnn_tag, level_bg[lights["cnn_level"]]),
@@ -645,7 +672,7 @@ def generate_dengdengdeng_poster_png(data):
     sy0, sy1 = 1095, 1192
     draw.rounded_rectangle([64 + 8, sy0 + 8, w - 64 + 8, sy1 + 8], radius=20, fill=ink)
     draw.rounded_rectangle([64, sy0, w - 64, sy1], radius=20, fill=neon_yellow, outline=ink, width=5)
-    slogan = "新聞在賣驚嚇，數據在算機率——別猜底，等燈燈。"
+    slogan = "新聞在賣驚嚇，數據在算機率——別猜了，等燈燈。"
     bs = draw.textbbox((0, 0), slogan, font=f_slogan)
     draw.text(((w - (bs[2] - bs[0])) // 2, sy0 + 24), slogan, font=f_slogan, fill=ink)
 
@@ -672,7 +699,7 @@ def generate_dengdengdeng_poster_png(data):
     return buf.getvalue()
 
 
-def build_brief_share_text(data):
+def build_brief_share_text(data, lang="zh-TW"):
     cnn = data["cnn"]
     vix = data["vix"]
     aaii = data["aaii"]
@@ -681,6 +708,26 @@ def build_brief_share_text(data):
     sp_dd = data.get("sp500", {}).get("drawdown_pct", 0.0)
     date_only = str(data.get("updated_at", "")).split(" ")[0]
 
+    if lang == "en":
+        return (
+            f"🚦 Deng-Deng-Deng | US Contrarian Sentiment Radar ({date_only})\n"
+            f"Lights Today: {g_cnt} / 3 Green ｜ 6M Historical Win Rate: {stat_126['final_win_rate']:.1f}% (S&P 500 vs ATH: {sp_dd:+.1f}%)\n"
+            f"• CNN Fear & Greed: {cnn['score']:.1f}\n"
+            f"• CBOE VIX: {vix['vix']:.1f}\n"
+            f"• AAII Bearish: {aaii['bearish']:.1f}%\n"
+            f"👉 Listen & Download Radar Card: {APP_BRIEF_URL}\n"
+            f"#BehavioralFinance #USStocks #VIX #ContrarianInvesting (Not financial advice)"
+        )
+    if lang == "ja":
+        return (
+            f"🚦 等燈燈｜米国株逆張りセンチメントレーダー（{date_only}）\n"
+            f"本日の点灯：{g_cnt} / 3 緑ランプ ｜ 6ヶ月実証勝率：{stat_126['final_win_rate']:.1f}%（S&P 500 高値比 {sp_dd:+.1f}%）\n"
+            f"• CNN Fear & Greed：{cnn['score']:.1f}\n"
+            f"• CBOE VIX：{vix['vix']:.1f}\n"
+            f"• AAII 個人投資家弱気：{aaii['bearish']:.1f}%\n"
+            f"👉 音声ブリーフ＆戦情カードはこちら：{APP_BRIEF_URL}\n"
+            f"#行動ファイナンス #米国株 #VIX #逆張り（投資助言ではありません）"
+        )
     return (
         f"🚦 等燈燈｜美股逆向情緒雷達（{date_only}）\n"
         f"今天亮了 {g_cnt} / 3 盞綠燈｜6 個月歷史勝率：{stat_126['final_win_rate']:.1f}%（S&P 500 距前高 {sp_dd:+.1f}%）\n"
@@ -941,6 +988,7 @@ with st.sidebar:
     st.subheader(t["contact_header"])
     st.caption(t["contact_desc"])
     st.link_button(t["github_btn"], GITHUB_REPO_URL, use_container_width=True)
+    st.link_button(t["contact_btn"], CONTACT_FORM_URL, use_container_width=True)
 
     st.divider()
     st.caption(t["sidebar_note"])
@@ -997,6 +1045,11 @@ css_block = (
     ".badge-green { background-color: #DCFCE7; color: #166534 !important; padding: 4px 10px; border-radius: 999px; font-weight: 700; font-size: " + str(font_size - 2) + "px; }"
     ".badge-yellow { background-color: #FEF9C3; color: #854D0E !important; padding: 4px 10px; border-radius: 999px; font-weight: 700; font-size: " + str(font_size - 2) + "px; }"
     ".badge-red { background-color: #FEE2E2; color: #991B1B !important; padding: 4px 10px; border-radius: 999px; font-weight: 700; font-size: " + str(font_size - 2) + "px; }"
+    ".audio-pod-card { background-color: #FFFDF9; color: #111111 !important; border: 4px solid #111111; border-top: 10px solid #111111; border-radius: 20px; padding: 20px 22px 16px 22px; margin-bottom: 18px; box-shadow: 7px 7px 0px #111111; }"
+    ".audio-pod-badge { display: inline-block; background-color: #F7FF00; color: #111111 !important; border: 2px solid #111111; border-radius: 999px; padding: 4px 14px; font-weight: 800; font-size: " + str(max(13, font_size - 1)) + "px; margin-bottom: 10px; }"
+    ".audio-pod-title { font-size: " + str(font_size + 8) + "px; font-weight: 900; color: #111111 !important; line-height: 1.3; margin: 2px 0 8px 0; }"
+    ".audio-pod-sub { font-size: " + str(font_size) + "px; font-weight: 600; color: #1F2937 !important; margin-bottom: 10px; }"
+    ".audio-pod-lead { display: inline-block; background-color: #FAF6EE; color: #111111 !important; border: 2px solid #111111; border-radius: 10px; padding: 5px 12px; font-weight: 800; font-size: " + str(max(13, font_size - 1)) + "px; margin-bottom: 6px; }"
     ".lab-badge-wrap { text-align: center; margin-bottom: 8px; }"
     ".st-key-survey_lab_box .lab-badge { display: inline-block; background-color: " + style["lab_badge_bg"] + "; color: " + style["lab_badge_fg"] + " !important; padding: 6px 16px; border-radius: 999px; font-weight: 800; font-size: " + str(font_size + 1) + "px; letter-spacing: 0.4px; }"
     ".st-key-survey_lab_box .lab-hero-center { text-align: center; font-size: " + str(font_size + 2) + "px; font-weight: 800; color: " + style["lab_text"] + " !important; margin: 6px 0 8px 0; }"
@@ -1473,23 +1526,37 @@ with tab_dash:
 # ================= 分頁二：⚡ 點這裡直接看結論（極簡懶人漏斗） =================
 with tab_brief:
     st.subheader(t["brief_title"])
+    stat_126_b = win_rates["126D"]
+    g_cnt_b = int(lights["green_count"])
+    win_126_b = float(stat_126_b["final_win_rate"])
 
-    # 1. 置頂：60 秒「登、登、登」語音播放器（後端音檔優先，缺檔則前端即時合成）
-    st.markdown(f"**{t['brief_audio_title']}**")
+    # 1. 置頂：高對比語音戰情室卡片 + 播放器
+    pod_html = (
+        "<div class='audio-pod-card'>"
+        "<div class='audio-pod-badge'>" + t["brief_audio_badge"] + "</div>"
+        "<div class='audio-pod-title'>" + t["brief_audio_title"] + "</div>"
+        "<div class='audio-pod-sub'>" + t["brief_audio_sub"] + "</div>"
+        "<div class='audio-pod-lead'>" + t["brief_audio_lead"].format(g_cnt=g_cnt_b, win_126=win_126_b) + "</div>"
+        "</div>"
+    )
+    st.markdown(pod_html, unsafe_allow_html=True)
+
     audio_bytes = None
     if os.path.exists(AUDIO_PATH) and os.path.getsize(AUDIO_PATH) > 1000:
         with open(AUDIO_PATH, "rb") as af:
             audio_bytes = af.read()
     else:
-        stat_126_a = win_rates["126D"]
         audio_bytes = synthesize_brief_audio_bytes(
             date_key=str(data.get("updated_at", "")),
-            g_cnt=int(lights["green_count"]),
+            g_cnt=g_cnt_b,
+            cnn_lvl=str(lights.get("cnn_level", "yellow")),
+            vix_lvl=str(lights.get("vix_level", "yellow")),
+            aaii_lvl=str(lights.get("aaii_level", "yellow")),
             cnn_val=float(cnn["score"]),
             vix_val=float(vix["vix"]),
             aaii_val=float(aaii["bearish"]),
-            win_126=float(stat_126_a["final_win_rate"]),
-            sp_avg=float(stat_126_a["sp_avg_ret"]),
+            win_126=win_126_b,
+            sp_avg=float(stat_126_b["sp_avg_ret"]),
             sp_dd=float(data.get("sp500", {}).get("drawdown_pct", 0.0)),
         )
 
@@ -1500,23 +1567,21 @@ with tab_brief:
         st.info(t["brief_audio_pending"])
         st.caption(f"（音效：登、登、登）{main_txt} {disc_txt}")
 
-    # 2. 中央：直接呈現「等燈燈」爆款戰情圖卡（固定 6 個月基準、含日期與滿版 QR Code）
+    # 2. 中央：呈現「等燈燈」3:4 戰情圖卡（固定 6 個月基準、含日期與 QR Code）
     date_slug = str(data.get("updated_at", "")).split(" ")[0] or "latest"
     poster_bytes = generate_dengdengdeng_poster_png(data)
     st.image(poster_bytes, use_container_width=True)
 
-    # 3. 圖卡正下方：第一排等高對齊（下載 PNG ＋ 一鍵複製）＋ 第二排 8 顆滿版社群按鈕
-    share_caption = build_brief_share_text(data)
+    # 3. 圖卡正下方：第一排等高對齊（下載 PNG ＋ 一鍵複製）＋ 第二排 4 顆精簡社群按鈕（X / LINE / Threads / Facebook）
+    share_caption = build_brief_share_text(data, lang=selected_lang)
     encoded_text = urllib.parse.quote(share_caption)
     encoded_url = urllib.parse.quote(APP_BRIEF_URL)
 
+    x_share_url = f"https://twitter.com/intent/tweet?text={encoded_text}"
+    line_share_url = f"https://social-plugins.line.me/lineit/share?url={encoded_url}&text={encoded_text}"
     threads_share_url = f"https://www.threads.net/intent/post?text={encoded_text}"
     fb_share_url = f"https://www.facebook.com/sharer/sharer.php?u={encoded_url}&quote={encoded_text}"
-    line_share_url = f"https://social-plugins.line.me/lineit/share?url={encoded_url}&text={encoded_text}"
-    x_share_url = f"https://twitter.com/intent/tweet?text={encoded_text}"
-    tg_share_url = f"https://t.me/share/url?url={encoded_url}&text={encoded_text}"
 
-    # 使用原生按鈕＋JS 剪貼簿同步器，確保第一排兩顆高度完全一致且左右撐滿
     if "copy_clicked_tick" not in st.session_state:
         st.session_state["copy_clicked_tick"] = 0
 
@@ -1533,36 +1598,18 @@ with tab_brief:
     with row1_c2:
         if st.button(t["brief_copy_btn"], key="btn_copy_main", use_container_width=True):
             st.session_state["copy_clicked_tick"] += 1
-            st.toast("✅ 已準備好分享文案與短網址，下方可直接貼上或開啟社群！", icon="📋")
+            st.toast("✅ 已複製分享文案與短網址！", icon="📋")
 
-    # 8 顆滿版社群按鈕（4 格 × 2 列，每顆皆撐滿整欄寬度）
-    grid_row_a = st.columns(4, gap="small")
-    with grid_row_a[0]:
-        st.link_button("🧵 Threads", threads_share_url, use_container_width=True)
-    with grid_row_a[1]:
-        st.link_button("📘 Facebook", fb_share_url, use_container_width=True)
-    with grid_row_a[2]:
+    grid_row = st.columns(4, gap="small")
+    with grid_row[0]:
+        st.link_button("𝕏 X", x_share_url, use_container_width=True)
+    with grid_row[1]:
         st.link_button("💬 LINE", line_share_url, use_container_width=True)
-    with grid_row_a[3]:
-        st.link_button("𝕏 X / Twitter", x_share_url, use_container_width=True)
+    with grid_row[2]:
+        st.link_button("🧵 Threads", threads_share_url, use_container_width=True)
+    with grid_row[3]:
+        st.link_button("📘 Facebook", fb_share_url, use_container_width=True)
 
-    grid_row_b = st.columns(4, gap="small")
-    with grid_row_b[0]:
-        if st.button("📸 Instagram (IG)", key="btn_ig", use_container_width=True):
-            st.session_state["copy_clicked_tick"] += 1
-            st.toast("📸 文案已同步！先下載圖卡再貼上 IG 發文即可。", icon="📸")
-    with grid_row_b[1]:
-        if st.button("🎵 抖音 / TikTok", key="btn_tt", use_container_width=True):
-            st.session_state["copy_clicked_tick"] += 1
-            st.toast("🎵 文案已同步！可至抖音／TikTok 貼上使用。", icon="🎵")
-    with grid_row_b[2]:
-        if st.button("📕 小紅書", key="btn_xhs", use_container_width=True):
-            st.session_state["copy_clicked_tick"] += 1
-            st.toast("📕 文案已同步！3:4 圖卡很適合發小紅書。", icon="📕")
-    with grid_row_b[3]:
-        st.link_button("✈️ Telegram", tg_share_url, use_container_width=True)
-
-    # 零高度剪貼簿寫入腳本（按下複製或 IG / 抖音 / 小紅書時自動寫入剪貼簿）
     if st.session_state["copy_clicked_tick"] > 0:
         clip_js = f"""
         <script>
