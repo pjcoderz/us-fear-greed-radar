@@ -450,41 +450,80 @@ def generate_daily_brief_audio(payload):
         print(f"[WARN] generate_daily_brief_audio skipped: {e}")
 
 
-def send_alert_email(payload):
-    gmail_user = os.environ.get("GMAIL_USER", "").strip()
-    gmail_pass = os.environ.get("GMAIL_APP_PASSWORD", "").strip()
-    recipient = os.environ.get("ALERT_RECIPIENT", gmail_user).strip()
-
-    if not gmail_user or not gmail_pass or not recipient:
-        return
-
-    win_126 = payload["win_rates"]["126D"]["final_win_rate"]
-    threshold = payload.get("alert_threshold", 90.0)
-    if win_126 < threshold:
-        return
-
-    subject = f"🚨 等燈燈美股逆向雷達警報：6個月實證勝率達 {win_126}%（{payload['lights']['green_count']}/3 綠燈）"
-    body = (
-        f"資料更新時間：{payload['updated_at']}\n"
-        f"1. CNN Fear & Greed：{payload['cnn']['score']} ({payload['cnn']['rating']})\n"
-        f"2. CBOE VIX：{payload['vix']['vix']}\n"
-        f"3. AAII 散戶看空比例：{payload['aaii']['bearish']}%（{payload['aaii']['date']}）\n"
-        f"4. 6個月（126交易日）歷史綜合勝率：{win_126}%\n"
-        f"5. S&P 500 距離歷史前高回檔：{payload['sp500']['drawdown_pct']}%\n"
-    )
-
+def _send_gmail_message(gmail_user, gmail_pass, recipient, subject, body):
     msg = MIMEMultipart()
     msg["From"] = gmail_user
     msg["To"] = recipient
     msg["Subject"] = subject
     msg.attach(MIMEText(body, "plain", "utf-8"))
 
+    with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=20) as server:
+        server.login(gmail_user, gmail_pass)
+        server.sendmail(gmail_user, [recipient], msg.as_string())
+
+
+def _build_digest_body(payload):
+    w126 = payload["win_rates"]["126D"]
+    w252 = payload["win_rates"]["252D"]
+    lights = payload["lights"]
+    level_icon = {"green": "🟢綠燈", "yellow": "🟡黃燈", "red": "🔴紅燈"}
+    cnn_lbl = level_icon.get(lights["cnn_level"], lights["cnn_level"])
+    vix_lbl = level_icon.get(lights["vix_level"], lights["vix_level"])
+    aaii_lbl = level_icon.get(lights["aaii_level"], lights["aaii_level"])
+
+    return (
+        f"更新時間：{payload['updated_at']}\n"
+        f"逆向綠燈數：{lights['green_count']} / 3（CNN:{cnn_lbl}｜VIX:{vix_lbl}｜AAII:{aaii_lbl}）\n"
+        f"----------------------------------------\n"
+        f"1. CNN Fear & Greed：{payload['cnn']['score']} ({payload['cnn']['rating']}) [{cnn_lbl}]\n"
+        f"2. CBOE VIX：{payload['vix']['vix']}（前日 {payload['vix']['vix_prev']}）[{vix_lbl}]\n"
+        f"3. AAII 散戶看空：{payload['aaii']['bearish']}%（{payload['aaii']['date']}）[{aaii_lbl}]\n"
+        f"4. S&P 500：{payload['sp500']['close']}（距前高回檔 {payload['sp500']['drawdown_pct']}%）\n"
+        f"5. 6 個月（126 日）綜合勝率：{w126['final_win_rate']}%（S&P 平均 {w126['sp_avg_ret']:+.2f}%）\n"
+        f"6. 1 年（252 日）綜合勝率：{w252['final_win_rate']}%（S&P 平均 {w252['sp_avg_ret']:+.2f}%）\n"
+        f"----------------------------------------\n"
+        f"儀表板與戰情圖卡：https://tinyurl.com/4scx4u6y\n"
+    )
+
+
+def send_notifications(payload):
+    gmail_user = os.environ.get("GMAIL_USER", "").strip()
+    gmail_pass = os.environ.get("GMAIL_APP_PASSWORD", "").strip()
+    recipient = (
+        os.environ.get("RECEIVER_EMAIL", "").strip()
+        or os.environ.get("ALERT_RECIPIENT", "").strip()
+        or gmail_user
+    )
+
+    if not gmail_user or not gmail_pass or not recipient:
+        print("[INFO] Email credentials/recipient not set; skip email notifications.")
+        return
+
+    green_count = int(payload.get("lights", {}).get("green_count", 0))
+    win_126 = payload["win_rates"]["126D"]["final_win_rate"]
+    base_body = _build_digest_body(payload)
+
+    # 第一軌：每日戰情快報（每次執行固定寄送）
+    daily_subject = f"📊【等燈燈每日戰情快報】{green_count}/3 燈｜6M 勝率 {win_126}%"
     try:
-        with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=20) as server:
-            server.login(gmail_user, gmail_pass)
-            server.sendmail(gmail_user, [recipient], msg.as_string())
+        _send_gmail_message(gmail_user, gmail_pass, recipient, daily_subject, base_body)
+        print("[INFO] Daily brief email sent.")
     except Exception as e:
-        print(f"[WARN] Failed to send alert email: {e}")
+        print(f"[WARN] Failed to send daily brief email: {e}")
+
+    # 第二軌：雙燈以上高戒備警報信（green_count >= 2 才額外寄出）
+    if green_count >= 2:
+        alert_subject = f"🚨🚨【等燈燈雙燈警報】已亮起 {green_count}/3 盞逆向綠燈｜6M 勝率 {win_126}%"
+        alert_body = (
+            "⚠️ 注意：市場逆向指標已達雙燈以上共振門檻，請打開儀表板檢視部位與分批節奏！\n"
+            "========================================\n\n"
+            + base_body
+        )
+        try:
+            _send_gmail_message(gmail_user, gmail_pass, recipient, alert_subject, alert_body)
+            print("[INFO] High-alert (>=2 green lights) email sent.")
+        except Exception as e:
+            print(f"[WARN] Failed to send high-alert email: {e}")
 
 
 def main():
@@ -577,7 +616,7 @@ def main():
         json.dump(payload, f, ensure_ascii=False, indent=2)
 
     generate_daily_brief_audio(payload)
-    send_alert_email(payload)
+    send_notifications(payload)
     print("[SUCCESS] Sentiment data, backtest CSV & daily brief audio updated.")
 
 
