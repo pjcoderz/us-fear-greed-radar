@@ -1554,4 +1554,108 @@ with tab_dash:
             target_color = "#334155" if bench_choice == 0 else "#7C3AED"
 
             bench_chart = build_parallel_index_chart(df_chart_src, target_col, target_label, target_color)
-            if
+            if bench_chart is not None:
+                st.altair_chart(bench_chart, use_container_width=True)
+                st.caption(t["bench_caption"])
+            else:
+                st.info(t["bench_pending"])
+
+# ================= 分頁二：⚡ 點這裡直接看結論（極簡懶人漏斗） =================
+with tab_brief:
+    st.subheader(t["brief_title"])
+    stat_126_b = win_rates["126D"]
+    g_cnt_b = int(lights["green_count"])
+    win_126_b = float(stat_126_b["final_win_rate"])
+
+    with st.container(key="audio_pod_box", border=True):
+        pod_head_html = (
+            "<div class='audio-pod-badge'>" + t["brief_audio_badge"] + "</div>"
+            "<div class='audio-pod-title'>" + t["brief_audio_title"] + "</div>"
+            "<div class='audio-pod-sub'>" + t["brief_audio_sub"] + "</div>"
+            "<div class='audio-pod-lead'>" + t["brief_audio_lead"].format(g_cnt=g_cnt_b, win_126=win_126_b) + "</div>"
+        )
+        st.markdown(pod_head_html, unsafe_allow_html=True)
+
+        audio_bytes = None
+        if os.path.exists(AUDIO_PATH) and os.path.getsize(AUDIO_PATH) > 1000:
+            with open(AUDIO_PATH, "rb") as af:
+                audio_bytes = af.read()
+        else:
+            audio_bytes = synthesize_brief_audio_bytes(
+                date_key=str(data.get("updated_at", "")),
+                g_cnt=g_cnt_b,
+                cnn_lvl=str(lights.get("cnn_level", "yellow")),
+                vix_lvl=str(lights.get("vix_level", "yellow")),
+                aaii_lvl=str(lights.get("aaii_level", "yellow")),
+                cnn_val=float(cnn["score"]),
+                vix_val=float(vix["vix"]),
+                aaii_val=float(aaii["bearish"]),
+                win_126=win_126_b,
+                sp_avg=float(stat_126_b["sp_avg_ret"]),
+                sp_dd=float(data.get("sp500", {}).get("drawdown_pct", 0.0)),
+            )
+
+        if audio_bytes:
+            st.audio(audio_bytes, format="audio/mp3")
+        else:
+            main_txt, disc_txt = build_brief_scripts(data)
+            st.info(t["brief_audio_pending"])
+            st.caption(f"（音效：登、登、登）{main_txt} {disc_txt}")
+
+    date_slug = str(data.get("updated_at", "")).split(" ")[0] or "latest"
+    poster_bytes = generate_dengdengdeng_poster_png(data)
+    st.image(poster_bytes, use_container_width=True)
+
+    share_caption = build_brief_share_text(data, lang=selected_lang)
+    encoded_text = urllib.parse.quote(share_caption)
+    encoded_url = urllib.parse.quote(APP_BRIEF_URL)
+
+    x_share_url = f"https://twitter.com/intent/tweet?text={encoded_text}"
+    line_share_url = f"https://social-plugins.line.me/lineit/share?url={encoded_url}&text={encoded_text}"
+    threads_share_url = f"https://www.threads.net/intent/post?text={encoded_text}"
+    fb_share_url = f"https://www.facebook.com/sharer/sharer.php?u={encoded_url}&quote={encoded_text}"
+
+    if "copy_clicked_tick" not in st.session_state:
+        st.session_state["copy_clicked_tick"] = 0
+
+    row1_c1, row1_c2 = st.columns(2, gap="medium")
+    with row1_c1:
+        st.download_button(
+            label=t["brief_download_btn"],
+            data=poster_bytes,
+            file_name=f"dengdengdeng_{date_slug}.png",
+            mime="image/png",
+            type="primary",
+            use_container_width=True,
+        )
+    with row1_c2:
+        if st.button(t["brief_copy_btn"], key="btn_copy_main", use_container_width=True):
+            st.session_state["copy_clicked_tick"] += 1
+            st.toast("✅ 已複製分享文案與短網址！", icon="📋")
+
+    grid_row = st.columns(4, gap="small")
+    with grid_row[0]:
+        st.link_button("𝕏 X", x_share_url, use_container_width=True)
+    with grid_row[1]:
+        st.link_button("💬 LINE", line_share_url, use_container_width=True)
+    with grid_row[2]:
+        st.link_button("🧵 Threads", threads_share_url, use_container_width=True)
+    with grid_row[3]:
+        st.link_button("📘 Facebook", fb_share_url, use_container_width=True)
+
+    if st.session_state["copy_clicked_tick"] > 0:
+        clip_js = f"""
+        <script>
+        navigator.clipboard.writeText({json.dumps(share_caption)}).catch(function(){{}});
+        </script>
+        """
+        st.components.v1.html(clip_js, height=0)
+
+    st.caption(f"🔗 短網址：`{APP_BRIEF_URL}`")
+    with st.expander(t["brief_copy_title"], expanded=False):
+        st.code(share_caption, language=None)
+
+# ================= 分頁三：維持原樣不改 =================
+with tab_acad:
+    st.markdown(t["academic_md"])
+    st.link_button(t["github_btn"], GITHUB_REPO_URL)
