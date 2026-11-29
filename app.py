@@ -91,7 +91,7 @@ I18N = {
         "card2_ext": "極端值：最低 {min_v:.2f} / 最高 {max_v:.2f}（目前恐慌百分位 {pct:.0f}%）",
         "card3_title": "3. AAII 散戶看空比例 ({date})",
         "card3_sub": "看多 {bull}% / 中立 {neut}%（多空差 {spread}%）<br>散戶極端看空加權：<b>+{bonus}%</b>",
-        "card3_ext": "極端值：最低 {min_v:.1f}% / 最高 {max_v:.1f}（目前看空百分位 {pct:.0f}%）",
+        "card3_ext": "極端值：最低 {min_v:.1f}% / 最高 {max_v:.1f}%（目前看空百分位 {pct:.0f}%）",
         "bearish_unit": "看空",
         "lights": {
             "cnn": {"green": "🟢 極度恐慌 (買點亮燈)", "yellow": "🟡 恐慌觀察", "red": "🔴 中性/貪婪"},
@@ -1045,11 +1045,37 @@ css_block = (
     ".badge-green { background-color: #DCFCE7; color: #166534 !important; padding: 4px 10px; border-radius: 999px; font-weight: 700; font-size: " + str(font_size - 2) + "px; }"
     ".badge-yellow { background-color: #FEF9C3; color: #854D0E !important; padding: 4px 10px; border-radius: 999px; font-weight: 700; font-size: " + str(font_size - 2) + "px; }"
     ".badge-red { background-color: #FEE2E2; color: #991B1B !important; padding: 4px 10px; border-radius: 999px; font-weight: 700; font-size: " + str(font_size - 2) + "px; }"
-    ".audio-pod-card { background-color: #FFFDF9; color: #111111 !important; border: 4px solid #111111; border-top: 10px solid #111111; border-radius: 20px; padding: 20px 22px 16px 22px; margin-bottom: 18px; box-shadow: 7px 7px 0px #111111; }"
+    ".st-key-audio_pod_box {"
+    "  background-color: #FFFDF9 !important;"
+    "  color: #111111 !important;"
+    "  border: 4px solid #111111 !important;"
+    "  border-top: 10px solid #111111 !important;"
+    "  border-radius: 20px !important;"
+    "  padding: 20px 22px 18px 22px !important;"
+    "  margin-bottom: 18px !important;"
+    "  box-shadow: 7px 7px 0px #111111 !important;"
+    "}"
+    ".st-key-audio_pod_box p, .st-key-audio_pod_box div, .st-key-audio_pod_box span {"
+    "  color: #111111 !important;"
+    "}"
     ".audio-pod-badge { display: inline-block; background-color: #F7FF00; color: #111111 !important; border: 2px solid #111111; border-radius: 999px; padding: 4px 14px; font-weight: 800; font-size: " + str(max(13, font_size - 1)) + "px; margin-bottom: 10px; }"
     ".audio-pod-title { font-size: " + str(font_size + 8) + "px; font-weight: 900; color: #111111 !important; line-height: 1.3; margin: 2px 0 8px 0; }"
     ".audio-pod-sub { font-size: " + str(font_size) + "px; font-weight: 600; color: #1F2937 !important; margin-bottom: 10px; }"
-    ".audio-pod-lead { display: inline-block; background-color: #FAF6EE; color: #111111 !important; border: 2px solid #111111; border-radius: 10px; padding: 5px 12px; font-weight: 800; font-size: " + str(max(13, font_size - 1)) + "px; margin-bottom: 6px; }"
+    ".audio-pod-lead { display: inline-block; background-color: #FAF6EE; color: #111111 !important; border: 2px solid #111111; border-radius: 10px; padding: 5px 12px; font-weight: 800; font-size: " + str(max(13, font_size - 1)) + "px; margin-bottom: 8px; }"
+    ".st-key-btn_copy_main button {"
+    "  background-color: #F7FF00 !important;"
+    "  color: #111111 !important;"
+    "  border: 3px solid #111111 !important;"
+    "  font-weight: 800 !important;"
+    "}"
+    ".st-key-btn_copy_main button p, .st-key-btn_copy_main button span {"
+    "  color: #111111 !important;"
+    "  font-weight: 800 !important;"
+    "}"
+    ".st-key-btn_copy_main button:hover {"
+    "  background-color: #EAB308 !important;"
+    "  color: #111111 !important;"
+    "}"
     ".lab-badge-wrap { text-align: center; margin-bottom: 8px; }"
     ".st-key-survey_lab_box .lab-badge { display: inline-block; background-color: " + style["lab_badge_bg"] + "; color: " + style["lab_badge_fg"] + " !important; padding: 6px 16px; border-radius: 999px; font-weight: 800; font-size: " + str(font_size + 1) + "px; letter-spacing: 0.4px; }"
     ".st-key-survey_lab_box .lab-hero-center { text-align: center; font-size: " + str(font_size + 2) + "px; font-weight: 800; color: " + style["lab_text"] + " !important; margin: 6px 0 8px 0; }"
@@ -1530,42 +1556,41 @@ with tab_brief:
     g_cnt_b = int(lights["green_count"])
     win_126_b = float(stat_126_b["final_win_rate"])
 
-    # 1. 置頂：高對比語音戰情室卡片 + 播放器
-    pod_html = (
-        "<div class='audio-pod-card'>"
-        "<div class='audio-pod-badge'>" + t["brief_audio_badge"] + "</div>"
-        "<div class='audio-pod-title'>" + t["brief_audio_title"] + "</div>"
-        "<div class='audio-pod-sub'>" + t["brief_audio_sub"] + "</div>"
-        "<div class='audio-pod-lead'>" + t["brief_audio_lead"].format(g_cnt=g_cnt_b, win_126=win_126_b) + "</div>"
-        "</div>"
-    )
-    st.markdown(pod_html, unsafe_allow_html=True)
-
-    audio_bytes = None
-    if os.path.exists(AUDIO_PATH) and os.path.getsize(AUDIO_PATH) > 1000:
-        with open(AUDIO_PATH, "rb") as af:
-            audio_bytes = af.read()
-    else:
-        audio_bytes = synthesize_brief_audio_bytes(
-            date_key=str(data.get("updated_at", "")),
-            g_cnt=g_cnt_b,
-            cnn_lvl=str(lights.get("cnn_level", "yellow")),
-            vix_lvl=str(lights.get("vix_level", "yellow")),
-            aaii_lvl=str(lights.get("aaii_level", "yellow")),
-            cnn_val=float(cnn["score"]),
-            vix_val=float(vix["vix"]),
-            aaii_val=float(aaii["bearish"]),
-            win_126=win_126_b,
-            sp_avg=float(stat_126_b["sp_avg_ret"]),
-            sp_dd=float(data.get("sp500", {}).get("drawdown_pct", 0.0)),
+    # 1. 置頂：高對比語音戰情室卡片（使用 st.container 包覆標題、引子與播放器本體）
+    with st.container(key="audio_pod_box", border=True):
+        pod_head_html = (
+            "<div class='audio-pod-badge'>" + t["brief_audio_badge"] + "</div>"
+            "<div class='audio-pod-title'>" + t["brief_audio_title"] + "</div>"
+            "<div class='audio-pod-sub'>" + t["brief_audio_sub"] + "</div>"
+            "<div class='audio-pod-lead'>" + t["brief_audio_lead"].format(g_cnt=g_cnt_b, win_126=win_126_b) + "</div>"
         )
+        st.markdown(pod_head_html, unsafe_allow_html=True)
 
-    if audio_bytes:
-        st.audio(audio_bytes, format="audio/mp3")
-    else:
-        main_txt, disc_txt = build_brief_scripts(data)
-        st.info(t["brief_audio_pending"])
-        st.caption(f"（音效：登、登、登）{main_txt} {disc_txt}")
+        audio_bytes = None
+        if os.path.exists(AUDIO_PATH) and os.path.getsize(AUDIO_PATH) > 1000:
+            with open(AUDIO_PATH, "rb") as af:
+                audio_bytes = af.read()
+        else:
+            audio_bytes = synthesize_brief_audio_bytes(
+                date_key=str(data.get("updated_at", "")),
+                g_cnt=g_cnt_b,
+                cnn_lvl=str(lights.get("cnn_level", "yellow")),
+                vix_lvl=str(lights.get("vix_level", "yellow")),
+                aaii_lvl=str(lights.get("aaii_level", "yellow")),
+                cnn_val=float(cnn["score"]),
+                vix_val=float(vix["vix"]),
+                aaii_val=float(aaii["bearish"]),
+                win_126=win_126_b,
+                sp_avg=float(stat_126_b["sp_avg_ret"]),
+                sp_dd=float(data.get("sp500", {}).get("drawdown_pct", 0.0)),
+            )
+
+        if audio_bytes:
+            st.audio(audio_bytes, format="audio/mp3")
+        else:
+            main_txt, disc_txt = build_brief_scripts(data)
+            st.info(t["brief_audio_pending"])
+            st.caption(f"（音效：登、登、登）{main_txt} {disc_txt}")
 
     # 2. 中央：呈現「等燈燈」3:4 戰情圖卡（固定 6 個月基準、含日期與 QR Code）
     date_slug = str(data.get("updated_at", "")).split(" ")[0] or "latest"
