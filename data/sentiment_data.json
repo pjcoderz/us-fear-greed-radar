@@ -1,18 +1,18 @@
 {
-  "updated_at": "2026-11-30 01:41 UTC+8",
+  "updated_at": "2026-12-01 19:06 UTC+8",
   "alert_threshold": 90.0,
   "sp500": {
-    "close": 7297.49,
-    "drawdown_pct": -6.67
+    "close": 7344.73,
+    "drawdown_pct": -6.06
   },
   "cnn": {
-    "score": 24.89,
-    "rating": "extreme fear",
-    "prev_close": 15.6
+    "score": 28.83,
+    "rating": "fear",
+    "prev_close": 29.09
   },
   "vix": {
-    "vix": 23.81,
-    "vix_prev": 26.8
+    "vix": 20.78,
+    "vix_prev": 21.96
   },
   "aaii": {
     "date": "2026-11-19",
@@ -22,47 +22,47 @@
     "spread": -7.22
   },
   "lights": {
-    "cnn_level": "green",
+    "cnn_level": "yellow",
     "vix_level": "yellow",
     "aaii_level": "yellow",
-    "green_count": 1
+    "green_count": 0
   },
   "win_rates": {
     "21D": {
-      "final_win_rate": 70.24,
-      "win_cnn": 70.18,
-      "win_vix": 64.31,
+      "final_win_rate": 69.56,
+      "win_cnn": 69.89,
+      "win_vix": 63.23,
       "aaii_bonus": 3.0,
-      "sp_avg_ret": 1.26,
-      "ndx_avg_ret": 2.14,
-      "sample_size": 3023
+      "sp_avg_ret": 1.07,
+      "ndx_avg_ret": 1.84,
+      "sample_size": 3869
     },
     "63D": {
-      "final_win_rate": 76.03,
-      "win_cnn": 76.12,
-      "win_vix": 69.95,
+      "final_win_rate": 75.14,
+      "win_cnn": 75.61,
+      "win_vix": 68.66,
       "aaii_bonus": 3.0,
-      "sp_avg_ret": 3.62,
-      "ndx_avg_ret": 6.54,
-      "sample_size": 3018
+      "sp_avg_ret": 3.1,
+      "ndx_avg_ret": 5.8,
+      "sample_size": 3851
     },
     "126D": {
-      "final_win_rate": 77.62,
-      "win_cnn": 79.58,
-      "win_vix": 69.67,
+      "final_win_rate": 76.15,
+      "win_cnn": 77.69,
+      "win_vix": 68.62,
       "aaii_bonus": 3.0,
-      "sp_avg_ret": 6.41,
-      "ndx_avg_ret": 12.07,
-      "sample_size": 3012
+      "sp_avg_ret": 5.49,
+      "ndx_avg_ret": 10.55,
+      "sample_size": 3841
     },
     "252D": {
-      "final_win_rate": 82.17,
-      "win_cnn": 85.2,
-      "win_vix": 73.14,
+      "final_win_rate": 80.28,
+      "win_cnn": 82.14,
+      "win_vix": 72.42,
       "aaii_bonus": 3.0,
-      "sp_avg_ret": 10.01,
-      "ndx_avg_ret": 22.02,
-      "sample_size": 2988
+      "sp_avg_ret": 9.28,
+      "ndx_avg_ret": 20.1,
+      "sample_size": 3804
     }
   }
 }
