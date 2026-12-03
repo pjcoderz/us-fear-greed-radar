@@ -81,7 +81,7 @@ I18N = {
         "contact_header": "📬 專案與學術說明",
         "github_btn": "💻 GitHub 專案原始碼",
         "contact_btn": "✉️ 聯絡作者（回饋表單）",
-        "contact_desc": "本系統僅供行為財務學與投資情緒研究探討（開發者：pjcoderz）。",
+        "contact_desc": "本系統僅供行為財務學與投資情緒研究探討。",
         "meta_line": "資料更新：{updated} ｜ 累積瀏覽人次：{visitors:,} ｜ 寄信警報門檻：≥ {threshold}%",
         "tab_dashboard": "📊 即時指標與勝率儀表板",
         "tab_second": "🧠 恐慌指數二階思考",
