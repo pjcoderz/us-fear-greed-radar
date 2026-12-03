@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-03 16:38 UTC+8",
+  "updated_at": "2026-12-03 17:17 UTC+8",
   "alert_threshold": 90.0,
   "sp500": {
     "close": 7401.26,
@@ -11,7 +11,7 @@
     "prev_close": 32.43
   },
   "vix": {
-    "vix": 18.71,
+    "vix": 19.02,
     "vix_prev": 18.38
   },
   "aaii": {
@@ -68,25 +68,25 @@
   "second_order": {
     "SP500": {
       "asset": "S&P 500 (SP500)",
-      "state": "dormant",
-      "label": "⚪ 休眠燈",
-      "note": "近期無雙燈／三燈恐慌背景且無二次探底或轉強訊號，維持常態觀察。",
+      "state": "first_wave_trap",
+      "label": "🔴 陷阱燈 / 第一波恐慌",
+      "note": "本頁紅燈常對應上一頁綠燈；第一波搶反彈易套牢成失望賣壓，先等是否二次下探，不急著一次重壓。",
       "close": 7401.26,
       "upper_10": 7404.2,
       "upper_20": 7619.38,
-      "vix_pct_chg": 1.8,
-      "is_alert": false
+      "vix_pct_chg": 3.48,
+      "is_alert": true
     },
     "NDX": {
       "asset": "NASDAQ-100 (NDX)",
-      "state": "dormant",
-      "label": "⚪ 休眠燈",
-      "note": "近期無雙燈／三燈恐慌背景且無二次探底或轉強訊號，維持常態觀察。",
+      "state": "first_wave_trap",
+      "label": "🔴 陷阱燈 / 第一波恐慌",
+      "note": "本頁紅燈常對應上一頁綠燈；第一波搶反彈易套牢成失望賣壓，先等是否二次下探，不急著一次重壓。",
       "close": 27367.56,
       "upper_10": 27523.77,
       "upper_20": 28374.25,
-      "vix_pct_chg": 1.8,
-      "is_alert": false
+      "vix_pct_chg": 3.48,
+      "is_alert": true
     }
   }
 }
