@@ -466,13 +466,22 @@ I18N = {
             "- **Whaley, R. E. (2009).** Understanding the VIX. *The Journal of Portfolio Management*, *35*(3), 98–105. https://doi.org/10.3905/JPM.2009.35.3.098\n"
             "- **Jegadeesh, N., & Titman, S. (1993).** Returns to buying winners and selling losers: Implications for stock market efficiency. *The Journal of Finance*, *48*(1), 65–91. https://doi.org/10.1111/j.1540-6261.1993.tb04702.x\n"
             "- **Donchian, R. D. (1957).** High percentage trading. *Commodity Year Book*.\n\n"
-            "### 3. 研究上の免責事項\n\n"
+            "### 三、研究上的免責事項\n\n"
             "本システムは行動ファイナンスの教育・研究目的の実証モデルであり、過去の条件付き確率は将来の利益を保証するものではなく、投資助言ではありません。"
         ),
         "so_acad_section_title": "🧩 二階ボラティリティとブレイクアウト拡張：理論・仮説・歴史事例",
         "so_acad_section_sub": "二階ボラティリティ構造の主要文献、検証可能仮説（H1–H3）、および歴史的市場事例（行動ファイナンス研究目的のみ、投資助言ではありません）。",
     },
 }
+
+
+def get_cnn_col(df: pd.DataFrame) -> str | None:
+    if df is None or df.empty:
+        return None
+    for col in ("CNN_FG", "CNN_Score", "CNN"):
+        if col in df.columns:
+            return col
+    return None
 
 
 def get_visitor_count() -> int:
@@ -604,17 +613,7 @@ def build_second_order_series(
     lang: str = "zh-TW",
 ) -> pd.DataFrame:
     """
-    恐慌指數二階思考核心演算法（定案規則）：
-    1. 第一波恐慌（🔴 第一波恐慌）與起算錨點（Day 0 = 大家搶進日）：
-       - 必須同時滿足：「綠燈數 >= 2 燈（雙燈或三燈全亮）」且「當天指數收盤下跌（close < prev_close）或處於近 10 日相對低點（close <= 10日低點 * 1.005）」。
-       - 連續滿足第一波的區間中，以「恐慌度最高／指數最低」的那一天鎖定為起算錨點（Day 0），記錄第一波股價低點與高點。
-    2. 退燒降溫與隔天起算（Day 1 ~ max_gap_days）：
-       - 從 Day 0 錨點日的隔天（第 1 個交易日）起算，至選擇的距離上限（5 / 21 / 42 / 63 交易日）之內：
-         a) 須先觀察到綠燈數降溫（降到 1 燈或 0 燈），並記錄降溫後的最低燈數（min_lights_after_anchor）。
-         b) 降溫之後，只要在同一時間上限內出現「綠燈數比降溫最低燈數再增加（選項 A：0->1+ 或 1->2+）」且「當天指數收盤下跌（close < prev_close）」，即觸發第二波驗算：
-            - 若當天指數跌破第一波低點 -> 🟠 二次恐慌探底（留心三度下跌）
-            - 若當天指數守住第一波低點 -> 🟡 二次止跌
-    3. 超過距離上限仍未出現第二波 -> ⚪ 休眠燈（視為獨立事件）。
+    恐慌指數二階思考核心演算法（維持原定案邏輯不變，僅對齊 CNN_FG / CNN_Score 欄位）：
     """
     if df is None or df.empty or price_col not in df.columns:
         return pd.DataFrame()
@@ -625,10 +624,11 @@ def build_second_order_series(
     if len(work) < 10:
         return pd.DataFrame()
 
+    cnn_col = get_cnn_col(work)
     vix_s = pd.to_numeric(work["VIX"], errors="coerce") if "VIX" in work.columns else pd.Series(np.nan, index=work.index)
     cnn_s = (
-        pd.to_numeric(work["CNN_Score"], errors="coerce")
-        if "CNN_Score" in work.columns
+        pd.to_numeric(work[cnn_col], errors="coerce")
+        if cnn_col is not None
         else pd.Series(np.nan, index=work.index)
     )
     aaii_s = (
@@ -642,7 +642,6 @@ def build_second_order_series(
     g_aaii = (aaii_s >= 50).fillna(False).astype(int)
     lights_cnt = g_cnn + g_vix + g_aaii
 
-    # 恐慌綜合分數（越高代表越恐慌，用來在第一波連續期間內鎖定最極端的「搶進錨點日 Day 0」）
     cnn_fear = (100.0 - cnn_s).clip(lower=0, upper=100)
     vix_scaled = (vix_s / 30.0 * 75.0).clip(lower=0, upper=150)
     aaii_scaled = (aaii_s / 50.0 * 75.0).clip(lower=0, upper=150)
@@ -661,7 +660,6 @@ def build_second_order_series(
     is_rel_low = price_arr <= (rolling_min_10 * 1.005)
     is_price_weak = is_price_down | is_rel_low
 
-    # 第一波條件：兩燈以上全亮 且 當天指數下跌或處於近 10 日相對低點
     w1_cond = (lights_arr >= 2) & is_price_weak
 
     light_codes = []
@@ -692,7 +690,6 @@ def build_second_order_series(
         d_str = work["Date"].iloc[i].strftime("%Y-%m-%d")
         gap_from_anchor = (i - anchor_idx) if anchor_idx >= 0 else 999999
 
-        # 超過距離上限（自第一波恐慌高點/搶進日 Day 0 隔天起算）-> 切斷視為獨立事件
         if has_wave1 and (not in_wave1) and gap_from_anchor > max_gap_days:
             has_wave1 = False
             cooled_down = False
@@ -700,7 +697,6 @@ def build_second_order_series(
             second_wave_broke = False
             w2_peak_panic = -1.0
 
-        # 仍在第一波恐慌波段中（或第一波啟動）
         if w1_cond[i] and (not has_wave1 or in_wave1):
             if not in_wave1:
                 in_wave1 = True
@@ -718,7 +714,6 @@ def build_second_order_series(
             else:
                 w1_high = max(w1_high, p)
                 w1_low = min(w1_low, p)
-                # 若同波段出現更低價格或更高恐慌，更新搶進錨點 Day 0
                 if p <= w1_low or pan >= anchor_panic:
                     anchor_idx = i
                     anchor_panic = pan
@@ -737,7 +732,6 @@ def build_second_order_series(
             )
 
         else:
-            # 離開第一波連續區間，進入自 Anchor Day 0 隔天起算的追蹤窗口
             if in_wave1:
                 in_wave1 = False
                 cooled_down = l_cnt < 2
@@ -758,7 +752,6 @@ def build_second_order_series(
             else:
                 gap_days = i - anchor_idx
 
-                # 檢查是否經歷退燒降溫（綠燈數降到 < 2 燈）
                 if l_cnt < 2:
                     if not cooled_down:
                         cooled_down = True
@@ -766,11 +759,6 @@ def build_second_order_series(
                     else:
                         min_lights_after_anchor = min(min_lights_after_anchor, l_cnt)
 
-                # 第二波成立條件（選項 A）：
-                # 1) 已過錨點隔天（gap_days >= 1）且在距離上限內（<= max_gap_days）
-                # 2) 已先經歷退燒（cooled_down == True）
-                # 3) 綠燈數比退燒最低燈數再增加（l_cnt > min_lights_after_anchor）
-                # 4) 當天指數收盤下跌（is_price_down[i] == True）
                 w2_trigger_today = (
                     (1 <= gap_days <= max_gap_days)
                     and cooled_down
@@ -784,7 +772,6 @@ def build_second_order_series(
                     if p < w1_low:
                         second_wave_broke = True
 
-                # 若已進入第二波狀態，只要價格持續破第一波低點也維持破底警報
                 if second_wave_detected and p < w1_low:
                     second_wave_broke = True
 
@@ -1032,6 +1019,7 @@ def generate_fallback_brief_audio(script_text: str) -> bytes | None:
 def main():
     visitor_count = get_visitor_count()
     data, df = load_data()
+    cnn_col = get_cnn_col(df)
 
     with st.sidebar:
         st.header("🌐 Language / 語言 / 言語")
@@ -1179,8 +1167,8 @@ def main():
 
         with c1:
             cnn_ext = ""
-            if df is not None and not df.empty and "CNN_Score" in df.columns:
-                cs = pd.to_numeric(df["CNN_Score"], errors="coerce").dropna()
+            if df is not None and not df.empty and cnn_col is not None:
+                cs = pd.to_numeric(df[cnn_col], errors="coerce").dropna()
                 if not cs.empty:
                     pct = (cs >= cnn_score).mean() * 100
                     cnn_ext = f"<br><span style='font-size:0.85em;'>{t['card1_ext'].format(min_v=cs.min(), max_v=cs.max(), pct=pct)}</span>"
@@ -1274,8 +1262,8 @@ def main():
                 sub = sub.set_index("Date").resample("W-FRI").last().reset_index()
 
             plot_df = pd.DataFrame({"Date": sub["Date"]})
-            if "CNN_Score" in sub.columns:
-                plot_df["CNN_Fear (%)"] = (100.0 - pd.to_numeric(sub["CNN_Score"], errors="coerce")) / 75.0 * 100.0
+            if cnn_col is not None and cnn_col in sub.columns:
+                plot_df["CNN_Fear (%)"] = (100.0 - pd.to_numeric(sub[cnn_col], errors="coerce")) / 75.0 * 100.0
             if "VIX" in sub.columns:
                 plot_df["VIX (%)"] = pd.to_numeric(sub["VIX"], errors="coerce") / 30.0 * 100.0
             if chart_mode == t["chart_modes"][1] and "AAII_Bearish" in sub.columns:
@@ -1483,7 +1471,6 @@ def main():
                 unsafe_allow_html=True,
             )
 
-            # 走勢與二階燈號標記圖
             base_line = (
                 alt.Chart(so_sub)
                 .mark_line(color="#64748B", strokeWidth=2)
