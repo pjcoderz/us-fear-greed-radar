@@ -162,11 +162,7 @@ I18N = {
         ),
         "bench_expander": "📉 點開平行大盤價格走勢對照（S&P 500 / NASDAQ-100，與上方時間區間同步）",
         "bench_opts": ["S&P 500 (^GSPC)", "NASDAQ-100 (^NDX)"],
-        "bench_caption": (
-            "純背景基準參考圖層（不參與情緒燈號運算）；Y 軸已依選定區間高低點縮放（保留真實點位）以凸顯波段轉折。"
-            "實心點大小代表當日亮燈數（1/2/3 燈），外圈標示區間最高點（深綠圈）與最低點（橘紅圈）；"
-            "滑鼠移過或點選可看垂直準星與懸浮視窗（三指標皆為越高越恐慌，達標指標前方顯示 🟢）。"
-        ),
+        "bench_caption": "純背景基準參考圖層（不參與情緒燈號運算），可垂直對照上方情緒未亮燈時的緩跌與三燈齊亮時的位置。",
         "bench_pending": "⏳ 平行指數收盤序列將於下一次 GitHub Actions 更新後顯示。",
         "so_title": "🧠 恐慌指數二階思考：雙燈以上且價格弱勢定第一波（搶進日錨點），隔天起算追蹤二次探底與止跌",
         "so_subtitle": "第一波須同時滿足「兩燈以上全亮」且「指數下跌或處於近 10 日相對低點」，並以恐慌最高峰／搶進日（Day 0）為錨點；隔天（Day 1）起至距離上限內，若燈數先降溫（< 2 燈）後再度增加、且當天指數下跌，即觸發第二波驗算（破第一波低點＝二次恐慌探底、防三度下跌；守住＝二次止跌）。",
@@ -293,11 +289,7 @@ I18N = {
         ),
         "bench_expander": "📉 Expand Parallel Equity Benchmark (S&P 500 / NASDAQ-100, synced with time range above)",
         "bench_opts": ["S&P 500 (^GSPC)", "NASDAQ-100 (^NDX)"],
-        "bench_caption": (
-            "Pure background reference chart (not used in signal calculation) with Y-axis scaled to window min/max (non-zero) to highlight turning points. "
-            "Dot size reflects active green lights (1/2/3); outer rings mark window high (green ring) and low (orange-red ring). "
-            "Hover/tap for crosshair and tooltip (all 3 gauges higher = more panic; 🟢 prefixes triggered thresholds)."
-        ),
+        "bench_caption": "Pure background reference chart (not used in signal calculation) to compare slow grinds against triple-green-light capitulations.",
         "bench_pending": "⏳ Parallel index series will appear after the next GitHub Actions update.",
         "so_title": "🧠 Second-Order Panic Thinking: ≥2 Lights + Price Weakness Anchors Wave 1 (Day 0), Tracking Retest From Day 1",
         "so_subtitle": "Wave 1 requires ≥2 green lights alongside a price drop or 10-day relative low, anchored at the Wave 1 panic peak (Day 0). From Day 1 up to the horizon cap, if lights cool (<2) and then rise again on a down day, Wave 2 triggers (break Wave 1 low = Secondary Capitulation; hold = Secondary Stabilization).",
@@ -348,11 +340,11 @@ I18N = {
             "- **Whaley, R. E. (2009).** Understanding the VIX. *The Journal of Portfolio Management*, *35*(3), 98–105. https://doi.org/10.3905/JPM.2009.35.3.098\n"
             "- **Jegadeesh, N., & Titman, S. (1993).** Returns to buying winners and selling losers: Implications for stock market efficiency. *The Journal of Finance*, *48*(1), 65–91. https://doi.org/10.1111/j.1540-6261.1993.tb04702.x\n"
             "- **Donchian, R. D. (1957).** High percentage trading. *Commodity Year Book*.\n\n"
-            "### 三、研究限制聲明\n\n"
-            "本系統為行為財務學實證模型之教育與研究應用，歷史條件機率不保證未來必然獲利，非投資建議。"
+            "### 3. Research Disclaimer\n\n"
+            "This system is designed for academic and educational research in Behavioral Finance. Historical conditional probabilities do not guarantee future returns and do not constitute investment advice."
         ),
-        "so_acad_section_title": "🧩 二階思考與波動率結構擴充：四大理論、假說與歷史案例",
-        "so_acad_section_sub": "以下整理二階波動率與突破框架之核心文獻、可驗證假說（H1–H3）及歷史戰役案例（僅供行為財務學研究探討，非投資建議）。",
+        "so_acad_section_title": "🧩 Second-Order Volatility & Breakout Extension: Theories, Hypotheses & Historical Cases",
+        "so_acad_section_sub": "Core literature, testable hypotheses (H1–H3), and historical market episodes (for behavioral finance research only, not investment advice).",
     },
     "ja": {
         "lang_name": "日本語",
@@ -423,10 +415,7 @@ I18N = {
         ),
         "bench_expander": "📉 並行株価指数チャートを開く（S&P 500 / NASDAQ-100、上の期間と連動）",
         "bench_opts": ["S&P 500 (^GSPC)", "NASDAQ-100 (^NDX)"],
-        "bench_caption": (
-            "背景基準レイヤー（シグナル計算には不使用）。Y軸は期間高低点に合わせて調整し波段の起伏を見やすくしています。"
-            "ドットサイズは点灯数（1/2/3灯）、外枠は期間最高値（緑枠）と最安値（オレンジ枠）を示します。"
-        ),
+        "bench_caption": "背景基準レイヤー（シグナル計算には不使用）。感情指標が点灯しない緩やかな下落と3灯同時点灯の位置を比較できます。",
         "bench_pending": "⏳ 次回の GitHub Actions 更新後に指数チャートが表示されます。",
         "so_title": "🧠 恐怖指数の二階思考：2灯以上＋価格弱気で第1波（押し目買い日）を固定し、翌日から二番底・下げ止まりを追跡",
         "so_subtitle": "第1波は「2灯以上点灯」かつ「指数下落または直近10日相対安値」を満たし、恐怖ピーク日（Day 0）を起点とします。翌日（Day 1）から上限日数以内に一旦冷却（<2灯）した後に再び点灯数が増え、かつ当日指数が下落した場合に第2波を判定します（第1波安値割れ＝二番底警戒／維持＝二番底下げ止まり）。",
@@ -477,7 +466,7 @@ I18N = {
             "- **Whaley, R. E. (2009).** Understanding the VIX. *The Journal of Portfolio Management*, *35*(3), 98–105. https://doi.org/10.3905/JPM.2009.35.3.098\n"
             "- **Jegadeesh, N., & Titman, S. (1993).** Returns to buying winners and selling losers: Implications for stock market efficiency. *The Journal of Finance*, *48*(1), 65–91. https://doi.org/10.1111/j.1540-6261.1993.tb04702.x\n"
             "- **Donchian, R. D. (1957).** High percentage trading. *Commodity Year Book*.\n\n"
-            "### 三、研究上の免責事項\n\n"
+            "### 三、研究上的免責事項\n\n"
             "本システムは行動ファイナンスの教育・研究目的の実証モデルであり、過去の条件付き確率は将来の利益を保証するものではなく、投資助言ではありません。"
         ),
         "so_acad_section_title": "🧩 二階ボラティリティとブレイクアウト拡張：理論・仮説・歴史事例",
@@ -623,6 +612,9 @@ def build_second_order_series(
     max_gap_days: int = 42,
     lang: str = "zh-TW",
 ) -> pd.DataFrame:
+    """
+    恐慌指數二階思考核心演算法（維持原定案邏輯不變，僅對齊 CNN_FG / CNN_Score 欄位）：
+    """
     if df is None or df.empty or price_col not in df.columns:
         return pd.DataFrame()
 
@@ -1345,170 +1337,35 @@ def main():
                 b_choice = st.radio("Benchmark", t["bench_opts"], horizontal=True, label_visibility="collapsed")
                 b_col = "SP500" if b_choice == t["bench_opts"][0] else "NDX"
                 if b_col in sub.columns and sub[b_col].dropna().shape[0] > 1:
-                    price_raw = pd.to_numeric(sub[b_col], errors="coerce")
-                    cnn_raw = (
-                        pd.to_numeric(sub[cnn_col], errors="coerce")
-                        if (cnn_col is not None and cnn_col in sub.columns)
-                        else pd.Series(np.nan, index=sub.index)
-                    )
-                    vix_raw = (
-                        pd.to_numeric(sub["VIX"], errors="coerce")
-                        if "VIX" in sub.columns
-                        else pd.Series(np.nan, index=sub.index)
-                    )
-                    aaii_raw = (
-                        pd.to_numeric(sub["AAII_Bearish"], errors="coerce")
-                        if "AAII_Bearish" in sub.columns
-                        else pd.Series(np.nan, index=sub.index)
-                    )
-
-                    cnn_fear_s = 100.0 - cnn_raw
-                    g1_s = (cnn_fear_s >= 75).fillna(False).astype(int)
-                    g2_s = (vix_raw >= 30).fillna(False).astype(int)
-                    g3_s = (aaii_raw >= 50).fillna(False).astype(int)
-                    lights_s = g1_s + g2_s + g3_s
-
-                    b_df = pd.DataFrame(
-                        {
-                            "Date": sub["Date"],
-                            "Price": price_raw,
-                            "Lights_Count": lights_s,
-                            "CNN_Fear_Val": cnn_fear_s.round(1),
-                            "VIX_Fear_Val": vix_raw.round(2),
-                            "AAII_Bear_Val": aaii_raw.round(1),
-                        }
-                    ).dropna(subset=["Price"]).reset_index(drop=True)
-
-                    if not b_df.empty:
-                        p_min = float(b_df["Price"].min())
-                        p_max = float(b_df["Price"].max())
-                        pad = max((p_max - p_min) * 0.06, p_max * 0.01)
-                        y_dom = [p_min - pad, p_max + pad]
-
-                        max_idx = int(b_df["Price"].idxmax())
-                        min_idx = int(b_df["Price"].idxmin())
-                        ext_flags = [""] * len(b_df)
-                        if max_idx == min_idx:
-                            ext_flags[max_idx] = "區間最高／最低點外圈"
-                        else:
-                            ext_flags[max_idx] = "區間最高點外圈"
-                            ext_flags[min_idx] = "區間最低點外圈"
-                        b_df["Ext_Tag"] = ext_flags
-
-                        b_df["CNN_Tip"] = [
-                            f"{'🟢' if r['CNN_Fear_Val'] >= 75 else '⚪'} {r['CNN_Fear_Val']:.1f}"
-                            if pd.notna(r["CNN_Fear_Val"])
-                            else "⚪ N/A"
-                            for _, r in b_df.iterrows()
-                        ]
-                        b_df["VIX_Tip"] = [
-                            f"{'🟢' if r['VIX_Fear_Val'] >= 30 else '⚪'} {r['VIX_Fear_Val']:.2f}"
-                            if pd.notna(r["VIX_Fear_Val"])
-                            else "⚪ N/A"
-                            for _, r in b_df.iterrows()
-                        ]
-                        b_df["AAII_Tip"] = [
-                            f"{'🟢' if r['AAII_Bear_Val'] >= 50 else '⚪'} {r['AAII_Bear_Val']:.1f}%"
-                            if pd.notna(r["AAII_Bear_Val"])
-                            else "⚪ N/A"
-                            for _, r in b_df.iterrows()
-                        ]
-
-                        b_nearest = alt.selection_point(nearest=True, on="pointerover", fields=["Date"], empty=False)
-                        b_area = (
-                            alt.Chart(b_df)
-                            .mark_area(
-                                line={"color": "#0EA5E9", "strokeWidth": 2.2},
-                                color=alt.Gradient(
-                                    gradient="linear",
-                                    stops=[
-                                        alt.GradientStop(color="rgba(14,165,233,0.24)", offset=0),
-                                        alt.GradientStop(color="rgba(14,165,233,0.02)", offset=1),
-                                    ],
-                                    x1=1,
-                                    x2=1,
-                                    y1=1,
-                                    y2=0,
-                                ),
-                            )
-                            .encode(
-                                x=alt.X("Date:T", title=""),
-                                y=alt.Y("Price:Q", title=b_choice, scale=alt.Scale(domain=y_dom, zero=False)),
-                            )
-                        )
-
-                        lit_pts_df = b_df[b_df["Lights_Count"] >= 1].copy()
-                        lit_pts = (
-                            alt.Chart(lit_pts_df)
-                            .mark_circle(color="#16A34A", opacity=0.88)
-                            .encode(
-                                x="Date:T",
-                                y="Price:Q",
-                                size=alt.Size(
-                                    "Lights_Count:Q",
-                                    title="亮燈數",
-                                    legend=None,
-                                    scale=alt.Scale(domain=[1, 3], range=[45, 190]),
-                                ),
-                            )
-                        )
-
-                        ext_pts_df = b_df[b_df["Ext_Tag"] != ""].copy()
-                        ext_rings = (
-                            alt.Chart(ext_pts_df)
-                            .mark_point(shape="circle", size=240, strokeWidth=3.0, fillOpacity=0)
-                            .encode(
-                                x="Date:T",
-                                y="Price:Q",
-                                stroke=alt.Color(
-                                    "Ext_Tag:N",
-                                    legend=None,
-                                    scale=alt.Scale(
-                                        domain=["區間最高點外圈", "區間最低點外圈", "區間最高／最低點外圈"],
-                                        range=["#0F766E", "#EA580C", "#7C3AED"],
-                                    ),
-                                ),
-                            )
-                        )
-
-                        b_selectors = (
-                            alt.Chart(b_df)
-                            .mark_point()
-                            .encode(x="Date:T", opacity=alt.value(0))
-                            .add_params(b_nearest)
-                        )
-                        b_hover_pt = (
-                            alt.Chart(b_df)
-                            .mark_circle(size=80, color="#0284C7")
-                            .encode(
-                                x="Date:T",
-                                y="Price:Q",
-                                opacity=alt.condition(b_nearest, alt.value(1), alt.value(0)),
-                                tooltip=[
-                                    alt.Tooltip("Date:T", title="日期", format="%Y-%m-%d"),
-                                    alt.Tooltip("Price:Q", title=f"{b_choice} 收盤", format=",.2f"),
-                                    alt.Tooltip("CNN_Tip:N", title="CNN恐慌度(越高越恐慌, ≥75)"),
-                                    alt.Tooltip("VIX_Tip:N", title="VIX恐慌度(越高越恐慌, ≥30)"),
-                                    alt.Tooltip("AAII_Tip:N", title="AAII看空%(越高越恐慌, ≥50%)"),
-                                    alt.Tooltip("Ext_Tag:N", title="區間高低點標記"),
+                    b_df = sub[["Date", b_col]].dropna().copy()
+                    b_chart = (
+                        alt.Chart(b_df)
+                        .mark_area(
+                            line={"color": "#0EA5E9", "strokeWidth": 2},
+                            color=alt.Gradient(
+                                gradient="linear",
+                                stops=[
+                                    alt.GradientStop(color="rgba(14,165,233,0.28)", offset=0),
+                                    alt.GradientStop(color="rgba(14,165,233,0.02)", offset=1),
                                 ],
-                            )
+                                x1=1,
+                                x2=1,
+                                y1=1,
+                                y2=0,
+                            ),
                         )
-                        b_rules = (
-                            alt.Chart(b_df)
-                            .mark_rule(color="#94A3B8", strokeDash=[3, 3])
-                            .encode(x="Date:T")
-                            .transform_filter(b_nearest)
+                        .encode(
+                            x=alt.X("Date:T", title=""),
+                            y=alt.Y(f"{b_col}:Q", title=b_choice, scale=alt.Scale(zero=False)),
+                            tooltip=[
+                                alt.Tooltip("Date:T", title="日期", format="%Y-%m-%d"),
+                                alt.Tooltip(f"{b_col}:Q", title=b_choice, format=",.2f"),
+                            ],
                         )
-                        st.altair_chart(
-                            alt.layer(b_area, lit_pts, ext_rings, b_selectors, b_hover_pt, b_rules)
-                            .properties(height=265)
-                            .interactive(bind_y=False),
-                            use_container_width=True,
-                        )
-                        st.caption(t["bench_caption"])
-                    else:
-                        st.info(t["bench_pending"])
+                        .properties(height=230)
+                    )
+                    st.altair_chart(b_chart, use_container_width=True)
+                    st.caption(t["bench_caption"])
                 else:
                     st.info(t["bench_pending"])
 
