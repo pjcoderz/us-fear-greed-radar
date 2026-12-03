@@ -1,18 +1,18 @@
 {
-  "updated_at": "2026-12-03 01:44 UTC+8",
+  "updated_at": "2026-12-03 16:38 UTC+8",
   "alert_threshold": 90.0,
   "sp500": {
-    "close": 7419.53,
-    "drawdown_pct": -5.11
+    "close": 7401.26,
+    "drawdown_pct": -5.34
   },
   "cnn": {
-    "score": 32.51,
+    "score": 36.6,
     "rating": "fear",
-    "prev_close": 34.97
+    "prev_close": 32.43
   },
   "vix": {
-    "vix": 18.6,
-    "vix_prev": 19.26
+    "vix": 18.71,
+    "vix_prev": 18.38
   },
   "aaii": {
     "date": "2026-11-19",
@@ -30,39 +30,63 @@
   "win_rates": {
     "21D": {
       "final_win_rate": 69.31,
-      "win_cnn": 69.41,
+      "win_cnn": 69.4,
       "win_vix": 63.22,
       "aaii_bonus": 3.0,
-      "sp_avg_ret": 1.06,
-      "ndx_avg_ret": 1.81,
-      "sample_size": 4020
+      "sp_avg_ret": 1.05,
+      "ndx_avg_ret": 1.78,
+      "sample_size": 4182
     },
     "63D": {
-      "final_win_rate": 74.97,
-      "win_cnn": 75.28,
+      "final_win_rate": 74.67,
+      "win_cnn": 74.67,
       "win_vix": 68.66,
       "aaii_bonus": 3.0,
-      "sp_avg_ret": 3.08,
-      "ndx_avg_ret": 5.73,
-      "sample_size": 3990
+      "sp_avg_ret": 3.07,
+      "ndx_avg_ret": 5.66,
+      "sample_size": 4146
     },
     "126D": {
-      "final_win_rate": 76.09,
-      "win_cnn": 77.56,
-      "win_vix": 68.62,
+      "final_win_rate": 76.4,
+      "win_cnn": 78.17,
+      "win_vix": 68.63,
       "aaii_bonus": 3.0,
-      "sp_avg_ret": 5.46,
-      "ndx_avg_ret": 10.44,
-      "sample_size": 3976
+      "sp_avg_ret": 5.47,
+      "ndx_avg_ret": 10.35,
+      "sample_size": 4124
     },
     "252D": {
-      "final_win_rate": 80.08,
-      "win_cnn": 81.73,
+      "final_win_rate": 80.06,
+      "win_cnn": 81.69,
       "win_vix": 72.42,
       "aaii_bonus": 3.0,
-      "sp_avg_ret": 9.27,
-      "ndx_avg_ret": 19.92,
-      "sample_size": 3936
+      "sp_avg_ret": 9.28,
+      "ndx_avg_ret": 19.71,
+      "sample_size": 4079
+    }
+  },
+  "second_order": {
+    "SP500": {
+      "asset": "S&P 500 (SP500)",
+      "state": "dormant",
+      "label": "⚪ 休眠燈",
+      "note": "近期無雙燈／三燈恐慌背景且無二次探底或轉強訊號，維持常態觀察。",
+      "close": 7401.26,
+      "upper_10": 7404.2,
+      "upper_20": 7619.38,
+      "vix_pct_chg": 1.8,
+      "is_alert": false
+    },
+    "NDX": {
+      "asset": "NASDAQ-100 (NDX)",
+      "state": "dormant",
+      "label": "⚪ 休眠燈",
+      "note": "近期無雙燈／三燈恐慌背景且無二次探底或轉強訊號，維持常態觀察。",
+      "close": 27367.56,
+      "upper_10": 27523.77,
+      "upper_20": 28374.25,
+      "vix_pct_chg": 1.8,
+      "is_alert": false
     }
   }
 }
