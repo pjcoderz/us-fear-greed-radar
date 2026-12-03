@@ -34,7 +34,7 @@ GITHUB_REPO_URL = "https://github.com/pjcoderz/us-fear-greed-radar"
 CONTACT_FORM_URL = "https://forms.gle/cPhF8jTsEaycnrGdA"
 APP_BRIEF_URL = "https://tinyurl.com/4scx4u6y"
 
-# 預填連結解析出的實際 Google Form 提交網址與 14 個 entry 編號
+# 既有「恐慌指數」匿名 5 點量表 Google Form
 GOOGLE_FORM_ACTION_URL = "https://docs.google.com/forms/d/e/1FAIpQLSdxa5tF6jrC5MfpoTq1hfWZsL7QlbocaH904YZuCBjlY8R8Kw/formResponse"
 ENTRY_DATA_UPDATED_AT = "entry.1667262174"
 ENTRY_SUBMITTED_AT_TW = "entry.362756493"
@@ -50,6 +50,15 @@ ENTRY_SP500_DRAWDOWN_PCT = "entry.144207227"
 ENTRY_WIN_RATE_126D = "entry.236479312"
 ENTRY_EMOTION_5PT = "entry.531612080"
 ENTRY_ACTION_5PT = "entry.93261106"
+
+# 新增「恐慌指數二階思考」獨立 Google Sheet / Form（先留空預留，建好後填入）
+SECOND_ORDER_FORM_ACTION_URL = ""
+SECOND_ORDER_ENTRY_SUBMITTED_AT_TW = ""
+SECOND_ORDER_ENTRY_DATA_UPDATED_AT = ""
+SECOND_ORDER_ENTRY_UI_LANG = ""
+SECOND_ORDER_ENTRY_VIEWED_CONTEXT = ""
+SECOND_ORDER_ENTRY_EMOTION_5PT = ""
+SECOND_ORDER_ENTRY_ACTION_5PT = ""
 
 CUTE_ANIMALS = [
     ("🦫", "水豚", "Capybara", "カピバラ"),
@@ -76,6 +85,7 @@ I18N = {
         "contact_desc": "本系統僅供行為財務學與投資情緒研究探討（開發者：pjcoderz）。",
         "meta_line": "資料更新：{updated} ｜ 累積瀏覽人次：{visitors:,} ｜ 寄信警報門檻：≥ {threshold}%",
         "tab_dashboard": "📊 即時指標與勝率儀表板",
+        "tab_second": "🧠 恐慌指數二階思考",
         "tab_brief": "⚡ 點這裡直接看結論",
         "tab_academic": "📚 學術理論基礎與參考文獻",
         "horizon_prompt": "選擇實證回測持有週期：",
@@ -131,7 +141,27 @@ I18N = {
         "bench_opts": ["S&P 500 (^GSPC)", "NASDAQ-100 (^NDX)"],
         "bench_caption": "純背景基準參考圖層（不參與情緒燈號運算），可垂直對照上方情緒未亮燈時的緩跌與三燈齊亮時的位置。",
         "bench_pending": "⏳ 平行指數收盤序列將於下一次 GitHub Actions 更新後顯示。",
-        # 分頁二：等燈燈懶人包與分享圖卡
+        "so_title": "🧠 恐慌指數二階思考：反身性、突破確認與波動率分歧",
+        "so_subtitle": "沿用既有 S&P 500 與 NASDAQ-100 歷史序列（嚴格 .shift(1) 防前視偏誤），檢視「一階恐慌接刀」與「二階波動率收斂突破」之差異。",
+        "so_index_prompt": "選擇檢視標的（沿用既有資料）：",
+        "so_index_opts": {"SP500": "S&P 500 (SP500)", "NDX": "NASDAQ-100 (NDX)"},
+        "so_range_prompt": "二階歷史觀察區間：",
+        "so_states": {
+            "trap": ("🔴 陷阱燈 (TRAP ALERT)", "badge-red", "VIX 高位急升或波動擴張，一階接刀／賣 Put 易遭二次反身性擠壓，宜嚴控風險。"),
+            "bull_trap": ("⚠️ 假突破警告 (BULL TRAP)", "badge-yellow", "價格越過前 10 日高點但 VIX 同步走高，需防範對沖需求升高與假突破反轉。"),
+            "full_breakout": ("🟢 獵殺燈 (FULL BREAKOUT)", "badge-green", "突破前 20 日高點且 VIX 回落、處於相對低檔，動能與波動率結構較一致。"),
+            "scout": ("🟡 試單燈 (SCOUT ENTRY)", "badge-yellow", "站上近 10 日高點且 VIX 轉弱回落，屬早期動能轉換觀察區間。"),
+            "dormant": ("⚪ 休眠燈 (DORMANT / CHOP)", "badge-yellow", "尚未觸發突破或極端波動條件，維持既有觀察節奏，不盲目猜底追高。"),
+        },
+        "so_m_spot": "最新收盤價",
+        "so_m_u10": "近 10 日高點 (shift 1)",
+        "so_m_u20": "近 20 日高點 (shift 1)",
+        "so_m_l10": "近 10 日低點 (shift 1)",
+        "so_m_vix_chg": "VIX 日變動率",
+        "so_hist_header": "📊 二階狀態歷史統計與近期訊號紀錄（20D 往後平均報酬）",
+        "so_log_header": "🕒 最近 10 筆非休眠狀態觸發紀錄",
+        "so_log_cols": ["日期", "二階狀態", "收盤價", "VIX", "VIX 日變動", "往後 10 日報酬", "往後 20 日報酬"],
+        "so_snap_expander": "🔍 檢視目前將隨匿名投票記錄的「已檢視資料快照」",
         "brief_title": "🚦 等燈燈｜美股逆向情緒雷達快報",
         "brief_audio_badge": "🎧 60 秒語音戰情室 · 點擊 ▶ 立即收聽",
         "brief_audio_title": "🎙️ 60 秒語音戰情室｜今天美股燈亮了嗎？",
@@ -155,6 +185,8 @@ I18N = {
             "### 三、研究限制聲明\n\n"
             "本系統為行為財務學實證模型之教育與研究應用，歷史條件機率不保證未來必然獲利，非投資建議。"
         ),
+        "so_acad_section_title": "🧩 二階思考與波動率結構擴充：四大理論、假說與歷史案例",
+        "so_acad_section_sub": "以下整理二階波動率與突破框架之核心文獻、可驗證假說（H1–H3）及歷史戰役案例（僅供行為財務學研究探討，非投資建議）。",
     },
     "en": {
         "lang_name": "English",
@@ -171,6 +203,7 @@ I18N = {
         "contact_desc": "Academic and educational dashboard on behavioral sentiment and return reversals (Author: pjcoderz).",
         "meta_line": "Updated: {updated} ｜ Visitors: {visitors:,} ｜ Email Alert Threshold: ≥ {threshold}%",
         "tab_dashboard": "📊 Live Sentiment & Win-Rate Dashboard",
+        "tab_second": "🧠 Second-Order Thinking",
         "tab_brief": "⚡ Quick Takeaway & Card",
         "tab_academic": "📚 Academic Foundations & Literature",
         "horizon_prompt": "Select Forward Holding Horizon:",
@@ -226,6 +259,27 @@ I18N = {
         "bench_opts": ["S&P 500 (^GSPC)", "NASDAQ-100 (^NDX)"],
         "bench_caption": "Pure background price reference layer (excluded from sentiment signal logic) for post-survey visual comparison.",
         "bench_pending": "⏳ Parallel index price series will appear after the next GitHub Actions run.",
+        "so_title": "🧠 Second-Order Thinking: Reflexivity, Breakouts & Volatility Divergence",
+        "so_subtitle": "Uses existing S&P 500 and NASDAQ-100 series with strict .shift(1) lag to avoid look-ahead bias.",
+        "so_index_prompt": "Select Index Series (Existing Data):",
+        "so_index_opts": {"SP500": "S&P 500 (SP500)", "NDX": "NASDAQ-100 (NDX)"},
+        "so_range_prompt": "Second-Order Lookback Window:",
+        "so_states": {
+            "trap": ("🔴 TRAP ALERT", "badge-red", "Elevated VIX with rapid spike/expansion; crowded first-order dip-buying faces reflexive squeeze risk."),
+            "bull_trap": ("⚠️ BULL TRAP", "badge-yellow", "Price clears 10-day prior high while VIX rises, signaling potential hedging divergence."),
+            "full_breakout": ("🟢 FULL BREAKOUT", "badge-green", "Price clears 20-day prior high alongside VIX contraction and sub-25 VIX."),
+            "scout": ("🟡 SCOUT ENTRY", "badge-yellow", "Price clears 10-day prior high with VIX cooling; early momentum transition."),
+            "dormant": ("⚪ DORMANT / CHOP", "badge-yellow", "No breakout or extreme volatility trigger active; maintain neutral research observation."),
+        },
+        "so_m_spot": "Latest Close",
+        "so_m_u10": "10D High (shift 1)",
+        "so_m_u20": "20D High (shift 1)",
+        "so_m_l10": "10D Low (shift 1)",
+        "so_m_vix_chg": "VIX Daily % Chg",
+        "so_hist_header": "📊 Second-Order Regime Stats & 20D Forward Return",
+        "so_log_header": "🕒 Last 10 Active Non-Dormant Signal Dates",
+        "so_log_cols": ["Date", "Regime", "Close", "VIX", "VIX Chg", "Fwd 10D", "Fwd 20D"],
+        "so_snap_expander": "🔍 Inspect 'Viewed Data Snapshot' Logged With Anonymous Survey",
         "brief_title": "🚦 Deng-Deng-Deng | US Contrarian Sentiment Brief",
         "brief_audio_badge": "🎧 60-Sec Audio War Room · Tap ▶ to Listen",
         "brief_audio_title": "🎙️ 60-Sec Audio War Room | Are Your Lights On Today?",
@@ -249,6 +303,8 @@ I18N = {
             "### 3. Disclaimer\n\n"
             "Built for academic research and educational illustration of behavioral finance models, not financial advice."
         ),
+        "so_acad_section_title": "🧩 Second-Order Volatility & Breakout Extension: Pillars, Hypotheses & Case Studies",
+        "so_acad_section_sub": "Core theoretical pillars, testable hypotheses (H1–H3), and historical episodes for behavioral research (not investment advice).",
     },
     "ja": {
         "lang_name": "日本語",
@@ -265,6 +321,7 @@ I18N = {
         "contact_desc": "行動ファイナンスと投資心理の学術・教育向けダッシュボードです（開発者：pjcoderz）。",
         "meta_line": "最終更新：{updated} ｜ 累計訪問者数：{visitors:,} ｜ メール通知閾値：≥ {threshold}%",
         "tab_dashboard": "📊 リアルタイム指標・勝率ダッシュボード",
+        "tab_second": "🧠 恐怖指数二階思考",
         "tab_brief": "⚡ 結論だけすぐ見る",
         "tab_academic": "📚 学術的根拠・参考文献",
         "horizon_prompt": "実証バックテストの保有期間を選択：",
@@ -319,6 +376,27 @@ I18N = {
         "bench_opts": ["S&P 500 (^GSPC)", "NASDAQ-100 (^NDX)"],
         "bench_caption": "センチメント判定には含めない純粋な背景参照チャートです。",
         "bench_pending": "⏳ 次回の GitHub Actions 実行後に平行株価データが表示されます。",
+        "so_title": "🧠 恐怖指数二階思考：再帰性・ブレイクアウト・ボラティリティ乖離",
+        "so_subtitle": "既存 S&P 500 / NASDAQ-100 系列と .shift(1) を用いた二階思考レジーム分析です。",
+        "so_index_prompt": "対象指数を選択（既存データ）：",
+        "so_index_opts": {"SP500": "S&P 500 (SP500)", "NDX": "NASDAQ-100 (NDX)"},
+        "so_range_prompt": "二階思考の表示期間：",
+        "so_states": {
+            "trap": ("🔴 トラップ警告 (TRAP ALERT)", "badge-red", "VIX高水準かつ急上昇・拡大局面。一階逆張りやプット売りは再帰的スクイーズに注意。"),
+            "bull_trap": ("⚠️ 偽ブレイク警告 (BULL TRAP)", "badge-yellow", "直近10日高値超えでもVIXが上昇しており、ヘッジ需要増やダマシに注意。"),
+            "full_breakout": ("🟢 本格ブレイク (FULL BREAKOUT)", "badge-green", "直近20日高値超え＋VIX低下（25未満）が確認された局面。"),
+            "scout": ("🟡 打診ブレイク (SCOUT ENTRY)", "badge-yellow", "直近10日高値超え＋VIX低下の初期モメンタム変化。"),
+            "dormant": ("⚪ 休眠・レンジ (DORMANT / CHOP)", "badge-yellow", "ブレイクまたは極端なボラティリティ条件未達。静観基準。"),
+        },
+        "so_m_spot": "最新終値",
+        "so_m_u10": "10日高値 (shift 1)",
+        "so_m_u20": "20日高値 (shift 1)",
+        "so_m_l10": "10日安値 (shift 1)",
+        "so_m_vix_chg": "VIX 前日比",
+        "so_hist_header": "📊 二階レジーム別・過去実績と20営業日後リターン",
+        "so_log_header": "🕒 直近10回の非休眠シグナル発生日",
+        "so_log_cols": ["日付", "レジーム", "終値", "VIX", "VIX変化率", "10日後", "20日後"],
+        "so_snap_expander": "🔍 匿名回答とともに記録される「閲覧データスナップショット」を確認",
         "brief_title": "🚦 等燈燈｜米国株逆張りセンチメント速報",
         "brief_audio_badge": "🎧 60秒音声ブリーフィング · ▶ で今すぐ再生",
         "brief_audio_title": "🎙️ 60秒音声ブリーフィング｜今日のランプは点灯した？",
@@ -342,6 +420,8 @@ I18N = {
             "### 3. 免責事項\n\n"
             "本アプリケーションは行動ファイナンスの実証モデルを学ぶための学術・教育用途であり、投資助言ではありません。"
         ),
+        "so_acad_section_title": "🧩 二階思考・ボラティリティ構造拡張：四大理論・仮説・歴史事例",
+        "so_acad_section_sub": "二階思考とブレイクアウト分析の主要理論、検証仮説（H1〜H3）、歴史的事例です（投資助言ではありません）。",
     },
 }
 
@@ -395,6 +475,61 @@ def compute_extremes_summary(df_hist, cnn_val, vix_val, aaii_val):
             summary["aaii"]["pct"] = float((s_aaii <= float(aaii_val)).mean() * 100.0)
 
     return summary
+
+
+def compute_second_order_frame(df_hist, col_name="SP500"):
+    """沿用既有 SP500 / NDX / VIX 序列計算二階思考指標與狀態機（嚴格使用 .shift(1) 防前視偏誤）"""
+    if df_hist is None or df_hist.empty or col_name not in df_hist.columns:
+        return pd.DataFrame()
+
+    price = pd.to_numeric(df_hist[col_name], errors="coerce")
+    vix = pd.to_numeric(df_hist.get("VIX", pd.Series(index=df_hist.index, dtype=float)), errors="coerce")
+
+    out = pd.DataFrame(index=df_hist.index)
+    out["Close"] = price
+    out["VIX"] = vix
+    out["Upper_10"] = price.rolling(10).max().shift(1)
+    out["Upper_20"] = price.rolling(20).max().shift(1)
+    out["Lower_10"] = price.rolling(10).min().shift(1)
+    out["VIX_Pct_Chg"] = vix.pct_change()
+    out["Fwd_10D"] = (price.shift(-10) / price - 1.0) * 100.0
+    out["Fwd_20D"] = (price.shift(-20) / price - 1.0) * 100.0
+
+    states = []
+    for _, r in out.iterrows():
+        c = r["Close"]
+        v = r["VIX"]
+        dv = r["VIX_Pct_Chg"]
+        u10 = r["Upper_10"]
+        u20 = r["Upper_20"]
+
+        if pd.isna(c):
+            states.append("dormant")
+            continue
+
+        is_trap = pd.notna(v) and (v >= 28.0) and (pd.notna(dv) and dv > 0.03)
+        is_bull_trap = pd.notna(u10) and (c > u10) and (pd.notna(dv) and dv > 0.03)
+        is_full_bo = pd.notna(u20) and (c > u20) and (pd.notna(dv) and dv < 0.0) and (pd.notna(v) and v < 25.0)
+        is_scout = (
+            pd.notna(u10)
+            and (c > u10)
+            and (pd.isna(u20) or c <= u20)
+            and (pd.notna(dv) and dv < 0.0)
+        )
+
+        if is_trap:
+            states.append("trap")
+        elif is_bull_trap:
+            states.append("bull_trap")
+        elif is_full_bo:
+            states.append("full_breakout")
+        elif is_scout:
+            states.append("scout")
+        else:
+            states.append("dormant")
+
+    out["State"] = states
+    return out.dropna(subset=["Close"])
 
 
 def load_cjk_font(size):
@@ -967,6 +1102,263 @@ def build_parallel_index_chart(df_source, col_name, label_name, line_color="#475
     return (line + rule + dot + hover).properties(height=250)
 
 
+def render_survey_lab_block(
+    *,
+    container_key,
+    session_voted_key,
+    session_animal_key,
+    selected_lang,
+    data,
+    cnn,
+    vix,
+    aaii,
+    lights,
+    win_rates,
+    h_code,
+    win_val,
+    active_chart_range,
+    viewed_snapshot_str,
+    form_action_url,
+    entry_map,
+):
+    """可重用之 5 點量表行為研究投票區塊（支援第一分頁既有表單與二階思考獨立表單）"""
+    survey_texts = {
+        "zh-TW": {
+            "badge": "🧪 行為實驗互動區 · 只要 10 秒",
+            "title": "🗳️ 順手幫個忙：記錄您此刻的市場直覺（5 點量表）",
+            "center_10s": "⏱️ 只要 <span class='sec-big'>10 秒</span>，順手留下一筆匿名研究紀錄！",
+            "prompt_lead": "看完今日指標了嗎？如果這些數據對您有幫助，歡迎花 <span class='sec-big'>10 秒</span> 幫個忙填一下。",
+            "invite": "💡 **您的真實反應對學術研究非常寶貴**——我們正在收集投資人看到恐慌指標與勝率後的第一直覺，完全自由參與、無需登入。",
+            "pre_ethics": (
+                "**研究倫理聲明（送出前請閱覽）**：本匿名調查探討檢視美股恐慌指標與歷史勝率後之「反身性」行為反應。"
+                "不收集姓名、Email 或 IP，僅記錄時間戳記、當下檢視之數據快照與量表分數；採盲測設計不公開即時票數以防從眾偏誤，僅供學術探討，非投資建議。"
+            ),
+            "expander_label": "📜 檢視完整知情同意與資料記錄說明",
+            "ethics_detail": (
+                "1. **研究目的**：分別測量投資人檢視指標與歷史勝率後之「主觀情緒（1–5分）」與「操作傾向（1–5分）」。\n"
+                "2. **檢視資料記錄**：為分析「看到什麼數據會產生什麼反應」，系統會一併記錄您當下檢視之指標數值、標的／週期／區間設定與狀態摘要，絕不記錄任何個人身分識別資訊。\n"
+                "3. **自願與匿名**：參與完全自願，可隨時中止；資料僅儲存於研究者專屬 Google 試算表作彙整分析。\n"
+                "4. **盲測防反身性**：填答後不顯示他人投票統計，避免資訊瀑布與從眾效應干擾研究效度。"
+            ),
+            "q1_label": "【題目一：主觀情緒感受】看到目前數據後，您此刻對美股的情緒偏向？",
+            "q1_opts": {
+                1: "1 分 — 極度恐慌 / 非常悲觀",
+                2: "2 分 — 略感恐慌 / 偏悲觀",
+                3: "3 分 — 中性平靜 / 看看聽聽（維持原狀）",
+                4: "4 分 — 略感樂觀 / 偏貪婪",
+                5: "5 分 — 極度樂觀 / 非常貪婪",
+            },
+            "q2_label": "【題目二：實際操作傾向】看到目前數據後，您接下來的資金操作傾向？",
+            "q2_opts": {
+                1: "1 分 — 傾向大幅減碼 / 賣出避險",
+                2: "2 分 — 傾向小幅減碼 / 保守防禦",
+                3: "3 分 — 按兵不動 / 觀望或堅持原本定見",
+                4: "4 分 — 傾向分批試單 / 小幅逆向買進",
+                5: "5 分 — 傾向積極加碼 / 大幅逆向買進",
+            },
+            "consent_chk": "我已閱讀上述研究倫理與資料記錄聲明，並同意以完全匿名方式參與本研究",
+            "unlock_hint": "⏳ 請先點選上方兩題選項，並勾選研究倫理同意聲明，即可解鎖送出按鈕。",
+            "submit": "✨ 匿名送出兩題量表",
+            "unconfigured_note": "ℹ️ 此獨立分頁表單網址目前為「先留空預留」狀態；若尚未填入新表單網址，本次僅在前端完成匿名作答回饋，不會誤送出至其他表單。",
+            "thank_line": "我們謝謝你 😊",
+            "thank_sub": "您的匿名作答與當下檢視數據快照已記錄（採盲測設計，不公開即時統計；僅供學術探討，非投資建議）。",
+        },
+        "en": {
+            "badge": "🧪 BEHAVIORAL LAB · ONLY 10 SECONDS",
+            "title": "🗳️ Quick Favor: Record Your Market Intuition (5-Point Scale)",
+            "center_10s": "⏱️ Takes just <span class='sec-big'>10 seconds</span> to help our research!",
+            "prompt_lead": "Found today's indicators helpful? Spend <span class='sec-big'>10 seconds</span> contributing an anonymous data point!",
+            "invite": "💡 **Your genuine reaction is invaluable for academic research.** We study investors' immediate intuition after viewing sentiment and win-rate data—voluntary and no login required.",
+            "pre_ethics": (
+                "**Research Ethics Notice (Please Read Before Submitting)**: This anonymous survey examines investor reflexivity after viewing market data. "
+                "No names, emails, or IPs are collected—only timestamps, the viewed data snapshot, and scale ratings. Aggregate results remain blinded to prevent herding; for academic research only, not financial advice."
+            ),
+            "expander_label": "📜 View Full Informed Consent & Data Logging Details",
+            "ethics_detail": (
+                "1. **Purpose**: Separately measures subjective emotion (1–5) and action tendency (1–5) after viewing data.\n"
+                "2. **Viewed Data Context**: Logs the displayed indicator values, selected view/horizon/range, and state summary without any personal identifiers.\n"
+                "3. **Voluntary & Anonymous**: Participation is voluntary; responses go to the researcher's private Google Sheet for aggregate analysis.\n"
+                "4. **Blinded Design**: Live tallies are hidden to prevent herding and information cascades."
+            ),
+            "q1_label": "[Q1: Subjective Emotion] After viewing the data, how do you feel about US equities?",
+            "q1_opts": {
+                1: "1 — Extreme Fear / Very Bearish",
+                2: "2 — Mild Fear / Slightly Bearish",
+                3: "3 — Neutral / Wait-and-See (Unchanged)",
+                4: "4 — Mild Greed / Slightly Bullish",
+                5: "5 — Extreme Greed / Very Bullish",
+            },
+            "q2_label": "[Q2: Action Tendency] After viewing the data, what is your intended portfolio action?",
+            "q2_opts": {
+                1: "1 — Strongly Reduce / Sell to Hedge",
+                2: "2 — Slightly Trim / Stay Defensive",
+                3: "3 — Hold Steady / Observe or Stick to Prior Plan",
+                4: "4 — Scale In / Contrarian Buy Gradually",
+                5: "5 — Strongly Add / Aggressive Contrarian Buy",
+            },
+            "consent_chk": "I have read the research ethics and data logging notice above and consent to participate anonymously",
+            "unlock_hint": "⏳ Please answer both questions above and check the research ethics consent box to unlock submission.",
+            "submit": "✨ Submit Anonymous Ratings",
+            "unconfigured_note": "ℹ️ The dedicated Google Form URL for this tab is currently reserved/blank; until configured, no external POST is sent.",
+            "thank_line": "Thank you 😊",
+            "thank_sub": "Your anonymous response and viewed data snapshot have been recorded (blinded design, no live tallies; academic research only, not financial advice).",
+        },
+        "ja": {
+            "badge": "🧪 行動実験エリア · たった 10 秒",
+            "title": "🗳️ 研究へのご協力：現在の直感をお聞かせください（5段階尺度）",
+            "center_10s": "⏱️ たった <span class='sec-big'>10 秒</span> で研究にご協力いただけます！",
+            "prompt_lead": "本日の指標はお役に立ちましたか？<span class='sec-big'>10 秒</span> だけお時間をいただき、匿名データの記録にご協力ください！",
+            "invite": "💡 **あなたの素直な反応が学術研究の貴重なデータになります。** 指標と実証勝率を見た直後の心理を調査しています（任意参加・ログイン不要）。",
+            "pre_ethics": (
+                "**研究倫理声明（送信前にお読みください）**：本匿名調査はデータ閲覧後の投資家の再帰性（リフレクシビティ）を検証します。"
+                "氏名・メール・IPアドレスは収集せず、タイムスタンプ・閲覧データスナップショット・尺度スコアのみを記録します。群集バイアス防止のため集計結果は非公開とし、学術目的のみで投資助言ではありません。"
+            ),
+            "expander_label": "📜 インフォームドコンセントと記録データの詳細を見る",
+            "ethics_detail": (
+                "1. **研究目的**：データ閲覧後の「主観的感情（1〜5点）」と「行動傾向（1〜5点）」を分離測定します。\n"
+                "2. **閲覧データの記録**：個人を特定する情報は含めず、閲覧中の指標値・選択条件・状態サマリーを記録します。\n"
+                "3. **任意参加・匿名性**：参加は任意であり、データは研究者専用のGoogleスプレッドシートに集計分析用として保存されます。\n"
+                "4. **ブラインド設計**：群集行動や情報カスケードを防ぐため、リアルタイム集計は非公開です。"
+            ),
+            "q1_label": "【質問1：主観的感情】現在のデータを見た後の米国株に対する心理状態は？",
+            "q1_opts": {
+                1: "1点 — 極度の恐怖 / 非常に弱気",
+                2: "2点 — やや恐怖 / 弱気寄り",
+                3: "3点 — 中立・様子見（変化なし）",
+                4: "4点 — やや強欲 / 強気寄り",
+                5: "5点 — 極度の強欲 / 非常に強気",
+            },
+            "q2_label": "【質問2：実際の行動傾向】現在のデータを見た後の資金配分・売買の意向は？",
+            "q2_opts": {
+                1: "1点 — 大幅にポジション縮小 / ヘッジ売り",
+                2: "2点 — やや縮小 / 守備的に調整",
+                3: "3点 — 静観・様子見（当初の方針を維持）",
+                4: "4点 — 少しずつ逆張り買い / 打診買い",
+                5: "5点 — 積極的に逆張り買い / 大幅買い増し",
+            },
+            "consent_chk": "上記の研究倫理・記録データ声明を読み、完全匿名での研究参加に同意します",
+            "unlock_hint": "⏳ 上記2つの質問に回答し、研究倫理声明にチェックを入れると送信ボタンが有効になります。",
+            "submit": "✨ 匿名で5段階評価を送信",
+            "unconfigured_note": "ℹ️ このタブ専用の Google フォーム URL は「予約（空欄）」状態です。設定されるまでは外部送信を行いません。",
+            "thank_line": "ありがとうございます 😊",
+            "thank_sub": "匿名回答と閲覧データスナップショットを記録しました（ブラインド設計のため集計非公開・学術研究目的であり投資助言ではありません）。",
+        },
+    }[selected_lang]
+
+    if session_voted_key not in st.session_state:
+        st.session_state[session_voted_key] = False
+    if session_animal_key not in st.session_state:
+        st.session_state[session_animal_key] = random.choice(CUTE_ANIMALS)
+
+    with st.container(key=container_key, border=True):
+        st.markdown(
+            "<div class='lab-badge-wrap'><span class='lab-badge'>" + survey_texts["badge"] + "</span></div>"
+            "<div class='lab-hero-center'>" + survey_texts["center_10s"] + "</div>",
+            unsafe_allow_html=True,
+        )
+        st.subheader(survey_texts["title"])
+        st.markdown("<div style='text-align:center;'>" + survey_texts["prompt_lead"] + "</div>", unsafe_allow_html=True)
+        st.write("")
+        st.markdown(survey_texts["invite"])
+        st.info(survey_texts["pre_ethics"])
+        with st.expander(survey_texts["expander_label"], expanded=False):
+            st.markdown(survey_texts["ethics_detail"])
+
+        if not form_action_url.strip():
+            st.caption(survey_texts["unconfigured_note"])
+
+        if not st.session_state[session_voted_key]:
+            emo_score = st.radio(
+                survey_texts["q1_label"],
+                options=[1, 2, 3, 4, 5],
+                index=None,
+                key=f"{container_key}_q1",
+                format_func=lambda x: survey_texts["q1_opts"][x],
+            )
+            act_score = st.radio(
+                survey_texts["q2_label"],
+                options=[1, 2, 3, 4, 5],
+                index=None,
+                key=f"{container_key}_q2",
+                format_func=lambda x: survey_texts["q2_opts"][x],
+            )
+
+            agreed = st.checkbox(survey_texts["consent_chk"], value=False, key=f"{container_key}_agree")
+            can_submit = (emo_score is not None) and (act_score is not None) and bool(agreed)
+
+            if not can_submit:
+                st.caption(survey_texts["unlock_hint"])
+
+            if st.button(
+                survey_texts["submit"],
+                key=f"{container_key}_btn",
+                disabled=not can_submit,
+                type="primary",
+                use_container_width=True,
+            ):
+                tz_tw = datetime.timezone(datetime.timedelta(hours=8))
+                now_tw_str = datetime.datetime.now(tz_tw).strftime("%Y-%m-%d %H:%M:%S")
+                emo_payload = str(emo_score) + " | " + survey_texts["q1_opts"][emo_score]
+                act_payload = (
+                    str(act_score)
+                    + " | Horizon:"
+                    + str(h_code)
+                    + "(Win:"
+                    + str(win_val)
+                    + "%) | Range:"
+                    + str(active_chart_range)
+                    + " | "
+                    + survey_texts["q2_opts"][act_score]
+                )
+
+                if form_action_url.strip():
+                    raw_payload = {
+                        entry_map.get("updated_at", ""): str(data.get("updated_at", "")),
+                        entry_map.get("submitted_at", ""): now_tw_str,
+                        entry_map.get("lang", ""): str(selected_lang),
+                        entry_map.get("viewed_context", ""): viewed_snapshot_str,
+                        entry_map.get("cnn_score", ""): str(cnn["score"]),
+                        entry_map.get("cnn_level", ""): str(lights.get("cnn_level", "")),
+                        entry_map.get("vix_val", ""): str(vix["vix"]),
+                        entry_map.get("vix_level", ""): str(lights.get("vix_level", "")),
+                        entry_map.get("aaii_bearish", ""): str(aaii["bearish"]),
+                        entry_map.get("aaii_level", ""): str(lights.get("aaii_level", "")),
+                        entry_map.get("green_count", ""): str(lights.get("green_count", "")),
+                        entry_map.get("sp500_dd", ""): str(data.get("sp500", {}).get("drawdown_pct", "")),
+                        entry_map.get("win_126d", ""): str(win_rates["126D"]["final_win_rate"]),
+                        entry_map.get("emotion", ""): emo_payload,
+                        entry_map.get("action", ""): act_payload,
+                    }
+                    form_data = {k: v for k, v in raw_payload.items() if k}
+                    if form_data:
+                        try:
+                            req_lib.post(form_action_url.strip(), data=form_data, timeout=8)
+                        except Exception:
+                            pass
+
+                st.session_state[session_animal_key] = random.choice(CUTE_ANIMALS)
+                st.session_state[session_voted_key] = True
+                st.rerun()
+        else:
+            icon_ch, name_zh, name_en, name_ja = st.session_state[session_animal_key]
+            if selected_lang == "zh-TW":
+                animal_label = name_zh
+            elif selected_lang == "en":
+                animal_label = name_en
+            else:
+                animal_label = name_ja
+
+            st.success(
+                icon_ch
+                + " **"
+                + animal_label
+                + "**："
+                + survey_texts["thank_line"]
+                + "\n\n"
+                + survey_texts["thank_sub"]
+            )
+
+
 with st.sidebar:
     lang_keys = ["zh-TW", "en", "ja"]
     selected_lang = st.selectbox(
@@ -1079,10 +1471,10 @@ css_block = (
     "  color: #111111 !important;"
     "}"
     ".lab-badge-wrap { text-align: center; margin-bottom: 8px; }"
-    ".st-key-survey_lab_box .lab-badge { display: inline-block; background-color: " + style["lab_badge_bg"] + "; color: " + style["lab_badge_fg"] + " !important; padding: 6px 16px; border-radius: 999px; font-weight: 800; font-size: " + str(font_size + 1) + "px; letter-spacing: 0.4px; }"
-    ".st-key-survey_lab_box .lab-hero-center { text-align: center; font-size: " + str(font_size + 2) + "px; font-weight: 800; color: " + style["lab_text"] + " !important; margin: 6px 0 8px 0; }"
-    ".st-key-survey_lab_box .sec-big { font-size: " + str(font_size + 3) + "px; font-weight: 800; color: " + style["time_highlight"] + " !important; }"
-    ".st-key-survey_lab_box {"
+    ".st-key-survey_lab_box .lab-badge, .st-key-survey_so_lab_box .lab-badge { display: inline-block; background-color: " + style["lab_badge_bg"] + "; color: " + style["lab_badge_fg"] + " !important; padding: 6px 16px; border-radius: 999px; font-weight: 800; font-size: " + str(font_size + 1) + "px; letter-spacing: 0.4px; }"
+    ".st-key-survey_lab_box .lab-hero-center, .st-key-survey_so_lab_box .lab-hero-center { text-align: center; font-size: " + str(font_size + 2) + "px; font-weight: 800; color: " + style["lab_text"] + " !important; margin: 6px 0 8px 0; }"
+    ".st-key-survey_lab_box .sec-big, .st-key-survey_so_lab_box .sec-big { font-size: " + str(font_size + 3) + "px; font-weight: 800; color: " + style["time_highlight"] + " !important; }"
+    ".st-key-survey_lab_box, .st-key-survey_so_lab_box {"
     "  background-color: " + style["lab_bg"] + " !important;"
     "  color: " + style["lab_text"] + " !important;"
     "  border: 2.5px solid " + style["lab_border"] + " !important;"
@@ -1092,13 +1484,14 @@ css_block = (
     "  margin: 22px 0 26px 0 !important;"
     "  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.09) !important;"
     "}"
-    ".st-key-survey_lab_box p, .st-key-survey_lab_box label, .st-key-survey_lab_box h2, .st-key-survey_lab_box h3 {"
+    ".st-key-survey_lab_box p, .st-key-survey_lab_box label, .st-key-survey_lab_box h2, .st-key-survey_lab_box h3,"
+    ".st-key-survey_so_lab_box p, .st-key-survey_so_lab_box label, .st-key-survey_so_lab_box h2, .st-key-survey_so_lab_box h3 {"
     "  color: " + style["lab_text"] + " !important;"
     "}"
-    ".st-key-survey_lab_box button[kind='primary']:not(:disabled) p {"
+    ".st-key-survey_lab_box button[kind='primary']:not(:disabled) p, .st-key-survey_so_lab_box button[kind='primary']:not(:disabled) p {"
     "  color: #FFFFFF !important;"
     "}"
-    ".st-key-survey_lab_box [data-testid='stAlert'] {"
+    ".st-key-survey_lab_box [data-testid='stAlert'], .st-key-survey_so_lab_box [data-testid='stAlert'] {"
     "  background-color: " + style["info_bg"] + " !important;"
     "  border: 1px solid " + style["lab_border"] + " !important;"
     "}"
@@ -1112,7 +1505,7 @@ st.markdown("**" + t["app_subtitle"] + "**")
 
 if not os.path.exists(JSON_PATH):
     st.warning(t["no_data"])
-    _, _, tab_acad_only = st.tabs([t["tab_dashboard"], t["tab_brief"], t["tab_academic"]])
+    _, _, _, tab_acad_only = st.tabs([t["tab_dashboard"], t["tab_second"], t["tab_brief"], t["tab_academic"]])
     with tab_acad_only:
         st.markdown(t["academic_md"])
     st.stop()
@@ -1136,13 +1529,14 @@ st.caption(
 
 query_view = str(st.query_params.get("view", "")).lower()
 tab_order = (
-    [t["tab_brief"], t["tab_dashboard"], t["tab_academic"]]
+    [t["tab_brief"], t["tab_dashboard"], t["tab_second"], t["tab_academic"]]
     if query_view == "brief"
-    else [t["tab_dashboard"], t["tab_brief"], t["tab_academic"]]
+    else [t["tab_dashboard"], t["tab_second"], t["tab_brief"], t["tab_academic"]]
 )
 tabs_objs = st.tabs(tab_order)
 tab_map = dict(zip(tab_order, tabs_objs))
 tab_dash = tab_map[t["tab_dashboard"]]
+tab_second = tab_map[t["tab_second"]]
 tab_brief = tab_map[t["tab_brief"]]
 tab_acad = tab_map[t["tab_academic"]]
 
@@ -1152,6 +1546,32 @@ aaii = data["aaii"]
 lights = data["lights"]
 win_rates = data["win_rates"]
 ext_stats = compute_extremes_summary(df_hist, cnn["score"], vix["vix"], aaii["bearish"])
+
+legacy_entry_map = {
+    "updated_at": ENTRY_DATA_UPDATED_AT,
+    "submitted_at": ENTRY_SUBMITTED_AT_TW,
+    "lang": ENTRY_UI_LANG,
+    "cnn_score": ENTRY_CNN_SCORE,
+    "cnn_level": ENTRY_CNN_LEVEL,
+    "vix_val": ENTRY_VIX_VAL,
+    "vix_level": ENTRY_VIX_LEVEL,
+    "aaii_bearish": ENTRY_AAII_BEARISH,
+    "aaii_level": ENTRY_AAII_LEVEL,
+    "green_count": ENTRY_GREEN_LIGHTS_COUNT,
+    "sp500_dd": ENTRY_SP500_DRAWDOWN_PCT,
+    "win_126d": ENTRY_WIN_RATE_126D,
+    "emotion": ENTRY_EMOTION_5PT,
+    "action": ENTRY_ACTION_5PT,
+}
+
+second_order_entry_map = {
+    "submitted_at": SECOND_ORDER_ENTRY_SUBMITTED_AT_TW,
+    "updated_at": SECOND_ORDER_ENTRY_DATA_UPDATED_AT,
+    "lang": SECOND_ORDER_ENTRY_UI_LANG,
+    "viewed_context": SECOND_ORDER_ENTRY_VIEWED_CONTEXT,
+    "emotion": SECOND_ORDER_ENTRY_EMOTION_5PT,
+    "action": SECOND_ORDER_ENTRY_ACTION_5PT,
+}
 
 # ================= 分頁一：即時指標與勝率儀表板 =================
 with tab_dash:
@@ -1257,227 +1677,32 @@ with tab_dash:
         )
         st.markdown(c3_html, unsafe_allow_html=True)
 
-    # 先取得當前圖表時間區間（若尚未渲染圖表則預設 ALL）
     active_chart_range = st.session_state.get("chart_range_switch", "ALL")
+    tab1_snapshot = (
+        f"Tab:Dashboard | Horizon:{h_code} | Win126:{win_rates['126D']['final_win_rate']}% | "
+        f"Lights:{lights['green_count']}/3 (CNN:{cnn['score']}/{lights['cnn_level']}, "
+        f"VIX:{vix['vix']}/{lights['vix_level']}, AAII:{aaii['bearish']}%/{lights['aaii_level']}) | "
+        f"SP500_DD:{data.get('sp500', {}).get('drawdown_pct', 'N/A')}% | Range:{active_chart_range}"
+    )
 
-    # ================= 官方 .st-key-survey_lab_box 整塊色塊投票容器 =================
-    survey_texts = {
-        "zh-TW": {
-            "badge": "🧪 行為實驗互動區 · 只要 10 秒",
-            "title": "🗳️ 順手幫個忙：記錄您此刻的市場直覺（5 點量表）",
-            "center_10s": "⏱️ 只要 <span class='sec-big'>10 秒</span>，順手留下一筆匿名研究紀錄！",
-            "prompt_lead": "看完今日指標了嗎？如果這些數據對您有幫助，歡迎花 <span class='sec-big'>10 秒</span> 幫個忙填一下。",
-            "invite": "💡 **您的真實反應對學術研究非常寶貴**——我們正在收集投資人看到恐慌指標與勝率後的第一直覺，完全自由參與、無需登入。",
-            "pre_ethics": (
-                "**研究倫理聲明（送出前請閱覽）**：本匿名調查探討檢視美股恐慌指標與歷史勝率後之「反身性」行為反應。"
-                "不收集姓名、Email 或 IP，僅記錄時間戳記、當下指標數值與量表分數；採盲測設計不公開即時票數以防從眾偏誤，僅供學術探討，非投資建議。"
-            ),
-            "expander_label": "📜 檢視完整知情同意細節",
-            "ethics_detail": (
-                "1. **研究目的**：分別測量投資人檢視指標與歷史勝率後之「主觀情緒（1–5分）」與「操作傾向（1–5分）」。\n"
-                "2. **自願與匿名**：參與完全自願，可隨時中止；資料僅儲存於研究者專屬 Google 試算表作彙整分析。\n"
-                "3. **盲測防反身性**：填答後不顯示他人投票統計，避免資訊瀑布與從眾效應干擾研究效度。"
-            ),
-            "q1_label": "【題目一：主觀情緒感受】看到目前數據後，您此刻對美股的情緒偏向？",
-            "q1_opts": {
-                1: "1 分 — 極度恐慌 / 非常悲觀",
-                2: "2 分 — 略感恐慌 / 偏悲觀",
-                3: "3 分 — 中性平靜 / 看看聽聽（維持原狀）",
-                4: "4 分 — 略感樂觀 / 偏貪婪",
-                5: "5 分 — 極度樂觀 / 非常貪婪",
-            },
-            "q2_label": "【題目二：實際操作傾向】看到目前數據後，您接下來的資金操作傾向？",
-            "q2_opts": {
-                1: "1 分 — 傾向大幅減碼 / 賣出避險",
-                2: "2 分 — 傾向小幅減碼 / 保守防禦",
-                3: "3 分 — 按兵不動 / 觀望或堅持原本定見",
-                4: "4 分 — 傾向分批試單 / 小幅逆向買進",
-                5: "5 分 — 傾向積極加碼 / 大幅逆向買進",
-            },
-            "consent_chk": "我已閱讀上述研究倫理聲明，並同意以完全匿名方式參與本研究",
-            "unlock_hint": "⏳ 請先點選上方兩題選項，並勾選研究倫理同意聲明，即可解鎖送出按鈕。",
-            "submit": "✨ 匿名送出兩題量表",
-            "thank_line": "我們謝謝你 😊",
-            "thank_sub": "您的匿名作答已記錄（採盲測設計，不公開即時統計；僅供學術探討，非投資建議）。",
-        },
-        "en": {
-            "badge": "🧪 BEHAVIORAL LAB · ONLY 10 SECONDS",
-            "title": "🗳️ Quick Favor: Record Your Market Intuition (5-Point Scale)",
-            "center_10s": "⏱️ Takes just <span class='sec-big'>10 seconds</span> to help our research!",
-            "prompt_lead": "Found today's indicators helpful? Spend <span class='sec-big'>10 seconds</span> contributing an anonymous data point!",
-            "invite": "💡 **Your genuine reaction is invaluable for academic research.** We study investors' immediate intuition after viewing sentiment and win-rate data—voluntary and no login required.",
-            "pre_ethics": (
-                "**Research Ethics Notice (Please Read Before Submitting)**: This anonymous survey examines investor reflexivity after viewing sentiment indicators and win rates. "
-                "No names, emails, or IPs are collected—only timestamps, current indicator values, and scale ratings. Aggregate results remain blinded to prevent herding; for academic research only, not financial advice."
-            ),
-            "expander_label": "📜 View Full Informed Consent Details",
-            "ethics_detail": (
-                "1. **Purpose**: Separately measures subjective emotion (1–5) and action tendency (1–5) after viewing sentiment and win-rate data.\n"
-                "2. **Voluntary & Anonymous**: Participation is voluntary; responses are stored in the researcher's private Google Sheet for aggregate analysis.\n"
-                "3. **Blinded Design**: Live tallies are hidden to prevent herding and information cascades."
-            ),
-            "q1_label": "[Q1: Subjective Emotion] After viewing the data, how do you feel about US equities?",
-            "q1_opts": {
-                1: "1 — Extreme Fear / Very Bearish",
-                2: "2 — Mild Fear / Slightly Bearish",
-                3: "3 — Neutral / Wait-and-See (Unchanged)",
-                4: "4 — Mild Greed / Slightly Bullish",
-                5: "5 — Extreme Greed / Very Bullish",
-            },
-            "q2_label": "[Q2: Action Tendency] After viewing the data, what is your intended portfolio action?",
-            "q2_opts": {
-                1: "1 — Strongly Reduce / Sell to Hedge",
-                2: "2 — Slightly Trim / Stay Defensive",
-                3: "3 — Hold Steady / Observe or Stick to Prior Plan",
-                4: "4 — Scale In / Contrarian Buy Gradually",
-                5: "5 — Strongly Add / Aggressive Contrarian Buy",
-            },
-            "consent_chk": "I have read the research ethics notice above and consent to participate anonymously",
-            "unlock_hint": "⏳ Please answer both questions above and check the research ethics consent box to unlock submission.",
-            "submit": "✨ Submit Anonymous Ratings",
-            "thank_line": "Thank you 😊",
-            "thank_sub": "Your anonymous response has been recorded (blinded design, no live tallies; academic research only, not financial advice).",
-        },
-        "ja": {
-            "badge": "🧪 行動実験エリア · たった 10 秒",
-            "title": "🗳️ 研究へのご協力：現在の直感をお聞かせください（5段階尺度）",
-            "center_10s": "⏱️ たった <span class='sec-big'>10 秒</span> で研究にご協力いただけます！",
-            "prompt_lead": "本日の指標はお役に立ちましたか？<span class='sec-big'>10 秒</span> だけお時間をいただき、匿名データの記録にご協力ください！",
-            "invite": "💡 **あなたの素直な反応が学術研究の貴重なデータになります。** 恐怖指数と実証勝率を見た直後の心理を調査しています（任意参加・ログイン不要）。",
-            "pre_ethics": (
-                "**研究倫理声明（送信前にお読みください）**：本匿名調査は恐怖指数と実証勝率を閲覧した後の投資家の再帰性（リフレクシビティ）を検証します。"
-                "氏名・メール・IPアドレスは収集せず、タイムスタンプ・指標値・尺度スコアのみを記録します。群集バイアス防止のため集計結果は非公開とし、学術目的のみで投資助言ではありません。"
-            ),
-            "expander_label": "📜 インフォームドコンセントの詳細を見る",
-            "ethics_detail": (
-                "1. **研究目的**：指標と勝率を閲覧した後の「主観的感情（1〜5点）」と「行動傾向（1〜5点）」を分離測定します。\n"
-                "2. **任意参加・匿名性**：参加は任意であり、データは研究者専用のGoogleスプレッドシートに集計分析用として保存されます。\n"
-                "3. **ブラインド設計**：群集行動や情報カスケードを防ぐため、リアルタイム集計は非公開です。"
-            ),
-            "q1_label": "【質問1：主観的感情】現在のデータを見た後の米国株に対する心理状態は？",
-            "q1_opts": {
-                1: "1点 — 極度の恐怖 / 非常に弱気",
-                2: "2点 — やや恐怖 / 弱気寄り",
-                3: "3点 — 中立・様子見（変化なし）",
-                4: "4点 — やや強欲 / 強気寄り",
-                5: "5点 — 極度の強欲 / 非常に強気",
-            },
-            "q2_label": "【質問2：実際の行動傾向】現在のデータを見た後の資金配分・売買の意向は？",
-            "q2_opts": {
-                1: "1点 — 大幅にポジション縮小 / ヘッジ売り",
-                2: "2点 — やや縮小 / 守備的に調整",
-                3: "3点 — 静観・様子見（当初の方針を維持）",
-                4: "4点 — 少しずつ逆張り買い / 打診買い",
-                5: "5点 — 積極的に逆張り買い / 大幅買い増し",
-            },
-            "consent_chk": "上記の研究倫理声明を読み、完全匿名での研究参加に同意します",
-            "unlock_hint": "⏳ 上記2つの質問に回答し、研究倫理声明にチェックを入れると送信ボタンが有効になります。",
-            "submit": "✨ 匿名で5段階評価を送信",
-            "thank_line": "ありがとうございます 😊",
-            "thank_sub": "匿名回答を記録しました（ブラインド設計のため集計非公開・学術研究目的であり投資助言ではありません）。",
-        },
-    }[selected_lang]
-
-    if "voted_in_session" not in st.session_state:
-        st.session_state["voted_in_session"] = False
-    if "thank_animal" not in st.session_state:
-        st.session_state["thank_animal"] = random.choice(CUTE_ANIMALS)
-
-    with st.container(key="survey_lab_box", border=True):
-        st.markdown(
-            "<div class='lab-badge-wrap'><span class='lab-badge'>" + survey_texts["badge"] + "</span></div>"
-            "<div class='lab-hero-center'>" + survey_texts["center_10s"] + "</div>",
-            unsafe_allow_html=True,
-        )
-        st.subheader(survey_texts["title"])
-        st.markdown("<div style='text-align:center;'>" + survey_texts["prompt_lead"] + "</div>", unsafe_allow_html=True)
-        st.write("")
-        st.markdown(survey_texts["invite"])
-        st.info(survey_texts["pre_ethics"])
-        with st.expander(survey_texts["expander_label"], expanded=False):
-            st.markdown(survey_texts["ethics_detail"])
-
-        if not st.session_state["voted_in_session"]:
-            emo_score = st.radio(
-                survey_texts["q1_label"],
-                options=[1, 2, 3, 4, 5],
-                index=None,
-                format_func=lambda x: survey_texts["q1_opts"][x],
-            )
-            act_score = st.radio(
-                survey_texts["q2_label"],
-                options=[1, 2, 3, 4, 5],
-                index=None,
-                format_func=lambda x: survey_texts["q2_opts"][x],
-            )
-
-            agreed = st.checkbox(survey_texts["consent_chk"], value=False)
-            can_submit = (emo_score is not None) and (act_score is not None) and bool(agreed)
-
-            if not can_submit:
-                st.caption(survey_texts["unlock_hint"])
-
-            if st.button(
-                survey_texts["submit"],
-                disabled=not can_submit,
-                type="primary",
-                use_container_width=True,
-            ):
-                tz_tw = datetime.timezone(datetime.timedelta(hours=8))
-                now_tw_str = datetime.datetime.now(tz_tw).strftime("%Y-%m-%d %H:%M:%S")
-                emo_payload = str(emo_score) + " | " + survey_texts["q1_opts"][emo_score]
-                act_payload = (
-                    str(act_score)
-                    + " | Horizon:"
-                    + str(h_code)
-                    + "(Win:"
-                    + str(win_val)
-                    + "%) | Range:"
-                    + str(active_chart_range)
-                    + " | "
-                    + survey_texts["q2_opts"][act_score]
-                )
-                form_data = {
-                    ENTRY_DATA_UPDATED_AT: str(data.get("updated_at", "")),
-                    ENTRY_SUBMITTED_AT_TW: now_tw_str,
-                    ENTRY_UI_LANG: str(selected_lang),
-                    ENTRY_CNN_SCORE: str(cnn["score"]),
-                    ENTRY_CNN_LEVEL: str(lights.get("cnn_level", "")),
-                    ENTRY_VIX_VAL: str(vix["vix"]),
-                    ENTRY_VIX_LEVEL: str(lights.get("vix_level", "")),
-                    ENTRY_AAII_BEARISH: str(aaii["bearish"]),
-                    ENTRY_AAII_LEVEL: str(lights.get("aaii_level", "")),
-                    ENTRY_GREEN_LIGHTS_COUNT: str(lights.get("green_count", "")),
-                    ENTRY_SP500_DRAWDOWN_PCT: str(data.get("sp500", {}).get("drawdown_pct", "")),
-                    ENTRY_WIN_RATE_126D: str(win_rates["126D"]["final_win_rate"]),
-                    ENTRY_EMOTION_5PT: emo_payload,
-                    ENTRY_ACTION_5PT: act_payload,
-                }
-                try:
-                    req_lib.post(GOOGLE_FORM_ACTION_URL, data=form_data, timeout=8)
-                except Exception:
-                    pass
-                st.session_state["thank_animal"] = random.choice(CUTE_ANIMALS)
-                st.session_state["voted_in_session"] = True
-                st.rerun()
-        else:
-            icon_ch, name_zh, name_en, name_ja = st.session_state["thank_animal"]
-            if selected_lang == "zh-TW":
-                animal_label = name_zh
-            elif selected_lang == "en":
-                animal_label = name_en
-            else:
-                animal_label = name_ja
-
-            st.success(
-                icon_ch
-                + " **"
-                + animal_label
-                + "**："
-                + survey_texts["thank_line"]
-                + "\n\n"
-                + survey_texts["thank_sub"]
-            )
+    render_survey_lab_block(
+        container_key="survey_lab_box",
+        session_voted_key="voted_in_session",
+        session_animal_key="thank_animal",
+        selected_lang=selected_lang,
+        data=data,
+        cnn=cnn,
+        vix=vix,
+        aaii=aaii,
+        lights=lights,
+        win_rates=win_rates,
+        h_code=h_code,
+        win_val=win_val,
+        active_chart_range=active_chart_range,
+        viewed_snapshot_str=tab1_snapshot,
+        form_action_url=GOOGLE_FORM_ACTION_URL,
+        entry_map=legacy_entry_map,
+    )
 
     st.subheader(t["section_table"])
     cols = t["tbl_cols"]
@@ -1568,7 +1793,161 @@ with tab_dash:
             else:
                 st.info(t["bench_pending"])
 
-# ================= 分頁二：⚡ 點這裡直接看結論（極簡懶人漏斗） =================
+# ================= 分頁二：恐慌指數二階思考 =================
+with tab_second:
+    st.subheader(t["so_title"])
+    st.caption(t["so_subtitle"])
+
+    so_c1, so_c2 = st.columns([1.2, 1.8])
+    with so_c1:
+        so_asset = st.radio(
+            t["so_index_prompt"],
+            options=["SP500", "NDX"],
+            format_func=lambda k: t["so_index_opts"][k],
+            horizontal=True,
+            key="so_asset_choice",
+        )
+    with so_c2:
+        so_range = st.radio(
+            t["so_range_prompt"],
+            options=["6M", "1Y", "3Y", "5Y", "ALL"],
+            format_func=lambda r: t["range_labels"].get(r, r),
+            index=2,
+            horizontal=True,
+            key="so_range_choice",
+        )
+
+    df_so_all = compute_second_order_frame(df_hist, col_name=so_asset)
+    if df_so_all.empty:
+        st.info(t["bench_pending"])
+    else:
+        max_dt_so = df_so_all.index.max()
+        so_days_map = {"6M": 183, "1Y": 365, "3Y": 1096, "5Y": 1826}
+        if so_range in so_days_map and pd.notna(max_dt_so):
+            df_so_win = df_so_all[df_so_all.index >= (max_dt_so - pd.Timedelta(days=so_days_map[so_range]))]
+        else:
+            df_so_win = df_so_all
+
+        latest_so = df_so_all.iloc[-1]
+        cur_state_key = str(latest_so["State"])
+        st_title, st_badge_cls, st_desc = t["so_states"].get(cur_state_key, t["so_states"]["dormant"])
+
+        spot_v = float(latest_so["Close"])
+        u10_v = float(latest_so["Upper_10"]) if pd.notna(latest_so["Upper_10"]) else None
+        u20_v = float(latest_so["Upper_20"]) if pd.notna(latest_so["Upper_20"]) else None
+        l10_v = float(latest_so["Lower_10"]) if pd.notna(latest_so["Lower_10"]) else None
+        vix_chg_v = float(latest_so["VIX_Pct_Chg"] * 100.0) if pd.notna(latest_so["VIX_Pct_Chg"]) else 0.0
+
+        so_hero_html = (
+            "<div class='radar-card'>"
+            "<span class='" + st_badge_cls + "'>" + st_title + "</span>"
+            "<div class='metric-big'>" + t["so_index_opts"][so_asset] + " · " + f"{spot_v:,.2f}" + "</div>"
+            "<div style='opacity:0.9;'>" + st_desc + "</div>"
+            "</div>"
+        )
+        st.markdown(so_hero_html, unsafe_allow_html=True)
+
+        m_cols = st.columns(5)
+        m_cols[0].metric(t["so_m_spot"], f"{spot_v:,.2f}")
+        m_cols[1].metric(t["so_m_u10"], f"{u10_v:,.2f}" if u10_v is not None else "N/A")
+        m_cols[2].metric(t["so_m_u20"], f"{u20_v:,.2f}" if u20_v is not None else "N/A")
+        m_cols[3].metric(t["so_m_l10"], f"{l10_v:,.2f}" if l10_v is not None else "N/A")
+        m_cols[4].metric(t["so_m_vix_chg"], f"{vix_chg_v:+.2f}%")
+
+        if not df_so_win.empty:
+            so_chart_df = pd.DataFrame({
+                "Date": df_so_win.index.strftime("%Y-%m-%d"),
+                "Close": df_so_win["Close"].round(2),
+                "Upper_10": df_so_win["Upper_10"].round(2),
+                "Upper_20": df_so_win["Upper_20"].round(2),
+                "Lower_10": df_so_win["Lower_10"].round(2),
+            }).melt(id_vars=["Date"], var_name="Series", value_name="Level").dropna(subset=["Level"])
+
+            so_chart = (
+                alt.Chart(so_chart_df)
+                .mark_line(strokeWidth=2.0)
+                .encode(
+                    x=alt.X("Date:N", title=None, axis=alt.Axis(labelAngle=-35, tickCount=10)),
+                    y=alt.Y("Level:Q", title=t["so_index_opts"][so_asset], scale=alt.Scale(zero=False)),
+                    color=alt.Color(
+                        "Series:N",
+                        scale=alt.Scale(
+                            domain=["Close", "Upper_20", "Upper_10", "Lower_10"],
+                            range=["#1D4ED8", "#16A34A", "#D97706", "#DC2626"],
+                        ),
+                        legend=alt.Legend(title=None, orient="top"),
+                    ),
+                )
+                .properties(height=320)
+            )
+            st.altair_chart(so_chart, use_container_width=True)
+
+        st.subheader(t["so_hist_header"])
+        stat_rows = []
+        for sk in ["trap", "bull_trap", "full_breakout", "scout", "dormant"]:
+            sub_s = df_so_all[df_so_all["State"] == sk]
+            s_lbl, _, _ = t["so_states"][sk]
+            r20 = sub_s["Fwd_20D"].dropna()
+            win20 = f"{(r20 > 0).mean() * 100.0:.1f}%" if not r20.empty else "—"
+            avg20 = f"{r20.mean():+.2f}%" if not r20.empty else "—"
+            stat_rows.append({
+                "二階狀態 / Regime": s_lbl,
+                "歷史天數": int(len(sub_s)),
+                "20D 正報酬比例": win20,
+                "20D 平均報酬": avg20,
+            })
+        st.dataframe(pd.DataFrame(stat_rows), use_container_width=True, hide_index=True)
+
+        st.subheader(t["so_log_header"])
+        active_df = df_so_all[df_so_all["State"] != "dormant"].tail(10).iloc[::-1]
+        if active_df.empty:
+            st.info("目前歷史序列中尚無非休眠狀態紀錄。")
+        else:
+            l_cols = t["so_log_cols"]
+            log_rows = []
+            for dt_idx, r in active_df.iterrows():
+                s_lbl, _, _ = t["so_states"].get(r["State"], (r["State"], "", ""))
+                log_rows.append({
+                    l_cols[0]: dt_idx.strftime("%Y-%m-%d"),
+                    l_cols[1]: s_lbl,
+                    l_cols[2]: f"{float(r['Close']):,.2f}",
+                    l_cols[3]: f"{float(r['VIX']):.2f}" if pd.notna(r["VIX"]) else "N/A",
+                    l_cols[4]: f"{float(r['VIX_Pct_Chg'] * 100.0):+.2f}%" if pd.notna(r["VIX_Pct_Chg"]) else "N/A",
+                    l_cols[5]: f"{float(r['Fwd_10D']):+.2f}%" if pd.notna(r["Fwd_10D"]) else "—",
+                    l_cols[6]: f"{float(r['Fwd_20D']):+.2f}%" if pd.notna(r["Fwd_20D"]) else "—",
+                })
+            st.dataframe(pd.DataFrame(log_rows), use_container_width=True, hide_index=True)
+
+        so_snapshot_str = (
+            f"Tab:SecondOrder | Asset:{so_asset} | Range:{so_range} | State:{cur_state_key} | "
+            f"Close:{spot_v:.2f} | U10:{u10_v if u10_v is not None else 'NA'} | "
+            f"U20:{u20_v if u20_v is not None else 'NA'} | L10:{l10_v if l10_v is not None else 'NA'} | "
+            f"VIX:{vix['vix']} (dVIX:{vix_chg_v:+.2f}%) | CNN:{cnn['score']} | AAII:{aaii['bearish']}%"
+        )
+
+        with st.expander(t["so_snap_expander"], expanded=False):
+            st.code(so_snapshot_str, language=None)
+
+        render_survey_lab_block(
+            container_key="survey_so_lab_box",
+            session_voted_key="so_voted_in_session",
+            session_animal_key="so_thank_animal",
+            selected_lang=selected_lang,
+            data=data,
+            cnn=cnn,
+            vix=vix,
+            aaii=aaii,
+            lights=lights,
+            win_rates=win_rates,
+            h_code="126D",
+            win_val=win_rates["126D"]["final_win_rate"],
+            active_chart_range=so_range,
+            viewed_snapshot_str=so_snapshot_str,
+            form_action_url=SECOND_ORDER_FORM_ACTION_URL,
+            entry_map=second_order_entry_map,
+        )
+
+# ================= 分頁三：⚡ 點這裡直接看結論（極簡懶人漏斗） =================
 with tab_brief:
     st.subheader(t["brief_title"])
     stat_126_b = win_rates["126D"]
@@ -1663,7 +2042,79 @@ with tab_brief:
     with st.expander(t["brief_copy_title"], expanded=False):
         st.code(share_caption, language=None)
 
-# ================= 分頁三：維持原樣不改 =================
+# ================= 分頁四：學術理論基礎與參考文獻（原內容＋最下方分欄二階理論/假說/案例） =================
 with tab_acad:
     st.markdown(t["academic_md"])
     st.link_button(t["github_btn"], GITHUB_REPO_URL)
+
+    st.divider()
+    st.subheader(t["so_acad_section_title"])
+    st.caption(t["so_acad_section_sub"])
+
+    # 區塊 A：四大核心理論分欄
+    p_cols = st.columns(2)
+    pillars_cards = [
+        (
+            "1. 二階思維與反身性理論",
+            "Howard Marks (2011) 二階思維；George Soros (1987) 反身性理論；Keynes (1936) 選美競賽。當一階共識（如 VIX 高就接刀）過度擁擠時，一旦波動率出現二次擴張，群體部位可能轉為被迫平倉的反身性壓力。",
+        ),
+        (
+            "2. 演算法羊群效應與同質化風險",
+            "Hirshleifer & Teoh (2003) 羊群行為；Kahneman & Tversky (1979) 前景理論；Andrew Lo (2004) 適應性市場假說。相似的停損與分批掛單容易在明顯關卡形成流動性聚集，增加假突破或掃損的結構摩擦。",
+        ),
+        (
+            "3. 唐奇安通道與錨定偏誤突破",
+            "Richard Donchian 海龜突破法則；Jegadeesh & Titman (1993) 動能異象。投資人常對近期高點產生錨定偏誤，觀察前 10 日／前 20 日高點（以 .shift(1) 防前視偏誤）有助於分辨單純反彈與結構轉強。",
+        ),
+        (
+            "4. 波動率狀態轉換與分歧過濾",
+            "Hamilton (1989) 狀態轉換模型；Whaley (2009) VIX 均值回歸與尾部風險。價格創高但 VIX 同步走高（VIX Divergence）常代表對沖需求上升；突破搭配 VIX 收斂則代表波動壓力緩解。",
+        ),
+    ]
+    for idx, (p_title, p_body) in enumerate(pillars_cards):
+        with p_cols[idx % 2]:
+            st.markdown(
+                "<div class='radar-card'><div style='font-weight:700;margin-bottom:6px;'>"
+                + p_title
+                + "</div><div style='opacity:0.9;'>"
+                + p_body
+                + "</div></div>",
+                unsafe_allow_html=True,
+            )
+
+    # 區塊 B：三大實證假說（H1–H3）分欄
+    h_cols = st.columns(3)
+    hyp_cards = [
+        ("H1 一階接刀陷阱假說", "在恐慌指標初升或 VIX 急升階段立即逆向重壓，相比等待突破與波動率回落，更容易承受較深的回檔與負偏態風險。"),
+        ("H2 VIX 分歧過濾假說", "突破前高若伴隨 VIX 走高，假突破風險較高；要求 VIX 同步收斂可作為過濾雜訊的輔助條件。"),
+        ("H3 非對稱報酬分佈假說", "結合 10 日試單、20 日確認與 10 日低點移動防守的結構，旨在控制左尾極端回檔並保留右尾趨勢空間。"),
+    ]
+    for idx, (h_title, h_body) in enumerate(hyp_cards):
+        with h_cols[idx]:
+            st.markdown(
+                "<div class='radar-card'><div style='font-weight:700;margin-bottom:6px;'>"
+                + h_title
+                + "</div><div style='opacity:0.9;'>"
+                + h_body
+                + "</div></div>",
+                unsafe_allow_html=True,
+            )
+
+    # 區塊 C：四大歷史案例分欄
+    c_cols = st.columns(2)
+    case_cards = [
+        ("案例 1｜2018 年 2 月 Volmageddon", "低波動環境累積大量放空波動率部位，VIX 急升引發反向波動率產品再平衡與連鎖平倉，凸顯擁擠交易的反身性風險。"),
+        ("案例 2｜2020 年 3 月流動性衝擊", "疫情初期 VIX 跨越 30 門檻後仍持續飆升，過早接刀面臨劇烈回檔；待波動率回落並出現價格突破後，反彈趨勢才較明朗。"),
+        ("案例 3｜2024 年 8 月日圓套利平倉", "高槓桿部位遇匯率與利率變化快速去槓桿，VIX 單日急飆；初期急跌接刀風險高，後續回穩突破才進入修復段。"),
+        ("案例 4｜2025–2026 高利率與 AI 瓶頸震盪", "高利率環境與實體供應鏈瓶頸使市場更易出現雙巴與假突破，二階思考強調區分「情緒宣洩」與「結構確認」。"),
+    ]
+    for idx, (c_title, c_body) in enumerate(case_cards):
+        with c_cols[idx % 2]:
+            st.markdown(
+                "<div class='radar-card'><div style='font-weight:700;margin-bottom:6px;'>"
+                + c_title
+                + "</div><div style='opacity:0.9;'>"
+                + c_body
+                + "</div></div>",
+                unsafe_allow_html=True,
+            )
