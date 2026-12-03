@@ -12,6 +12,7 @@ import tempfile
 import urllib.parse
 import wave
 import altair as alt
+import numpy as np
 import pandas as pd
 import qrcode
 import requests as req_lib
@@ -34,7 +35,6 @@ GITHUB_REPO_URL = "https://github.com/pjcoderz/us-fear-greed-radar"
 CONTACT_FORM_URL = "https://forms.gle/cPhF8jTsEaycnrGdA"
 APP_BRIEF_URL = "https://tinyurl.com/4scx4u6y"
 
-# 既有「恐慌指數」匿名 5 點量表 Google Form
 GOOGLE_FORM_ACTION_URL = "https://docs.google.com/forms/d/e/1FAIpQLSdxa5tF6jrC5MfpoTq1hfWZsL7QlbocaH904YZuCBjlY8R8Kw/formResponse"
 ENTRY_DATA_UPDATED_AT = "entry.1667262174"
 ENTRY_SUBMITTED_AT_TW = "entry.362756493"
@@ -51,7 +51,6 @@ ENTRY_WIN_RATE_126D = "entry.236479312"
 ENTRY_EMOTION_5PT = "entry.531612080"
 ENTRY_ACTION_5PT = "entry.93261106"
 
-# 新增「恐慌指數二階思考」獨立 Google Sheet / Form（先留空預留，建好後填入）
 SECOND_ORDER_FORM_ACTION_URL = ""
 SECOND_ORDER_ENTRY_SUBMITTED_AT_TW = ""
 SECOND_ORDER_ENTRY_DATA_UPDATED_AT = ""
@@ -141,42 +140,41 @@ I18N = {
         "bench_opts": ["S&P 500 (^GSPC)", "NASDAQ-100 (^NDX)"],
         "bench_caption": "純背景基準參考圖層（不參與情緒燈號運算），可垂直對照上方情緒未亮燈時的緩跌與三燈齊亮時的位置。",
         "bench_pending": "⏳ 平行指數收盤序列將於下一次 GitHub Actions 更新後顯示。",
-        "so_title": "🧠 恐慌指數二階思考：第一波陷阱、二次恐慌與二次止跌",
-        "so_subtitle": "先檢查近 20 日內是否出現雙燈／三燈恐慌背景，再檢視第一波搶反彈陷阱、二次下跌且更恐慌、二次止跌或確認轉強（嚴格 .shift(1) 防前視偏誤）。",
-        "so_duality_banner": (
-            "💡 <b>對照提示｜本頁的紅燈就是上一頁的綠燈，兩個指標一致——你相信第幾層思考？</b><br>"
-            "上一頁看到恐慌亮綠燈時找逆向買點；這一頁反過來檢視第一波搶反彈可能變成失望性賣壓、"
-            "二次下跌且更恐慌（甚至可能出現三度下跌），以及走到「二次止跌」或「確認轉強」的節奏差異。"
+        "so_title": "🧠 恐慌指數二階思考：先看恐慌亮燈，再看二次下跌更恐慌與二次止跌",
+        "so_subtitle": "先檢查近期是否出現第一頁雙燈／三燈背景，再觀察第一波恐慌陷阱、二次下跌更恐慌（保留三度下跌警覺）、二次止跌與確認轉強（嚴格 .shift(1) 防前視偏誤）。",
+        "so_contrast_banner": (
+            "💡 **兩頁對做提示｜你相信第幾層思考？**\n\n"
+            "本頁的 **🔴 陷阱燈 / 第一波恐慌**，往往正對應上一頁的 **🟢 逆向買點綠燈**——兩個指標看同一組市場變化，"
+            "但解讀完全相反：一階在恐慌時找逆向買點，二階先警戒第一波搶反彈變成失望性賣壓，再看是否出現**二次下跌且更恐慌**（理論上更接近底部，但也可能三度下跌）與**二次止跌**。"
         ),
         "so_index_prompt": "選擇檢視標的（沿用既有資料）：",
         "so_index_opts": {"SP500": "S&P 500 (SP500)", "NDX": "NASDAQ-100 (NDX)"},
-        "so_horizon_prompt": "選擇歷史驗證持有週期（預設 6 個月，可選 1 個月等）：",
-        "so_range_prompt": "價格與通道圖表區間：",
+        "so_range_prompt": "二階歷史觀察區間：",
         "so_states": {
             "first_wave_trap": (
                 "🔴 陷阱燈 / 第一波恐慌",
                 "badge-red",
-                "本頁紅燈即上一頁綠燈方向：剛出現雙燈／三燈恐慌且 VIX 高位或急升，第一波搶反彈易套牢成失望性賣壓，先看是否二次下探，不盲目重壓。",
+                "近期有雙燈／三燈背景且恐慌仍在升溫（對應上一頁綠燈）。第一波搶反彈容易套牢變失望性賣壓，先看戲不硬接。",
             ),
             "second_dip_panic": (
                 "🟠 二次恐慌探底",
                 "badge-yellow",
-                "前一波亮燈後出現二次下跌（跌破近 10 日低點）且恐慌程度高於前一波，較接近情緒宣洩尾聲，但仍保留可能出現第三次下跌的警覺。",
+                "前一波已亮燈，現出現二次下跌且恐慌程度比前一波更高。理論上更接近恐慌宣洩尾聲，但仍保留可能三度下跌的警覺。",
             ),
             "second_stabilize": (
                 "🟡 二次止跌",
                 "badge-yellow",
-                "經歷前一波亮燈與二次下探後，恐慌不再惡化且價格不再破底，進入「二次止跌」觀察與小額試探階段（仍須防範假止跌）。",
+                "經歷前一波亮燈與二次下探後，恐慌不再惡化且價格不再破底，進入「二次止跌」觀察與小額試探階段。",
             ),
             "confirmed_reversal": (
                 "🟢 確認轉強",
                 "badge-green",
-                "恐慌降溫且站穩前 20 日高點，結構確認轉強，依紀律跟進並設好防守。",
+                "恐慌退潮且價格站穩前 20 日高點，結構轉強後依紀律跟進。",
             ),
             "dormant": (
                 "⚪ 休眠燈",
                 "badge-yellow",
-                "近期無雙燈／三燈恐慌背景且無二次探底或轉強訊號，維持常態觀察。",
+                "近期沒有雙燈／三燈背景，也沒有二次探底或轉強訊號，維持常態觀察。",
             ),
         },
         "so_m_spot": "最新收盤價",
@@ -184,9 +182,9 @@ I18N = {
         "so_m_u20": "近 20 日高點 (shift 1)",
         "so_m_l10": "近 10 日低點 (shift 1)",
         "so_m_vix_chg": "VIX 日變動率",
-        "so_hist_header": "📊 五種二階燈號歷史統計（{horizon_short} 正報酬勝率與平均報酬）",
+        "so_hist_header": "📊 二階燈號歷史統計（{horizon} 正報酬比例與平均報酬）",
         "so_log_header": "🕒 最近 10 筆非休眠燈號觸發紀錄",
-        "so_log_cols": ["日期", "二階燈號", "收盤價", "VIX", "VIX 日變動", "往後 1 個月 (21D)", "選定週期 ({h})"],
+        "so_log_cols": ["日期", "二階燈號", "收盤價", "VIX", "VIX 日變動", "10日報酬", "選定週期報酬"],
         "so_snap_expander": "🔍 檢視目前將隨匿名投票記錄的「已檢視資料快照」",
         "brief_title": "🚦 等燈燈｜美股逆向情緒雷達快報",
         "brief_audio_badge": "🎧 60 秒語音戰情室 · 點擊 ▶ 立即收聽",
@@ -195,7 +193,7 @@ I18N = {
         "brief_audio_lead": "今日燈號：{g_cnt} / 3 綠燈 ｜ 6 個月歷史勝率：{win_126:.1f}%",
         "brief_audio_pending": "⏳ 語音檔將於下一次 GitHub Actions 更新時自動產生，下方先為您呈現今日 1 分鐘語音播報內容：",
         "brief_download_btn": "⬇️ 一鍵下載戰情圖卡 (PNG)",
-        "brief_copy_btn": "📋 一鍵複製文案與連結",
+        "brief_copy_btn": "📋 複製文案與連結",
         "brief_copy_title": "📄 完整可編輯分享文案",
         "no_data": "⚠️ 尚未產生資料檔，請先至 GitHub Actions 手動執行一次 Update Fear & Greed Data。",
         "academic_md": (
@@ -297,32 +295,32 @@ I18N = {
         "bench_opts": ["S&P 500 (^GSPC)", "NASDAQ-100 (^NDX)"],
         "bench_caption": "Pure background price reference layer (excluded from sentiment signal logic) for post-survey visual comparison.",
         "bench_pending": "⏳ Parallel index price series will appear after the next GitHub Actions run.",
-        "so_title": "🧠 Second-Order Thinking: First-Wave Trap, Second Dip & Second Stabilization",
-        "so_subtitle": "Checks prior 20-day 2/3-light fear context, then tracks first-wave dip trap, second dip with higher fear, second stabilization, or confirmed reversal (.shift(1)).",
-        "so_duality_banner": (
-            "💡 <b>Contrast Note | Red here often mirrors Green on Tab 1—which layer of thinking do you trust?</b><br>"
-            "Tab 1 highlights contrarian green lights; this tab tests whether early dip-buyers face disappointment supply, "
-            "a deeper second panic dip (with a possible third leg), or a second stabilization / confirmed turn."
+        "so_title": "🧠 Second-Order Thinking: Panic Context, Second Dip & Second Stabilization",
+        "so_subtitle": "Checks recent multi-green-light context first, then distinguishes first-wave traps, deeper second-dip panic (with third-dip awareness), second stabilization, and confirmed reversal (strict .shift(1)).",
+        "so_contrast_banner": (
+            "💡 **Two-Tab Contrast｜Which Order of Thinking Do You Trust?**\n\n"
+            "**🔴 Trap / First-Wave Panic** here often aligns with **🟢 Contrarian Buy Green Light** on Tab 1—same data, opposite lens: "
+            "first-order looks for contrarian entry on panic, while second-order warns against crowded first-wave dip-buying turning into "
+            "disappointment selling before a deeper second dip (or possible third dip) and second stabilization."
         ),
         "so_index_prompt": "Select Index Series (Existing Data):",
         "so_index_opts": {"SP500": "S&P 500 (SP500)", "NDX": "NASDAQ-100 (NDX)"},
-        "so_horizon_prompt": "Select Evaluation Horizon (Default 6M, 1M available):",
-        "so_range_prompt": "Price & Channel Chart Range:",
+        "so_range_prompt": "Second-Order Lookback Window:",
         "so_states": {
-            "first_wave_trap": ("🔴 FIRST-WAVE TRAP", "badge-red", "Mirrors Tab 1 green light: recent multi-light fear with high/rising VIX; early dip-buyers risk disappointment selling before a potential second dip."),
-            "second_dip_panic": ("🟠 SECOND DIP PANIC", "badge-yellow", "Follows prior fear signal with a second price leg below 10D low and heightened fear; closer to capitulation, but a third leg remains possible."),
-            "second_stabilize": ("🟡 SECOND STABILIZATION", "badge-yellow", "Fear stops worsening and price holds above recent lows after prior fear and second dip; early stabilization watch (false bottoms possible)."),
-            "confirmed_reversal": ("🟢 CONFIRMED REVERSAL", "badge-green", "Fear cools (VIX < 25) with price clearing prior 20-day high."),
-            "dormant": ("⚪ DORMANT", "badge-yellow", "No recent multi-light fear context or second-dip/reversal state; baseline observation."),
+            "first_wave_trap": ("🔴 TRAP / FIRST-WAVE PANIC", "badge-red", "Recent 2+ green-light context with rising/elevated fear; first-wave dip buyers risk disappointment selling."),
+            "second_dip_panic": ("🟠 SECOND-DIP PANIC", "badge-yellow", "Follows prior panic signal with a deeper price dip and higher fear; closer to capitulation in theory, though a third dip remains possible."),
+            "second_stabilize": ("🟡 SECOND STABILIZATION", "badge-yellow", "Follows prior signal and second dip with fear no longer worsening and price holding above recent lows."),
+            "confirmed_reversal": ("🟢 CONFIRMED REVERSAL", "badge-green", "Fear subsiding with price above 20-day prior high."),
+            "dormant": ("⚪ DORMANT", "badge-yellow", "No recent multi-light panic backdrop or secondary dip/stabilization signal."),
         },
         "so_m_spot": "Latest Close",
         "so_m_u10": "10D High (shift 1)",
         "so_m_u20": "20D High (shift 1)",
         "so_m_l10": "10D Low (shift 1)",
         "so_m_vix_chg": "VIX Daily % Chg",
-        "so_hist_header": "📊 Second-Order Regime Stats ({horizon_short} Win Rate & Avg Return)",
+        "so_hist_header": "📊 Second-Order Regime Stats ({horizon} Win Rate & Avg Return)",
         "so_log_header": "🕒 Last 10 Active Non-Dormant Signal Dates",
-        "so_log_cols": ["Date", "Second-Order Light", "Close", "VIX", "VIX Chg", "Fwd 1M (21D)", "Selected ({h})"],
+        "so_log_cols": ["Date", "Regime", "Close", "VIX", "VIX Chg", "Fwd 10D", "Selected Horizon"],
         "so_snap_expander": "🔍 Inspect 'Viewed Data Snapshot' Logged With Anonymous Survey",
         "brief_title": "🚦 Deng-Deng-Deng | US Contrarian Sentiment Brief",
         "brief_audio_badge": "🎧 60-Sec Audio War Room · Tap ▶ to Listen",
@@ -339,13 +337,13 @@ I18N = {
             "Empirical behavioral finance shows that extreme pessimism often triggers overreaction and subsequent mean reversion with positive forward return premia. "
             "This dashboard integrates implied volatility (CBOE VIX), survey-based retail sentiment (AAII), and composite market sentiment (CNN Fear & Greed).\n\n"
             "### 2. Core Academic References\n\n"
-            "#### 2-1 Panic & Sentiment Index Literature\n\n"
+            "#### 2-1 Panic Index Literature\n\n"
             "- **Whaley, R. E. (2000).** The investor fear gauge. *The Journal of Portfolio Management*, *26*(3), 12–17. https://doi.org/10.3905/jpm.2000.319728\n"
             "- **Simon, D. P., & Wiggins, R. A. (2001).** S&P futures returns and contrary sentiment indicators. *Journal of Futures Markets*, *21*(5), 447–462. https://doi.org/10.1002/fut.1602\n"
             "- **Fisher, K. L., & Statman, M. (2000).** Investor sentiment and stock returns. *Financial Analysts Journal*, *56*(2), 16–23. https://doi.org/10.2469/faj.v56.n2.2340\n"
             "- **Baker, M., & Wurgler, J. (2006).** Investor sentiment and the cross-section of stock returns. *The Journal of Finance*, *61*(4), 1645–1680. https://doi.org/10.1111/j.1540-6261.2006.00885.x\n"
             "- **Da, Z., Engelberg, J., & Gao, P. (2015).** The sum of all FEARS: Investor sentiment and asset prices. *The Review of Financial Studies*, *28*(1), 1–32. https://doi.org/10.1093/rfs/hhu072\n\n"
-            "#### 2-2 Second-Order Thinking & Volatility Literature\n\n"
+            "#### 2-2 Second-Order Thinking Literature\n\n"
             "- **Marks, H. (2011).** *The most important thing: Uncommon sense for the thoughtful investor*. Columbia University Press.\n"
             "- **Soros, G. (1987).** *The alchemy of finance: Reading the mind of the market*. Wiley.\n"
             "- **Keynes, J. M. (1936).** *The general theory of employment, interest and money*. Macmillan.\n"
@@ -355,7 +353,7 @@ I18N = {
             "- **Hamilton, J. D. (1989).** A new approach to the economic analysis of nonstationary time series and the business cycle. *Econometrica*, *57*(2), 357–384. https://doi.org/10.2307/1912559\n"
             "- **Whaley, R. E. (2009).** Understanding the VIX. *The Journal of Portfolio Management*, *35*(3), 98–105. https://doi.org/10.3905/JPM.2009.35.3.098\n"
             "- **Jegadeesh, N., & Titman, S. (1993).** Returns to buying winners and selling losers: Implications for stock market efficiency. *The Journal of Finance*, *48*(1), 65–91. https://doi.org/10.1111/j.1540-6261.1993.tb04702.x\n"
-            "- **Donchian, R. D. (1957).** High percentage trading. *Commodity Year Book* (channel breakout context alongside Turtle Trading rules).\n\n"
+            "- **Donchian, R. D. (1957).** High percentage trading. *Commodity Year Book*.\n\n"
             "### 3. Disclaimer\n\n"
             "Built for academic research and educational illustration of behavioral finance models, not financial advice."
         ),
@@ -432,31 +430,31 @@ I18N = {
         "bench_opts": ["S&P 500 (^GSPC)", "NASDAQ-100 (^NDX)"],
         "bench_caption": "センチメント判定には含めない純粋な背景参照チャートです。",
         "bench_pending": "⏳ 次回の GitHub Actions 実行後に平行株価データが表示されます。",
-        "so_title": "🧠 恐怖指数二階思考：第一波トラップ・二次下落・二次底打ち",
-        "so_subtitle": "直近20日の2/3灯背景を確認した上で、第一波トラップ、二次下落かつ恐怖増大、二次底打ち、確認反転を判定します（.shift(1)）。",
-        "so_duality_banner": (
-            "💡 <b>対照ヒント｜本ページの赤ランプは前ページの緑ランプに対応します——何層目の思考を信じますか？</b><br>"
-            "前ページは逆張り買い点灯を示し、本ページは第一波の失望売り、二次下落（三番底の可能性含む）、二次底打ち・反転確認を見ます。"
+        "so_title": "🧠 恐怖指数二階思考：直近点灯→二次下落の恐怖拡大→二次止跌",
+        "so_subtitle": "直近の2灯以上点灯を確認したうえで、第一波トラップ、二次下落での恐怖拡大（三度下落の可能性も考慮）、二次止跌、反転確認を判定します。",
+        "so_contrast_banner": (
+            "💡 **二画面の対比｜あなたは何段階目の思考を信じますか？**\n\n"
+            "本画面の **🔴 罠ランプ / 第一波の恐怖** は、前画面の **🟢 逆張り買い緑ランプ** と重なることがあります。"
+            "同じ指標でも見方が逆で、二階思考では第一波の飛びつき反発が失望売りになるリスクと、二次下落・二次止跌を確認します。"
         ),
         "so_index_prompt": "対象指数を選択（既存データ）：",
         "so_index_opts": {"SP500": "S&P 500 (SP500)", "NDX": "NASDAQ-100 (NDX)"},
-        "so_horizon_prompt": "検証保有期間を選択（標準6ヶ月・1ヶ月も選択可）：",
         "so_range_prompt": "二階思考の表示期間：",
         "so_states": {
-            "first_wave_trap": ("🔴 トラップ灯 / 第一波恐怖", "badge-red", "前ページの緑ランプ側：恐怖初動・高VIX局面。第一波の飛びつき買いは失望売りに変わりやすく、二次下落を確認したい段階。"),
-            "second_dip_panic": ("🟠 二次恐怖探底", "badge-yellow", "先行点灯後の二次下落（10日安値割れ）かつ恐怖増大。底打ちに近づきつつも三番底の可能性に警戒。"),
-            "second_stabilize": ("🟡 二次底打ち（二次止跌）", "badge-yellow", "恐怖悪化が止まり安値割れも回避。二次底打ちの観察・打診段階（ダマシ底にも注意）。"),
-            "confirmed_reversal": ("🟢 確認反転", "badge-green", "恐怖低下（VIX 25未満）と20日高値超えを確認した局面。"),
-            "dormant": ("⚪ 休眠灯", "badge-yellow", "直近の恐怖背景や二次下落・反転条件に該当しない通常観察局面。"),
+            "first_wave_trap": ("🔴 罠ランプ / 第一波の恐怖", "badge-red", "直近に複数点灯があり恐怖が上昇・高止まり中。第一波の飛びつき反発は失望売りに注意。"),
+            "second_dip_panic": ("🟠 二次下落・恐怖拡大", "badge-yellow", "先行点灯後に再下落し恐怖度がさらに上昇。底値に近づく理論的示唆がある一方、三度目の下落にも警戒。"),
+            "second_stabilize": ("🟡 二次止跌", "badge-yellow", "先行点灯と二次下落の後、恐怖悪化が止まり安値を割らずに下げ止まりを確認する段階。"),
+            "confirmed_reversal": ("🟢 反転確認", "badge-green", "恐怖が落ち着き、直近20日高値を超えて構造が上向いた状態。"),
+            "dormant": ("⚪ 休眠ランプ", "badge-yellow", "直近の複数点灯背景や二次下落・止跌シグナルはなく、通常観察段階。"),
         },
         "so_m_spot": "最新終値",
         "so_m_u10": "10日高値 (shift 1)",
         "so_m_u20": "20日高値 (shift 1)",
         "so_m_l10": "10日安値 (shift 1)",
         "so_m_vix_chg": "VIX 前日比",
-        "so_hist_header": "📊 二階ランプ別・過去実績（{horizon_short} 勝率・平均リターン）",
-        "so_log_header": "🕒 直近10回の非休眠ランプ発生日",
-        "so_log_cols": ["日付", "二階ランプ", "終値", "VIX", "VIX変化率", "1ヶ月後 (21D)", "選択期間 ({h})"],
+        "so_hist_header": "📊 二階ランプ別・過去実績（{horizon} 勝率・平均リターン）",
+        "so_log_header": "🕒 直近10回の非休眠シグナル発生日",
+        "so_log_cols": ["日付", "二階ランプ", "終値", "VIX", "VIX変化率", "10日後", "選択期間後"],
         "so_snap_expander": "🔍 匿名回答とともに記録される「閲覧データスナップショット」を確認",
         "brief_title": "🚦 等燈燈｜米国株逆張りセンチメント速報",
         "brief_audio_badge": "🎧 60秒音声ブリーフィング · ▶ で今すぐ再生",
@@ -473,13 +471,13 @@ I18N = {
             "行動ファイナンスの実証研究では、極度の悲観局面で市場が過剰反応を起こし、その後の数ヶ月から1年にかけて平均回帰と正のリターンプレミアムが生じることが示されています。"
             "本システムはインプライド・ボラティリティ（VIX）、個人投資家サーベイ（AAII）、複合市場センチメント（CNN Fear & Greed）を統合しています。\n\n"
             "### 2. 主要学術参考文献\n\n"
-            "#### 2-1 恐慌指数関連文献\n\n"
+            "#### 2-1 恐怖指数関連文献\n\n"
             "- **Whaley, R. E. (2000).** The investor fear gauge. *The Journal of Portfolio Management*, *26*(3), 12–17. https://doi.org/10.3905/jpm.2000.319728\n"
             "- **Simon, D. P., & Wiggins, R. A. (2001).** S&P futures returns and contrary sentiment indicators. *Journal of Futures Markets*, *21*(5), 447–462. https://doi.org/10.1002/fut.1602\n"
             "- **Fisher, K. L., & Statman, M. (2000).** Investor sentiment and stock returns. *Financial Analysts Journal*, *56*(2), 16–23. https://doi.org/10.2469/faj.v56.n2.2340\n"
             "- **Baker, M., & Wurgler, J. (2006).** Investor sentiment and the cross-section of stock returns. *The Journal of Finance*, *61*(4), 1645–1680. https://doi.org/10.1111/j.1540-6261.2006.00885.x\n"
             "- **Da, Z., Engelberg, J., & Gao, P. (2015).** The sum of all FEARS: Investor sentiment and asset prices. *The Review of Financial Studies*, *28*(1), 1–32. https://doi.org/10.1093/rfs/hhu072\n\n"
-            "#### 2-2 恐慌指数二階思考関連文献\n\n"
+            "#### 2-2 恐怖指数二階思考関連文献\n\n"
             "- **Marks, H. (2011).** *The most important thing: Uncommon sense for the thoughtful investor*. Columbia University Press.\n"
             "- **Soros, G. (1987).** *The alchemy of finance: Reading the mind of the market*. Wiley.\n"
             "- **Keynes, J. M. (1936).** *The general theory of employment, interest and money*. Macmillan.\n"
@@ -489,7 +487,7 @@ I18N = {
             "- **Hamilton, J. D. (1989).** A new approach to the economic analysis of nonstationary time series and the business cycle. *Econometrica*, *57*(2), 357–384. https://doi.org/10.2307/1912559\n"
             "- **Whaley, R. E. (2009).** Understanding the VIX. *The Journal of Portfolio Management*, *35*(3), 98–105. https://doi.org/10.3905/JPM.2009.35.3.098\n"
             "- **Jegadeesh, N., & Titman, S. (1993).** Returns to buying winners and selling losers: Implications for stock market efficiency. *The Journal of Finance*, *48*(1), 65–91. https://doi.org/10.1111/j.1540-6261.1993.tb04702.x\n"
-            "- **Donchian, R. D. (1957).** High percentage trading. *Commodity Year Book*（通道突破と海龜法則脈絡補充：海龜交易実験以價格通道突破規則進行趨勢追蹤實證）。\n\n"
+            "- **Donchian, R. D. (1957).** High percentage trading. *Commodity Year Book*.\n\n"
             "### 3. 免責事項\n\n"
             "本アプリケーションは行動ファイナンスの実証モデルを学ぶための学術・教育用途であり、投資助言ではありません。"
         ),
@@ -551,15 +549,6 @@ def compute_extremes_summary(df_hist, cnn_val, vix_val, aaii_val):
 
 
 def compute_second_order_frame(df_hist, col_name="SP500"):
-    """
-    先檢查近 20 日內是否出現第一頁雙燈/三燈恐慌背景，再判斷：
-    - first_wave_trap（陷阱燈 / 第一波恐慌）
-    - second_dip_panic（二次恐慌探底，含保留三度下跌警覺）
-    - second_stabilize（二次止跌）
-    - confirmed_reversal（確認轉強）
-    - dormant（休眠燈）
-    所有高低點基準皆以 .shift(1) 避免前視偏誤。
-    """
     if df_hist is None or df_hist.empty or col_name not in df_hist.columns:
         return pd.DataFrame()
 
@@ -572,7 +561,7 @@ def compute_second_order_frame(df_hist, col_name="SP500"):
     g_vix = (vix >= 30.0).astype(int)
     g_aaii = (aaii >= 50.0).astype(int)
     green_cnt = g_cnn + g_vix + g_aaii
-    has_prior_signal = (green_cnt.rolling(20, min_periods=1).max() >= 2) | (vix.rolling(20, min_periods=1).max() >= 28.0)
+    recent_multi_green = (green_cnt.rolling(20, min_periods=1).max().shift(1).fillna(0) >= 2)
 
     out = pd.DataFrame(index=df_hist.index)
     out["Close"] = price
@@ -580,84 +569,78 @@ def compute_second_order_frame(df_hist, col_name="SP500"):
     out["Upper_10"] = price.rolling(10).max().shift(1)
     out["Upper_20"] = price.rolling(20).max().shift(1)
     out["Lower_10"] = price.rolling(10).min().shift(1)
+    out["Lower_Prior_Wave"] = price.rolling(10).min().shift(6)
+    out["VIX_Max_Prior"] = vix.rolling(10).max().shift(6)
     out["VIX_Pct_Chg"] = vix.pct_change()
-    out["Prior_Panic_OK"] = has_prior_signal
-
-    for code, days in [("21D", 21), ("63D", 63), ("126D", 126), ("252D", 252)]:
-        out[f"Fwd_{code}"] = (price.shift(-days) / price - 1.0) * 100.0
-
-    vix_prev1 = vix.shift(1)
-    vix_prev2 = vix.shift(2)
-    c_prev1 = price.shift(1)
-    l10_prev1 = out["Lower_10"].shift(1)
-    vix_max_10_prev = vix.rolling(10).max().shift(1)
+    out["Fwd_10D"] = (price.shift(-10) / price - 1.0) * 100.0
+    out["Fwd_21D"] = (price.shift(-21) / price - 1.0) * 100.0
+    out["Fwd_63D"] = (price.shift(-63) / price - 1.0) * 100.0
+    out["Fwd_126D"] = (price.shift(-126) / price - 1.0) * 100.0
+    out["Fwd_252D"] = (price.shift(-252) / price - 1.0) * 100.0
 
     states = []
-    for idx, r in out.iterrows():
+    for i in range(len(out)):
+        r = out.iloc[i]
         c = r["Close"]
         v = r["VIX"]
         dv = r["VIX_Pct_Chg"]
         u20 = r["Upper_20"]
-        l10 = r["Lower_10"]
-        prior_ok = bool(r["Prior_Panic_OK"]) if pd.notna(r["Prior_Panic_OK"]) else False
+        lp = r["Lower_10"]
+        lw = r["Lower_Prior_Wave"]
+        vmax = r["VIX_Max_Prior"]
+        has_bg = bool(recent_multi_green.iloc[i])
 
-        v1 = vix_prev1.loc[idx] if idx in vix_prev1.index else np.nan
-        v2 = vix_prev2.loc[idx] if idx in vix_prev2.index else np.nan
-        c1 = c_prev1.loc[idx] if idx in c_prev1.index else np.nan
-        l10_1 = l10_prev1.loc[idx] if idx in l10_prev1.index else np.nan
-        vmax10 = vix_max_10_prev.loc[idx] if idx in vix_max_10_prev.index else np.nan
+        prev_c = out["Close"].iloc[i - 1] if i >= 1 else np.nan
+        prev_v = out["VIX"].iloc[i - 1] if i >= 1 else np.nan
+        prev2_c = out["Close"].iloc[i - 2] if i >= 2 else np.nan
 
         if pd.isna(c):
             states.append("dormant")
             continue
 
-        is_second_dip = (
-            prior_ok
-            and pd.notna(l10)
-            and (c < l10)
-            and (
-                (pd.notna(v) and pd.notna(vmax10) and v >= vmax10)
-                or (pd.notna(dv) and dv > 0.03)
-            )
-        )
-        is_second_stab = (
-            prior_ok
-            and (not is_second_dip)
-            and pd.notna(l10)
-            and (c >= l10)
-            and (pd.notna(c1) and pd.notna(l10_1) and c1 >= l10_1)
-            and (
-                (pd.notna(v) and pd.notna(v1) and v <= v1)
-                or (pd.notna(v) and pd.notna(v1) and pd.notna(v2) and v < v1 and v1 < v2)
-            )
-            and (pd.isna(u20) or c <= u20)
-        )
         is_confirmed = (
-            prior_ok
+            has_bg
             and pd.notna(u20)
             and (c > u20)
             and pd.notna(v)
             and (v < 25.0)
             and (pd.isna(dv) or dv <= 0.0)
         )
-        is_first_trap = (
-            prior_ok
-            and (not is_second_dip)
-            and (not is_second_stab)
+        is_second_dip_panic = (
+            has_bg
+            and pd.notna(lw)
+            and (c < lw)
+            and pd.notna(v)
+            and (pd.notna(vmax) and v >= vmax)
+        )
+        is_second_stabilize = (
+            has_bg
+            and (not is_second_dip_panic)
+            and pd.notna(lp)
+            and (c >= lp)
+            and pd.notna(prev_c)
+            and (c >= prev_c)
+            and (pd.isna(prev2_c) or prev_c >= prev2_c or (pd.notna(v) and pd.notna(prev_v) and v <= prev_v))
+        )
+        is_first_wave_trap = (
+            has_bg
+            and (not is_second_dip_panic)
+            and (not is_second_stabilize)
             and (not is_confirmed)
             and (
-                (pd.notna(v) and v >= 28.0)
-                or (pd.notna(dv) and dv > 0.03)
+                (pd.notna(v) and v >= 25.0)
+                or (pd.notna(dv) and dv > 0.02)
+                or (pd.notna(prev_c) and c < prev_c)
             )
         )
 
-        if is_second_dip:
-            states.append("second_dip_panic")
-        elif is_second_stab:
-            states.append("second_stabilize")
-        elif is_confirmed:
+        if is_confirmed:
             states.append("confirmed_reversal")
-        elif is_first_trap:
+        elif is_second_dip_panic:
+            states.append("second_dip_panic")
+        elif is_second_stabilize:
+            states.append("second_stabilize")
+        elif is_first_wave_trap:
             states.append("first_wave_trap")
         else:
             states.append("dormant")
@@ -686,7 +669,6 @@ def load_cjk_font(size):
 
 
 def build_dengdengdeng_chime_wav(wav_path):
-    """合成開頭清脆『登、登、登』三連音提示音效"""
     sample_rate = 24000
     notes = [(523.25, 0.22), (659.25, 0.22), (783.99, 0.36)]
     gap_sec = 0.06
@@ -714,7 +696,6 @@ def build_dengdengdeng_chime_wav(wav_path):
 
 
 def get_indicator_stage_labels(payload):
-    """回傳與圖卡一致的三指標階段評價標籤"""
     lights = payload.get("lights", {})
     cnn_lvl = lights.get("cnn_level", "yellow")
     vix_lvl = lights.get("vix_level", "yellow")
@@ -727,7 +708,6 @@ def get_indicator_stage_labels(payload):
 
 
 def build_brief_scripts(payload):
-    """回傳 (主講稿, 專業快速財經警語)"""
     g_cnt = payload["lights"]["green_count"]
     cnn_val = payload["cnn"]["score"]
     vix_val = payload["vix"]["vix"]
@@ -769,7 +749,6 @@ def build_brief_scripts(payload):
 
 @st.cache_data(show_spinner=False)
 def synthesize_brief_audio_bytes(date_key, g_cnt, cnn_lvl, vix_lvl, aaii_lvl, cnn_val, vix_val, aaii_val, win_126, sp_avg, sp_dd):
-    """前端即時合成（登、登、登 ＋ 主講稿 ＋ 快速警語）MP3 位元組"""
     try:
         import edge_tts
 
@@ -829,7 +808,6 @@ def synthesize_brief_audio_bytes(date_key, g_cnt, cnn_lvl, vix_lvl, aaii_lvl, cn
 
 
 def generate_dengdengdeng_poster_png(data):
-    """生成 3:4 (1080x1440) 米白黑框＋亮黃螢光筆記風爆款圖卡（固定鎖定 6 個月 126D）"""
     w, h = 1080, 1440
     cream_bg = "#FAF6EE"
     card_bg = "#FFFDF9"
@@ -1256,7 +1234,6 @@ def render_survey_lab_block(
     entry_map,
     extra_lead_note="",
 ):
-    """可重用之 5 點量表行為研究投票區塊（支援第一分頁既有表單與二階思考獨立表單）"""
     survey_texts = {
         "zh-TW": {
             "badge": "🧪 行為實驗互動區 · 只要 10 秒",
@@ -1394,7 +1371,7 @@ def render_survey_lab_block(
         st.subheader(survey_texts["title"])
         st.markdown("<div style='text-align:center;'>" + survey_texts["prompt_lead"] + "</div>", unsafe_allow_html=True)
         if extra_lead_note:
-            st.markdown(extra_lead_note, unsafe_allow_html=True)
+            st.markdown("<div style='text-align:center; font-weight:700; margin-top:6px;'>" + extra_lead_note + "</div>", unsafe_allow_html=True)
         st.write("")
         st.markdown(survey_texts["invite"])
         st.info(survey_texts["pre_ethics"])
@@ -1574,4 +1551,692 @@ css_block = (
     ".metric-big { font-size: " + str(font_size + 14) + "px; font-weight: 800; margin: 6px 0; }"
     ".ext-foot { margin-top: 8px; padding-top: 8px; border-top: 1px dashed " + style["border"] + "; font-size: " + str(max(12, font_size - 3)) + "px; opacity: 0.8; }"
     ".badge-green { background-color: #DCFCE7; color: #166534 !important; padding: 4px 10px; border-radius: 999px; font-weight: 700; font-size: " + str(font_size - 2) + "px; }"
-    ".badge-yellow { background-color: #FEF9C3; color: #854D0E !important; padding: 4px 10px; border-radius: 999px; font-weight: 700; font-size: " + str(font_size - 2
+    ".badge-yellow { background-color: #FEF9C3; color: #854D0E !important; padding: 4px 10px; border-radius: 999px; font-weight: 700; font-size: " + str(font_size - 2) + "px; }"
+    ".badge-red { background-color: #FEE2E2; color: #991B1B !important; padding: 4px 10px; border-radius: 999px; font-weight: 700; font-size: " + str(font_size - 2) + "px; }"
+    ".st-key-audio_pod_box {"
+    "  background-color: #FFFDF9 !important;"
+    "  color: #111111 !important;"
+    "  border: 4px solid #111111 !important;"
+    "  border-top: 10px solid #111111 !important;"
+    "  border-radius: 20px !important;"
+    "  padding: 20px 22px 18px 22px !important;"
+    "  margin-bottom: 18px !important;"
+    "  box-shadow: 7px 7px 0px #111111 !important;"
+    "}"
+    ".st-key-audio_pod_box p, .st-key-audio_pod_box div, .st-key-audio_pod_box span {"
+    "  color: #111111 !important;"
+    "}"
+    ".audio-pod-badge { display: inline-block; background-color: #F7FF00; color: #111111 !important; border: 2px solid #111111; border-radius: 999px; padding: 4px 14px; font-weight: 800; font-size: " + str(max(13, font_size - 1)) + "px; margin-bottom: 10px; }"
+    ".audio-pod-title { font-size: " + str(font_size + 8) + "px; font-weight: 900; color: #111111 !important; line-height: 1.3; margin: 2px 0 8px 0; }"
+    ".audio-pod-sub { font-size: " + str(font_size) + "px; font-weight: 600; color: #1F2937 !important; margin-bottom: 10px; }"
+    ".audio-pod-lead { display: inline-block; background-color: #FAF6EE; color: #111111 !important; border: 2px solid #111111; border-radius: 10px; padding: 5px 12px; font-weight: 800; font-size: " + str(max(13, font_size - 1)) + "px; margin-bottom: 8px; }"
+    ".st-key-btn_copy_main button {"
+    "  background-color: #F7FF00 !important;"
+    "  color: #111111 !important;"
+    "  border: 3px solid #111111 !important;"
+    "  font-weight: 800 !important;"
+    "}"
+    ".st-key-btn_copy_main button p, .st-key-btn_copy_main button span {"
+    "  color: #111111 !important;"
+    "  font-weight: 800 !important;"
+    "}"
+    ".st-key-btn_copy_main button:hover {"
+    "  background-color: #EAB308 !important;"
+    "  color: #111111 !important;"
+    "}"
+    ".lab-badge-wrap { text-align: center; margin-bottom: 8px; }"
+    ".st-key-survey_lab_box .lab-badge, .st-key-survey_so_lab_box .lab-badge { display: inline-block; background-color: " + style["lab_badge_bg"] + "; color: " + style["lab_badge_fg"] + " !important; padding: 6px 16px; border-radius: 999px; font-weight: 800; font-size: " + str(font_size + 1) + "px; letter-spacing: 0.4px; }"
+    ".st-key-survey_lab_box .lab-hero-center, .st-key-survey_so_lab_box .lab-hero-center { text-align: center; font-size: " + str(font_size + 2) + "px; font-weight: 800; color: " + style["lab_text"] + " !important; margin: 6px 0 8px 0; }"
+    ".st-key-survey_lab_box .sec-big, .st-key-survey_so_lab_box .sec-big { font-size: " + str(font_size + 3) + "px; font-weight: 800; color: " + style["time_highlight"] + " !important; }"
+    ".st-key-survey_lab_box, .st-key-survey_so_lab_box {"
+    "  background-color: " + style["lab_bg"] + " !important;"
+    "  color: " + style["lab_text"] + " !important;"
+    "  border: 2.5px solid " + style["lab_border"] + " !important;"
+    "  border-top: 8px solid " + style["lab_border"] + " !important;"
+    "  border-radius: 18px !important;"
+    "  padding: 20px 18px !important;"
+    "  margin: 22px 0 26px 0 !important;"
+    "  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.09) !important;"
+    "}"
+    ".st-key-survey_lab_box p, .st-key-survey_lab_box label, .st-key-survey_lab_box h2, .st-key-survey_lab_box h3,"
+    ".st-key-survey_so_lab_box p, .st-key-survey_so_lab_box label, .st-key-survey_so_lab_box h2, .st-key-survey_so_lab_box h3 {"
+    "  color: " + style["lab_text"] + " !important;"
+    "}"
+    ".st-key-survey_lab_box button[kind='primary']:not(:disabled) p, .st-key-survey_so_lab_box button[kind='primary']:not(:disabled) p {"
+    "  color: #FFFFFF !important;"
+    "}"
+    ".st-key-survey_lab_box [data-testid='stAlert'], .st-key-survey_so_lab_box [data-testid='stAlert'] {"
+    "  background-color: " + style["info_bg"] + " !important;"
+    "  border: 1px solid " + style["lab_border"] + " !important;"
+    "}"
+    "</style>"
+)
+st.markdown(css_block, unsafe_allow_html=True)
+
+visitors = update_visitor_counter()
+st.title(t["app_title"])
+st.markdown("**" + t["app_subtitle"] + "**")
+
+if not os.path.exists(JSON_PATH):
+    st.warning(t["no_data"])
+    _, _, _, tab_acad_only = st.tabs([t["tab_dashboard"], t["tab_second"], t["tab_brief"], t["tab_academic"]])
+    with tab_acad_only:
+        st.markdown(t["academic_md"])
+    st.stop()
+
+with open(JSON_PATH, "r", encoding="utf-8") as f:
+    data = json.load(f)
+
+df_hist = None
+if os.path.exists(CSV_PATH):
+    df_tmp = pd.read_csv(CSV_PATH)
+    df_tmp["dt"] = pd.to_datetime(df_tmp["Date"], errors="coerce")
+    df_hist = df_tmp.dropna(subset=["dt"]).set_index("dt").sort_index()
+
+st.caption(
+    t["meta_line"].format(
+        updated=data.get("updated_at", ""),
+        visitors=visitors,
+        threshold=data.get("alert_threshold", 90.0),
+    )
+)
+
+query_view = str(st.query_params.get("view", "")).lower()
+tab_order = (
+    [t["tab_brief"], t["tab_dashboard"], t["tab_second"], t["tab_academic"]]
+    if query_view == "brief"
+    else [t["tab_dashboard"], t["tab_second"], t["tab_brief"], t["tab_academic"]]
+)
+tabs_objs = st.tabs(tab_order)
+tab_map = dict(zip(tab_order, tabs_objs))
+tab_dash = tab_map[t["tab_dashboard"]]
+tab_second = tab_map[t["tab_second"]]
+tab_brief = tab_map[t["tab_brief"]]
+tab_acad = tab_map[t["tab_academic"]]
+
+cnn = data["cnn"]
+vix = data["vix"]
+aaii = data["aaii"]
+lights = data["lights"]
+win_rates = data["win_rates"]
+ext_stats = compute_extremes_summary(df_hist, cnn["score"], vix["vix"], aaii["bearish"])
+
+legacy_entry_map = {
+    "updated_at": ENTRY_DATA_UPDATED_AT,
+    "submitted_at": ENTRY_SUBMITTED_AT_TW,
+    "lang": ENTRY_UI_LANG,
+    "cnn_score": ENTRY_CNN_SCORE,
+    "cnn_level": ENTRY_CNN_LEVEL,
+    "vix_val": ENTRY_VIX_VAL,
+    "vix_level": ENTRY_VIX_LEVEL,
+    "aaii_bearish": ENTRY_AAII_BEARISH,
+    "aaii_level": ENTRY_AAII_LEVEL,
+    "green_count": ENTRY_GREEN_LIGHTS_COUNT,
+    "sp500_dd": ENTRY_SP500_DRAWDOWN_PCT,
+    "win_126d": ENTRY_WIN_RATE_126D,
+    "emotion": ENTRY_EMOTION_5PT,
+    "action": ENTRY_ACTION_5PT,
+}
+
+second_order_entry_map = {
+    "submitted_at": SECOND_ORDER_ENTRY_SUBMITTED_AT_TW,
+    "updated_at": SECOND_ORDER_ENTRY_DATA_UPDATED_AT,
+    "lang": SECOND_ORDER_ENTRY_UI_LANG,
+    "viewed_context": SECOND_ORDER_ENTRY_VIEWED_CONTEXT,
+    "emotion": SECOND_ORDER_ENTRY_EMOTION_5PT,
+    "action": SECOND_ORDER_ENTRY_ACTION_5PT,
+}
+
+with tab_dash:
+    h_keys = ["126D", "252D", "63D", "21D"]
+    h_code = st.radio(
+        t["horizon_prompt"],
+        options=h_keys,
+        format_func=lambda k: t["horizons"][k],
+        horizontal=True,
+    )
+    current_stat = win_rates[h_code]
+    win_val = current_stat["final_win_rate"]
+    status_str = t["alert_triggered"] if win_val >= 90 else t["alert_waiting"]
+    banner_color = "#16A34A" if win_val >= 90 else "#F59E0B"
+    win_color = "#16A34A" if win_val >= 90 else "#D97706"
+    horizon_short = t["horizons"][h_code].split("—")[0].strip()
+
+    banner_html = (
+        "<div class='radar-card' style='border-left: 6px solid " + banner_color + ";'>"
+        "<div style='font-weight: 700; opacity: 0.9;'>"
+        + t["win_banner_title"].format(horizon=horizon_short, status=status_str)
+        + "</div>"
+        "<div class='metric-big' style='color: " + win_color + ";'>"
+        + str(win_val)
+        + "% <span style='font-size: " + str(font_size) + "px; font-weight: 500;'>（"
+        + t["green_lights_count"].format(count=lights["green_count"])
+        + "）</span></div>"
+        "<div>"
+        + t["sample_stats"].format(
+            samples=current_stat["sample_size"],
+            sp=current_stat["sp_avg_ret"],
+            ndx=current_stat["ndx_avg_ret"],
+        )
+        + "</div></div>"
+    )
+    st.markdown(banner_html, unsafe_allow_html=True)
+
+    st.subheader(t["section_cards"])
+    col1, col2, col3 = st.columns(3)
+
+    with col1:
+        lvl1 = lights["cnn_level"]
+        c1_html = (
+            "<div class='radar-card'>"
+            "<div style='font-weight:700;'>" + t["card1_title"] + "</div>"
+            "<div class='metric-big'>" + str(cnn["score"]) + " <span style='font-size:" + str(font_size - 2) + "px;'>/ 100</span></div>"
+            "<span class='badge-" + lvl1 + "'>" + t["lights"]["cnn"][lvl1] + "</span>"
+            "<p style='margin-top:10px; opacity:0.85;'>"
+            + t["card1_sub"].format(rating=str(cnn["rating"]).title(), prev=cnn["prev_close"], win=current_stat["win_cnn"])
+            + "</p>"
+            "<div class='ext-foot'>"
+            + t["card1_ext"].format(
+                min_v=ext_stats["cnn"]["min_v"],
+                max_v=ext_stats["cnn"]["max_v"],
+                pct=ext_stats["cnn"]["pct"],
+            )
+            + "</div></div>"
+        )
+        st.markdown(c1_html, unsafe_allow_html=True)
+
+    with col2:
+        lvl2 = lights["vix_level"]
+        c2_html = (
+            "<div class='radar-card'>"
+            "<div style='font-weight:700;'>" + t["card2_title"] + "</div>"
+            "<div class='metric-big'>" + str(vix["vix"]) + "</div>"
+            "<span class='badge-" + lvl2 + "'>" + t["lights"]["vix"][lvl2] + "</span>"
+            "<p style='margin-top:10px; opacity:0.85;'>"
+            + t["card2_sub"].format(prev=vix["vix_prev"], win=current_stat["win_vix"])
+            + "</p>"
+            "<div class='ext-foot'>"
+            + t["card2_ext"].format(
+                min_v=ext_stats["vix"]["min_v"],
+                max_v=ext_stats["vix"]["max_v"],
+                pct=ext_stats["vix"]["pct"],
+            )
+            + "</div></div>"
+        )
+        st.markdown(c2_html, unsafe_allow_html=True)
+
+    with col3:
+        lvl3 = lights["aaii_level"]
+        c3_html = (
+            "<div class='radar-card'>"
+            "<div style='font-weight:700;'>" + t["card3_title"].format(date=aaii["date"]) + "</div>"
+            "<div class='metric-big'>" + str(aaii["bearish"]) + "% <span style='font-size:" + str(font_size - 2) + "px;'>" + t["bearish_unit"] + "</span></div>"
+            "<span class='badge-" + lvl3 + "'>" + t["lights"]["aaii"][lvl3] + "</span>"
+            "<p style='margin-top:10px; opacity:0.85;'>"
+            + t["card3_sub"].format(
+                bull=aaii["bullish"],
+                neut=aaii["neutral"],
+                spread=aaii["spread"],
+                bonus=current_stat["aaii_bonus"],
+            )
+            + "</p>"
+            "<div class='ext-foot'>"
+            + t["card3_ext"].format(
+                min_v=ext_stats["aaii"]["min_v"],
+                max_v=ext_stats["aaii"]["max_v"],
+                pct=ext_stats["aaii"]["pct"],
+            )
+            + "</div></div>"
+        )
+        st.markdown(c3_html, unsafe_allow_html=True)
+
+    active_chart_range = st.session_state.get("chart_range_switch", "ALL")
+    tab1_snapshot = (
+        f"Tab:Dashboard | Horizon:{h_code} | Win126:{win_rates['126D']['final_win_rate']}% | "
+        f"Lights:{lights['green_count']}/3 (CNN:{cnn['score']}/{lights['cnn_level']}, "
+        f"VIX:{vix['vix']}/{lights['vix_level']}, AAII:{aaii['bearish']}%/{lights['aaii_level']}) | "
+        f"SP500_DD:{data.get('sp500', {}).get('drawdown_pct', 'N/A')}% | Range:{active_chart_range}"
+    )
+
+    render_survey_lab_block(
+        container_key="survey_lab_box",
+        session_voted_key="voted_in_session",
+        session_animal_key="thank_animal",
+        selected_lang=selected_lang,
+        data=data,
+        cnn=cnn,
+        vix=vix,
+        aaii=aaii,
+        lights=lights,
+        win_rates=win_rates,
+        h_code=h_code,
+        win_val=win_val,
+        active_chart_range=active_chart_range,
+        viewed_snapshot_str=tab1_snapshot,
+        form_action_url=GOOGLE_FORM_ACTION_URL,
+        entry_map=legacy_entry_map,
+    )
+
+    st.subheader(t["section_table"])
+    cols = t["tbl_cols"]
+    rows = []
+    for code in ["21D", "63D", "126D", "252D"]:
+        item = win_rates[code]
+        rows.append({
+            cols[0]: t["horizons"][code].split("—")[0].strip(),
+            cols[1]: str(item["final_win_rate"]) + "%",
+            cols[2]: t["yes"] if item["final_win_rate"] >= 90 else "—",
+            cols[3]: str(item["win_cnn"]) + "%",
+            cols[4]: str(item["win_vix"]) + "%",
+            cols[5]: "+" + str(item["aaii_bonus"]) + "%",
+            cols[6]: f"{item['sp_avg_ret']:+.2f}%",
+            cols[7]: f"{item['ndx_avg_ret']:+.2f}%",
+            cols[8]: str(item["sample_size"]) + t["days_unit"],
+        })
+    st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
+
+    if df_hist is not None and not df_hist.empty:
+        st.subheader(t["chart_header"])
+        selected_mode = st.radio(
+            "chart_mode_switch",
+            options=[0, 1],
+            format_func=lambda i: t["chart_modes"][i],
+            horizontal=True,
+            label_visibility="collapsed",
+        )
+        selected_range = st.radio(
+            "chart_range_switch",
+            key="chart_range_switch",
+            options=t["range_opts"],
+            format_func=lambda r: t["range_labels"][r],
+            index=len(t["range_opts"]) - 1,
+            horizontal=True,
+            label_visibility="collapsed",
+        )
+
+        max_dt = df_hist.index.max()
+        range_days = {
+            "3M": 92,
+            "6M": 183,
+            "1Y": 365,
+            "3Y": 1096,
+            "5Y": 1826,
+        }
+        if selected_range in range_days and pd.notna(max_dt):
+            df_filtered = df_hist[df_hist.index >= (max_dt - pd.Timedelta(days=range_days[selected_range]))]
+        elif selected_range == "2011+":
+            df_filtered = df_hist[df_hist.index >= pd.Timestamp("2011-01-01")]
+        else:
+            df_filtered = df_hist
+
+        if selected_mode == 0:
+            df_chart_src = df_filtered
+            chart_obj = build_aligned_fear_chart(df_chart_src, include_aaii=False)
+            if chart_obj is not None:
+                st.altair_chart(chart_obj, use_container_width=True)
+                st.caption(t["chart_caption"])
+        else:
+            weekly_cols = [c for c in ["CNN_FG", "VIX", "AAII_Bearish", "SP500", "SP500_DD", "NDX"] if c in df_filtered.columns]
+            if any(c in weekly_cols for c in ["CNN_FG", "VIX", "AAII_Bearish"]):
+                df_chart_src = df_filtered[weekly_cols].resample("W-FRI").last().dropna(how="all")
+                chart_obj = build_aligned_fear_chart(df_chart_src, include_aaii=True)
+                if chart_obj is not None:
+                    st.altair_chart(chart_obj, use_container_width=True)
+                    st.caption(t["chart_caption"])
+            else:
+                df_chart_src = df_filtered
+                st.info("Weekly series pending next GitHub Actions run.")
+
+        with st.expander(t["bench_expander"], expanded=False):
+            bench_choice = st.radio(
+                "bench_index_switch",
+                options=[0, 1],
+                format_func=lambda i: t["bench_opts"][i],
+                horizontal=True,
+                label_visibility="collapsed",
+            )
+            target_col = "SP500" if bench_choice == 0 else "NDX"
+            target_label = "S&P 500" if bench_choice == 0 else "NASDAQ-100"
+            target_color = "#334155" if bench_choice == 0 else "#7C3AED"
+
+            bench_chart = build_parallel_index_chart(df_chart_src, target_col, target_label, target_color)
+            if bench_chart is not None:
+                st.altair_chart(bench_chart, use_container_width=True)
+                st.caption(t["bench_caption"])
+            else:
+                st.info(t["bench_pending"])
+
+with tab_second:
+    st.subheader(t["so_title"])
+    st.caption(t["so_subtitle"])
+    st.info(t["so_contrast_banner"])
+
+    so_h_code = st.radio(
+        t["horizon_prompt"],
+        options=["126D", "21D", "63D", "252D"],
+        format_func=lambda k: t["horizons"][k],
+        horizontal=True,
+        key="so_horizon_choice",
+    )
+
+    so_c1, so_c2 = st.columns([1.2, 1.8])
+    with so_c1:
+        so_asset = st.radio(
+            t["so_index_prompt"],
+            options=["SP500", "NDX"],
+            format_func=lambda k: t["so_index_opts"][k],
+            horizontal=True,
+            key="so_asset_choice",
+        )
+    with so_c2:
+        so_range = st.radio(
+            t["so_range_prompt"],
+            options=["6M", "1Y", "3Y", "5Y", "ALL"],
+            format_func=lambda r: t["range_labels"].get(r, r),
+            index=2,
+            horizontal=True,
+            key="so_range_choice",
+        )
+
+    df_so_all = compute_second_order_frame(df_hist, col_name=so_asset)
+    if df_so_all.empty:
+        st.info(t["bench_pending"])
+    else:
+        max_dt_so = df_so_all.index.max()
+        so_days_map = {"6M": 183, "1Y": 365, "3Y": 1096, "5Y": 1826}
+        if so_range in so_days_map and pd.notna(max_dt_so):
+            df_so_win = df_so_all[df_so_all.index >= (max_dt_so - pd.Timedelta(days=so_days_map[so_range]))]
+        else:
+            df_so_win = df_so_all
+
+        latest_so = df_so_all.iloc[-1]
+        cur_state_key = str(latest_so["State"])
+        st_title, st_badge_cls, st_desc = t["so_states"].get(cur_state_key, t["so_states"]["dormant"])
+
+        spot_v = float(latest_so["Close"])
+        u10_v = float(latest_so["Upper_10"]) if pd.notna(latest_so["Upper_10"]) else None
+        u20_v = float(latest_so["Upper_20"]) if pd.notna(latest_so["Upper_20"]) else None
+        l10_v = float(latest_so["Lower_10"]) if pd.notna(latest_so["Lower_10"]) else None
+        vix_chg_v = float(latest_so["VIX_Pct_Chg"] * 100.0) if pd.notna(latest_so["VIX_Pct_Chg"]) else 0.0
+
+        so_hero_html = (
+            "<div class='radar-card'>"
+            "<span class='" + st_badge_cls + "'>" + st_title + "</span>"
+            "<div class='metric-big'>" + t["so_index_opts"][so_asset] + " · " + f"{spot_v:,.2f}" + "</div>"
+            "<div style='opacity:0.9;'>" + st_desc + "</div>"
+            "</div>"
+        )
+        st.markdown(so_hero_html, unsafe_allow_html=True)
+
+        m_cols = st.columns(5)
+        m_cols[0].metric(t["so_m_spot"], f"{spot_v:,.2f}")
+        m_cols[1].metric(t["so_m_u10"], f"{u10_v:,.2f}" if u10_v is not None else "N/A")
+        m_cols[2].metric(t["so_m_u20"], f"{u20_v:,.2f}" if u20_v is not None else "N/A")
+        m_cols[3].metric(t["so_m_l10"], f"{l10_v:,.2f}" if l10_v is not None else "N/A")
+        m_cols[4].metric(t["so_m_vix_chg"], f"{vix_chg_v:+.2f}%")
+
+        if not df_so_win.empty:
+            so_chart_df = pd.DataFrame({
+                "Date": df_so_win.index.strftime("%Y-%m-%d"),
+                "Close": df_so_win["Close"].round(2),
+                "Upper_20": df_so_win["Upper_20"].round(2),
+                "Upper_10": df_so_win["Upper_10"].round(2),
+                "Lower_10": df_so_win["Lower_10"].round(2),
+            }).melt(id_vars=["Date"], var_name="Series", value_name="Level").dropna(subset=["Level"])
+
+            so_chart = (
+                alt.Chart(so_chart_df)
+                .mark_line(strokeWidth=2.0)
+                .encode(
+                    x=alt.X("Date:N", title=None, axis=alt.Axis(labelAngle=-35, tickCount=10)),
+                    y=alt.Y("Level:Q", title=t["so_index_opts"][so_asset], scale=alt.Scale(zero=False)),
+                    color=alt.Color(
+                        "Series:N",
+                        scale=alt.Scale(
+                            domain=["Close", "Upper_20", "Upper_10", "Lower_10"],
+                            range=["#1D4ED8", "#16A34A", "#D97706", "#DC2626"],
+                        ),
+                        legend=alt.Legend(title=None, orient="top"),
+                    ),
+                )
+                .properties(height=320)
+            )
+            st.altair_chart(so_chart, use_container_width=True)
+
+        fwd_col_map = {"21D": "Fwd_21D", "63D": "Fwd_63D", "126D": "Fwd_126D", "252D": "Fwd_252D"}
+        active_fwd_col = fwd_col_map.get(so_h_code, "Fwd_126D")
+        so_h_short = t["horizons"][so_h_code].split("—")[0].strip()
+
+        st.subheader(t["so_hist_header"].format(horizon=so_h_short))
+        stat_rows = []
+        for sk in ["first_wave_trap", "second_dip_panic", "second_stabilize", "confirmed_reversal", "dormant"]:
+            sub_s = df_so_all[df_so_all["State"] == sk]
+            s_lbl, _, _ = t["so_states"][sk]
+            r_sel = sub_s[active_fwd_col].dropna()
+            win_sel = f"{(r_sel > 0).mean() * 100.0:.1f}%" if not r_sel.empty else "—"
+            avg_sel = f"{r_sel.mean():+.2f}%" if not r_sel.empty else "—"
+            stat_rows.append({
+                "二階燈號 / Regime": s_lbl,
+                "歷史天數": int(len(sub_s)),
+                f"{so_h_short} 正報酬比例": win_sel,
+                f"{so_h_short} 平均報酬": avg_sel,
+            })
+        st.dataframe(pd.DataFrame(stat_rows), use_container_width=True, hide_index=True)
+
+        st.subheader(t["so_log_header"])
+        active_df = df_so_all[df_so_all["State"] != "dormant"].tail(10).iloc[::-1]
+        if active_df.empty:
+            st.info("目前歷史序列中尚無非休眠燈號觸發紀錄。")
+        else:
+            l_cols = t["so_log_cols"]
+            log_rows = []
+            for dt_idx, r in active_df.iterrows():
+                s_lbl, _, _ = t["so_states"].get(r["State"], (r["State"], "", ""))
+                sel_val = r.get(active_fwd_col, np.nan)
+                log_rows.append({
+                    l_cols[0]: dt_idx.strftime("%Y-%m-%d"),
+                    l_cols[1]: s_lbl,
+                    l_cols[2]: f"{float(r['Close']):,.2f}",
+                    l_cols[3]: f"{float(r['VIX']):.2f}" if pd.notna(r["VIX"]) else "N/A",
+                    l_cols[4]: f"{float(r['VIX_Pct_Chg'] * 100.0):+.2f}%" if pd.notna(r["VIX_Pct_Chg"]) else "N/A",
+                    l_cols[5]: f"{float(r['Fwd_10D']):+.2f}%" if pd.notna(r["Fwd_10D"]) else "—",
+                    l_cols[6]: f"{float(sel_val):+.2f}%" if pd.notna(sel_val) else "—",
+                })
+            st.dataframe(pd.DataFrame(log_rows), use_container_width=True, hide_index=True)
+
+        so_snapshot_str = (
+            f"Tab:SecondOrder | Asset:{so_asset} | Horizon:{so_h_code} | Range:{so_range} | State:{cur_state_key} | "
+            f"Close:{spot_v:.2f} | U10:{u10_v if u10_v is not None else 'NA'} | "
+            f"U20:{u20_v if u20_v is not None else 'NA'} | L10:{l10_v if l10_v is not None else 'NA'} | "
+            f"VIX:{vix['vix']} (dVIX:{vix_chg_v:+.2f}%) | CNN:{cnn['score']} | AAII:{aaii['bearish']}%"
+        )
+
+        with st.expander(t["so_snap_expander"], expanded=False):
+            st.code(so_snapshot_str, language=None)
+
+        render_survey_lab_block(
+            container_key="survey_so_lab_box",
+            session_voted_key="so_voted_in_session",
+            session_animal_key="so_thank_animal",
+            selected_lang=selected_lang,
+            data=data,
+            cnn=cnn,
+            vix=vix,
+            aaii=aaii,
+            lights=lights,
+            win_rates=win_rates,
+            h_code=so_h_code,
+            win_val=win_rates.get(so_h_code, win_rates["126D"])["final_win_rate"],
+            active_chart_range=so_range,
+            viewed_snapshot_str=so_snapshot_str,
+            form_action_url=SECOND_ORDER_FORM_ACTION_URL,
+            entry_map=second_order_entry_map,
+            extra_lead_note="📌 本頁紅燈對應上一頁綠燈（兩頁對做）——你相信第幾層思考？",
+        )
+
+with tab_brief:
+    st.subheader(t["brief_title"])
+    stat_126_b = win_rates["126D"]
+    g_cnt_b = int(lights["green_count"])
+    win_126_b = float(stat_126_b["final_win_rate"])
+
+    with st.container(key="audio_pod_box", border=True):
+        pod_head_html = (
+            "<div class='audio-pod-badge'>" + t["brief_audio_badge"] + "</div>"
+            "<div class='audio-pod-title'>" + t["brief_audio_title"] + "</div>"
+            "<div class='audio-pod-sub'>" + t["brief_audio_sub"] + "</div>"
+            "<div class='audio-pod-lead'>" + t["brief_audio_lead"].format(g_cnt=g_cnt_b, win_126=win_126_b) + "</div>"
+        )
+        st.markdown(pod_head_html, unsafe_allow_html=True)
+
+        audio_bytes = None
+        if os.path.exists(AUDIO_PATH) and os.path.getsize(AUDIO_PATH) > 1000:
+            with open(AUDIO_PATH, "rb") as af:
+                audio_bytes = af.read()
+        else:
+            audio_bytes = synthesize_brief_audio_bytes(
+                date_key=str(data.get("updated_at", "")),
+                g_cnt=g_cnt_b,
+                cnn_lvl=str(lights.get("cnn_level", "yellow")),
+                vix_lvl=str(lights.get("vix_level", "yellow")),
+                aaii_lvl=str(lights.get("aaii_level", "yellow")),
+                cnn_val=float(cnn["score"]),
+                vix_val=float(vix["vix"]),
+                aaii_val=float(aaii["bearish"]),
+                win_126=win_126_b,
+                sp_avg=float(stat_126_b["sp_avg_ret"]),
+                sp_dd=float(data.get("sp500", {}).get("drawdown_pct", 0.0)),
+            )
+
+        if audio_bytes:
+            st.audio(audio_bytes, format="audio/mp3")
+        else:
+            main_txt, disc_txt = build_brief_scripts(data)
+            st.info(t["brief_audio_pending"])
+            st.caption(f"（音效：登、登、登）{main_txt} {disc_txt}")
+
+    date_slug = str(data.get("updated_at", "")).split(" ")[0] or "latest"
+    poster_bytes = generate_dengdengdeng_poster_png(data)
+    st.image(poster_bytes, use_container_width=True)
+
+    share_caption = build_brief_share_text(data, lang=selected_lang)
+    encoded_text = urllib.parse.quote(share_caption)
+    encoded_url = urllib.parse.quote(APP_BRIEF_URL)
+
+    x_share_url = f"https://twitter.com/intent/tweet?text={encoded_text}"
+    line_share_url = f"https://social-plugins.line.me/lineit/share?url={encoded_url}&text={encoded_text}"
+    threads_share_url = f"https://www.threads.net/intent/post?text={encoded_text}"
+    fb_share_url = f"https://www.facebook.com/sharer/sharer.php?u={encoded_url}&quote={encoded_text}"
+
+    if "copy_clicked_tick" not in st.session_state:
+        st.session_state["copy_clicked_tick"] = 0
+
+    row1_c1, row1_c2 = st.columns(2, gap="medium")
+    with row1_c1:
+        st.download_button(
+            label=t["brief_download_btn"],
+            data=poster_bytes,
+            file_name=f"dengdengdeng_{date_slug}.png",
+            mime="image/png",
+            type="primary",
+            use_container_width=True,
+        )
+    with row1_c2:
+        if st.button(t["brief_copy_btn"], key="btn_copy_main", use_container_width=True):
+            st.session_state["copy_clicked_tick"] += 1
+            st.toast("✅ 已複製分享文案與短網址！", icon="📋")
+
+    grid_row = st.columns(4, gap="small")
+    with grid_row[0]:
+        st.link_button("𝕏 X", x_share_url, use_container_width=True)
+    with grid_row[1]:
+        st.link_button("💬 LINE", line_share_url, use_container_width=True)
+    with grid_row[2]:
+        st.link_button("🧵 Threads", threads_share_url, use_container_width=True)
+    with grid_row[3]:
+        st.link_button("📘 Facebook", fb_share_url, use_container_width=True)
+
+    if st.session_state["copy_clicked_tick"] > 0:
+        clip_js = f"""
+        <script>
+        navigator.clipboard.writeText({json.dumps(share_caption)}).catch(function(){{}});
+        </script>
+        """
+        st.components.v1.html(clip_js, height=0)
+
+    st.caption(f"🔗 短網址：`{APP_BRIEF_URL}`")
+    with st.expander(t["brief_copy_title"], expanded=False):
+        st.code(share_caption, language=None)
+
+with tab_acad:
+    st.markdown(t["academic_md"])
+    st.link_button(t["github_btn"], GITHUB_REPO_URL)
+
+    st.divider()
+    st.subheader(t["so_acad_section_title"])
+    st.caption(t["so_acad_section_sub"])
+
+    p_cols = st.columns(2)
+    pillars_cards = [
+        (
+            "1. 二階思維與反身性理論",
+            "Howard Marks (2011) 二階思維；George Soros (1987) 反身性理論；Keynes (1936) 選美競賽。當一階共識（如 VIX 高就接刀）過度擁擠時，一旦波動率出現二次擴張，群體部位可能轉為被迫平倉的反身性壓力。",
+        ),
+        (
+            "2. 演算法羊群效應與同質化風險",
+            "Hirshleifer & Teoh (2003) 羊群行為；Kahneman & Tversky (1979) 前景理論；Andrew Lo (2004) 適應性市場假說。相似的停損與分批掛單容易在明顯關卡形成流動性聚集，增加假突破或掃損的結構摩擦。",
+        ),
+        (
+            "3. 唐奇安通道與錨定偏誤突破",
+            "Richard Donchian 海龜突破法則；Jegadeesh & Titman (1993) 動能異象。投資人常對近期高點產生錨定偏誤，觀察前 10 日／前 20 日高點（以 .shift(1) 防前視偏誤）有助於分辨單純反彈與結構轉強。",
+        ),
+        (
+            "4. 波動率狀態轉換與分歧過濾",
+            "Hamilton (1989) 狀態轉換模型；Whaley (2009) VIX 均值回歸與尾部風險。價格創高但 VIX 同步走高（VIX Divergence）常代表對沖需求上升；突破搭配 VIX 收斂則代表波動壓力緩解。",
+        ),
+    ]
+    for idx, (p_title, p_body) in enumerate(pillars_cards):
+        with p_cols[idx % 2]:
+            st.markdown(
+                "<div class='radar-card'><div style='font-weight:700;margin-bottom:6px;'>"
+                + p_title
+                + "</div><div style='opacity:0.9;'>"
+                + p_body
+                + "</div></div>",
+                unsafe_allow_html=True,
+            )
+
+    h_cols = st.columns(3)
+    hyp_cards = [
+        ("H1 一階接刀陷阱假說", "在恐慌指標初升或 VIX 急升階段立即逆向重壓，相比等待突破與波動率回落，更容易承受較深的回檔與負偏態風險。"),
+        ("H2 VIX 分歧過濾假說", "突破前高若伴隨 VIX 走高，假突破風險較高；要求 VIX 同步收斂可作為過濾雜訊的輔助條件。"),
+        ("H3 非對稱報酬分佈假說", "結合 10 日試單、20 日確認與 10 日低點移動防守的結構，旨在控制左尾極端回檔並保留右尾趨勢空間。"),
+    ]
+    for idx, (h_title, h_body) in enumerate(hyp_cards):
+        with h_cols[idx]:
+            st.markdown(
+                "<div class='radar-card'><div style='font-weight:700;margin-bottom:6px;'>"
+                + h_title
+                + "</div><div style='opacity:0.9;'>"
+                + h_body
+                + "</div></div>",
+                unsafe_allow_html=True,
+            )
+
+    c_cols = st.columns(2)
+    case_cards = [
+        ("案例 1｜2018 年 2 月 Volmageddon", "低波動環境累積大量放空波動率部位，VIX 急升引發反向波動率產品再平衡與連鎖平倉，凸顯擁擠交易的反身性風險。"),
+        ("案例 2｜2020 年 3 月流動性衝擊", "疫情初期 VIX 跨越 30 門檻後仍持續飆升，過早接刀面臨劇烈回檔；待波動率回落並出現價格突破後，反彈趨勢才較明朗。"),
+        ("案例 3｜2024 年 8 月日圓套利平倉", "高槓桿部位遇匯率與利率變化快速去槓桿，VIX 單日急飆；初期急跌接刀風險高，後續回穩突破才進入修復段。"),
+        ("案例 4｜2025–2026 高利率與 AI 瓶頸震盪", "高利率環境與實體供應鏈瓶頸使市場更易出現雙巴與假突破，二階思考強調區分「情緒宣洩」與「結構確認」。"),
+    ]
+    for idx, (c_title, c_body) in enumerate(case_cards):
+        with c_cols[idx % 2]:
+            st.markdown(
+                "<div class='radar-card'><div style='font-weight:700;margin-bottom:6px;'>"
+                + c_title
+                + "</div><div style='opacity:0.9;'>"
+                + c_body
+                + "</div></div>",
+                unsafe_allow_html=True,
+            )
