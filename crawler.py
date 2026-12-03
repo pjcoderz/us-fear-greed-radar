@@ -1,3 +1,4 @@
+
 import asyncio
 import datetime
 import glob
@@ -32,6 +33,34 @@ HEADERS = {
     ),
     "Accept": "application/json, text/plain, */*",
     "Referer": "https://edition.cnn.com/",
+}
+
+SECOND_ORDER_META = {
+    "trap": {
+        "label": "🔴 陷阱燈 (TRAP ALERT)",
+        "alert": True,
+        "note": "VIX 高位急升或波動擴張，一階接刀／賣 Put 易遭二次反身性擠壓，宜嚴控風險。",
+    },
+    "bull_trap": {
+        "label": "⚠️ 假突破警告 (BULL TRAP)",
+        "alert": True,
+        "note": "價格越過前 10 日高點但 VIX 同步走高，需防範對沖需求升高與假突破反轉。",
+    },
+    "full_breakout": {
+        "label": "🟢 獵殺燈 (FULL BREAKOUT)",
+        "alert": True,
+        "note": "突破前 20 日高點且 VIX 回落、處於相對低檔，動能與波動率結構較一致。",
+    },
+    "scout": {
+        "label": "🟡 試單燈 (SCOUT ENTRY)",
+        "alert": False,
+        "note": "站上近 10 日高點且 VIX 轉弱回落，屬早期動能轉換觀察區間。",
+    },
+    "dormant": {
+        "label": "⚪ 休眠燈 (DORMANT / CHOP)",
+        "alert": False,
+        "note": "尚未觸發突破或極端波動條件，維持既有觀察節奏，不盲目猜底追高。",
+    },
 }
 
 
@@ -317,6 +346,83 @@ def compute_empirical_win_rates(df, cnn_now, vix_now, aaii_bear_now):
     return results
 
 
+def compute_second_order_summary(df, col_name, display_name):
+    """使用既有收盤序列與 .shift(1) 防前視偏誤，回傳最新二階狀態摘要"""
+    if df is None or df.empty or col_name not in df.columns:
+        return {
+            "asset": display_name,
+            "state": "dormant",
+            "label": SECOND_ORDER_META["dormant"]["label"],
+            "note": SECOND_ORDER_META["dormant"]["note"],
+            "close": None,
+            "upper_10": None,
+            "upper_20": None,
+            "vix_pct_chg": 0.0,
+            "is_alert": False,
+        }
+
+    price = pd.to_numeric(df[col_name], errors="coerce")
+    vix = pd.to_numeric(df.get("VIX", pd.Series(index=df.index, dtype=float)), errors="coerce")
+    u10 = price.rolling(10).max().shift(1)
+    u20 = price.rolling(20).max().shift(1)
+    vix_chg = vix.pct_change()
+
+    valid_idx = price.dropna().index
+    if valid_idx.empty:
+        return {
+            "asset": display_name,
+            "state": "dormant",
+            "label": SECOND_ORDER_META["dormant"]["label"],
+            "note": SECOND_ORDER_META["dormant"]["note"],
+            "close": None,
+            "upper_10": None,
+            "upper_20": None,
+            "vix_pct_chg": 0.0,
+            "is_alert": False,
+        }
+
+    last_dt = valid_idx[-1]
+    c = float(price.loc[last_dt])
+    v = float(vix.loc[last_dt]) if pd.notna(vix.loc[last_dt]) else None
+    dv = float(vix_chg.loc[last_dt]) if pd.notna(vix_chg.loc[last_dt]) else None
+    h10 = float(u10.loc[last_dt]) if pd.notna(u10.loc[last_dt]) else None
+    h20 = float(u20.loc[last_dt]) if pd.notna(u20.loc[last_dt]) else None
+
+    if v is not None and v >= 28.0 and dv is not None and dv > 0.03:
+        state_key = "trap"
+    elif h10 is not None and c > h10 and dv is not None and dv > 0.03:
+        state_key = "bull_trap"
+    elif h20 is not None and c > h20 and dv is not None and dv < 0.0 and v is not None and v < 25.0:
+        state_key = "full_breakout"
+    elif h10 is not None and c > h10 and (h20 is None or c <= h20) and dv is not None and dv < 0.0:
+        state_key = "scout"
+    else:
+        state_key = "dormant"
+
+    meta = SECOND_ORDER_META[state_key]
+    return {
+        "asset": display_name,
+        "state": state_key,
+        "label": meta["label"],
+        "note": meta["note"],
+        "close": round(c, 2),
+        "upper_10": round(h10, 2) if h10 is not None else None,
+        "upper_20": round(h20, 2) if h20 is not None else None,
+        "vix_pct_chg": round(dv * 100.0, 2) if dv is not None else 0.0,
+        "is_alert": bool(meta["alert"]),
+    }
+
+
+def _format_second_order_line(so_item):
+    c_str = f"{so_item['close']:,.2f}" if so_item["close"] is not None else "N/A"
+    u10_str = f"{so_item['upper_10']:,.2f}" if so_item["upper_10"] is not None else "N/A"
+    u20_str = f"{so_item['upper_20']:,.2f}" if so_item["upper_20"] is not None else "N/A"
+    return (
+        f"{so_item['asset']}：{so_item['label']}｜收盤 {c_str}（前10高 {u10_str} / 前20高 {u20_str}）"
+        f"｜VIX日變動 {so_item['vix_pct_chg']:+.2f}%｜{so_item['note']}"
+    )
+
+
 def build_dengdengdeng_chime_wav(wav_path):
     """合成開頭清脆『登、登、登』三連音提示音效（C5 -> E5 -> G5）"""
     sample_rate = 24000
@@ -471,6 +577,18 @@ def _build_digest_body(payload):
     vix_lbl = level_icon.get(lights["vix_level"], lights["vix_level"])
     aaii_lbl = level_icon.get(lights["aaii_level"], lights["aaii_level"])
 
+    so = payload.get("second_order", {})
+    sp_so = so.get("SP500", {})
+    ndx_so = so.get("NDX", {})
+    so_block = ""
+    if sp_so or ndx_so:
+        lines = ["\n【二階狀態摘要】"]
+        if sp_so:
+            lines.append(_format_second_order_line(sp_so))
+        if ndx_so:
+            lines.append(_format_second_order_line(ndx_so))
+        so_block = "\n".join(lines) + "\n"
+
     return (
         f"更新時間：{payload['updated_at']}\n"
         f"逆向綠燈數：{lights['green_count']} / 3（CNN:{cnn_lbl}｜VIX:{vix_lbl}｜AAII:{aaii_lbl}）\n"
@@ -481,6 +599,7 @@ def _build_digest_body(payload):
         f"4. S&P 500：{payload['sp500']['close']}（距前高回檔 {payload['sp500']['drawdown_pct']}%）\n"
         f"5. 6 個月（126 日）綜合勝率：{w126['final_win_rate']}%（S&P 平均 {w126['sp_avg_ret']:+.2f}%）\n"
         f"6. 1 年（252 日）綜合勝率：{w252['final_win_rate']}%（S&P 平均 {w252['sp_avg_ret']:+.2f}%）\n"
+        f"{so_block}"
         f"----------------------------------------\n"
         f"儀表板與戰情圖卡：https://tinyurl.com/4scx4u6y\n"
     )
@@ -511,17 +630,30 @@ def send_notifications(payload):
     except Exception as e:
         print(f"[WARN] Failed to send daily brief email: {e}")
 
-    # 第二軌：雙燈以上高戒備警報信（green_count >= 2 才額外寄出）
-    if green_count >= 2:
-        alert_subject = f"🚨🚨【等燈燈雙燈警報】已亮起 {green_count}/3 盞逆向綠燈｜6M 勝率 {win_126}%"
+    # 第二軌：一階雙燈以上 或 二階高風險／特殊訊號觸發時，連動寄出高戒備警報信
+    so = payload.get("second_order", {})
+    sp_so = so.get("SP500", {})
+    ndx_so = so.get("NDX", {})
+    triggered_so = [item for item in (sp_so, ndx_so) if item and item.get("is_alert")]
+
+    if green_count >= 2 or triggered_so:
+        reasons = []
+        if green_count >= 2:
+            reasons.append(f"一階 {green_count}/3 綠燈")
+        for item in triggered_so:
+            reasons.append(f"{item.get('asset')} {item.get('label')}")
+        reason_str = " ＋ ".join(reasons)
+
+        alert_subject = f"🚨🚨【等燈燈高戒備警報】{reason_str}｜6M 勝率 {win_126}%"
         alert_body = (
-            "⚠️ 注意：市場逆向指標已達雙燈以上共振門檻，請打開儀表板檢視部位與分批節奏！\n"
+            f"⚠️ 觸發提醒原因：{reason_str}\n"
+            "請打開儀表板檢視盤面結構、波動率變化與分批節奏！\n"
             "========================================\n\n"
             + base_body
         )
         try:
             _send_gmail_message(gmail_user, gmail_pass, recipient, alert_subject, alert_body)
-            print("[INFO] High-alert (>=2 green lights) email sent.")
+            print("[INFO] High-alert email sent.")
         except Exception as e:
             print(f"[WARN] Failed to send high-alert email: {e}")
 
@@ -577,6 +709,8 @@ def main():
     green_count = sum(1 for lvl in [cnn_level, vix_level, aaii_level] if lvl == "green")
 
     win_rates = compute_empirical_win_rates(df, cnn_now, vix_now, aaii_bear_now)
+    so_sp = compute_second_order_summary(df, "SP500", "S&P 500 (SP500)")
+    so_ndx = compute_second_order_summary(df, "NDX", "NASDAQ-100 (NDX)")
 
     sp_valid = df["SP500"].dropna()
     dd_valid = df["SP500_DD"].dropna()
@@ -610,6 +744,10 @@ def main():
             "green_count": green_count,
         },
         "win_rates": win_rates,
+        "second_order": {
+            "SP500": so_sp,
+            "NDX": so_ndx,
+        },
     }
 
     with open(JSON_PATH, "w", encoding="utf-8") as f:
