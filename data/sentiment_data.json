@@ -1,17 +1,17 @@
 {
-  "updated_at": "2026-12-03 17:40 UTC+8",
+  "updated_at": "2026-12-03 23:57 UTC+8",
   "alert_threshold": 90.0,
   "sp500": {
-    "close": 7401.26,
-    "drawdown_pct": -5.34
+    "close": 7384.25,
+    "drawdown_pct": -5.56
   },
   "cnn": {
-    "score": 36.6,
-    "rating": "fear",
+    "score": 46.89,
+    "rating": "neutral",
     "prev_close": 32.43
   },
   "vix": {
-    "vix": 19.32,
+    "vix": 19.44,
     "vix_prev": 18.38
   },
   "aaii": {
@@ -22,47 +22,47 @@
     "spread": -7.22
   },
   "lights": {
-    "cnn_level": "yellow",
+    "cnn_level": "red",
     "vix_level": "red",
     "aaii_level": "yellow",
     "green_count": 0
   },
   "win_rates": {
     "21D": {
-      "final_win_rate": 69.31,
-      "win_cnn": 69.4,
+      "final_win_rate": 68.99,
+      "win_cnn": 68.76,
       "win_vix": 63.22,
       "aaii_bonus": 3.0,
-      "sp_avg_ret": 1.05,
-      "ndx_avg_ret": 1.78,
-      "sample_size": 4182
+      "sp_avg_ret": 1.11,
+      "ndx_avg_ret": 1.95,
+      "sample_size": 3439
     },
     "63D": {
-      "final_win_rate": 74.67,
-      "win_cnn": 74.67,
+      "final_win_rate": 75.04,
+      "win_cnn": 75.42,
       "win_vix": 68.66,
       "aaii_bonus": 3.0,
-      "sp_avg_ret": 3.07,
-      "ndx_avg_ret": 5.66,
-      "sample_size": 4146
+      "sp_avg_ret": 3.22,
+      "ndx_avg_ret": 6.03,
+      "sample_size": 3437
     },
     "126D": {
-      "final_win_rate": 76.4,
-      "win_cnn": 78.17,
+      "final_win_rate": 76.36,
+      "win_cnn": 78.08,
       "win_vix": 68.63,
       "aaii_bonus": 3.0,
-      "sp_avg_ret": 5.47,
-      "ndx_avg_ret": 10.35,
-      "sample_size": 4124
+      "sp_avg_ret": 5.61,
+      "ndx_avg_ret": 10.83,
+      "sample_size": 3436
     },
     "252D": {
-      "final_win_rate": 80.06,
-      "win_cnn": 81.69,
+      "final_win_rate": 80.21,
+      "win_cnn": 82.0,
       "win_vix": 72.42,
       "aaii_bonus": 3.0,
-      "sp_avg_ret": 9.28,
-      "ndx_avg_ret": 19.71,
-      "sample_size": 4079
+      "sp_avg_ret": 9.38,
+      "ndx_avg_ret": 20.74,
+      "sample_size": 3398
     }
   },
   "second_order": {
@@ -71,10 +71,10 @@
       "state": "first_wave_trap",
       "label": "🔴 陷阱燈 / 第一波恐慌",
       "note": "本頁紅燈常對應上一頁綠燈；第一波搶反彈易套牢成失望賣壓，先等是否二次下探，不急著一次重壓。",
-      "close": 7401.26,
+      "close": 7384.25,
       "upper_10": 7404.2,
       "upper_20": 7619.38,
-      "vix_pct_chg": 5.11,
+      "vix_pct_chg": 5.77,
       "is_alert": true
     },
     "NDX": {
@@ -82,10 +82,10 @@
       "state": "first_wave_trap",
       "label": "🔴 陷阱燈 / 第一波恐慌",
       "note": "本頁紅燈常對應上一頁綠燈；第一波搶反彈易套牢成失望賣壓，先等是否二次下探，不急著一次重壓。",
-      "close": 27367.56,
+      "close": 27557.54,
       "upper_10": 27523.77,
       "upper_20": 28374.25,
-      "vix_pct_chg": 5.11,
+      "vix_pct_chg": 5.77,
       "is_alert": true
     }
   }
