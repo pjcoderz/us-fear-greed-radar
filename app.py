@@ -68,6 +68,29 @@ CUTE_ANIMALS = [
     ("🐧", "小企鵝", "Penguin", "ペンギン"),
 ]
 
+SO_WINDOW_OPTIONS = [
+    ("1M", 21, "近 1 個月", "只看最近約 21 個交易日，抓剛發生的超短線急殺波段"),
+    ("6M", 126, "近 6 個月", "看半年內的波段格局（預設基準）"),
+    ("1Y", 252, "近 1 年", "看一整年的中期循環格局"),
+    ("3Y", 756, "近 3 年", "放大到三年多空循環看大波段"),
+    ("5Y", 1260, "近 5 年", "涵蓋完整景氣週期的大格局視角"),
+    ("ALL", None, "全部歷史", "攤開所有歷史資料檢視最長週期背景"),
+]
+
+SO_GAP_OPTIONS = [
+    (5, "5 個交易日（1 週）", "只抓緊接著 1 週內（週選擇權節奏）的快速二次回測"),
+    (21, "21 個交易日（1 個月）", "1 個月內（月選擇權到期窗口）再出現恐慌高點都算同一輪"),
+    (42, "42 個交易日（2 個月）", "最長容許 2 個月內（主力避險賣權存續上限）的二次探底（預設基準）"),
+    (63, "63 個交易日（1 季）", "放寬到 1 季內（季選擇權結算循環），超過一季就切斷不算"),
+]
+
+SO_HOLD_OPTIONS = [
+    (21, "1 個月（21 交易日）", "任一二階燈號亮起進場後，往後抱滿 1 個月看短期修復"),
+    (63, "3 個月（63 交易日）", "任一二階燈號亮起進場後，往後抱滿 1 季看波段修復"),
+    (126, "6 個月（126 交易日）", "任一二階燈號亮起進場後，往後抱滿半年看中期波段（預設基準）"),
+    (252, "1 年（252 交易日）", "任一二階燈號亮起進場後，往後抱滿 1 年看長期均值回歸"),
+]
+
 I18N = {
     "zh-TW": {
         "lang_name": "繁體中文",
@@ -108,7 +131,7 @@ I18N = {
         "card2_ext": "極端值：最低 {min_v:.2f} / 最高 {max_v:.2f}（目前恐慌百分位 {pct:.0f}%）",
         "card3_title": "3. AAII 散戶看空比例 ({date})",
         "card3_sub": "看多 {bull}% / 中立 {neut}%（多空差 {spread}%）<br>散戶極端看空加權：<b>+{bonus}%</b>",
-        "card3_ext": "極端值：最低 {min_v:.1f}% / 最高 {max_v:.1f}%（目前看空百分位 {pct:.0f}%）",
+        "card3_ext": "極端值：最低 {min_v:.1f}% / 最高 {max_v:.1f}（目前看空百分位 {pct:.0f}%）",
         "bearish_unit": "看空",
         "lights": {
             "cnn": {"green": "🟢 極度恐慌 (買點亮燈)", "yellow": "🟡 恐慌觀察", "red": "🔴 中性/貪婪"},
@@ -123,6 +146,7 @@ I18N = {
         "chart_modes": ["日線：CNN 恐慌度 & VIX（每日）", "週線：CNN 恐慌度 & VIX & AAII 看空（每週三指標同框）"],
         "range_opts": ["3M", "6M", "1Y", "3Y", "5Y", "2011+", "ALL"],
         "range_labels": {
+            "1M": "近 1 個月",
             "3M": "近 3 個月",
             "6M": "近 6 個月",
             "1Y": "近 1 年",
@@ -140,51 +164,17 @@ I18N = {
         "bench_opts": ["S&P 500 (^GSPC)", "NASDAQ-100 (^NDX)"],
         "bench_caption": "純背景基準參考圖層（不參與情緒燈號運算），可垂直對照上方情緒未亮燈時的緩跌與三燈齊亮時的位置。",
         "bench_pending": "⏳ 平行指數收盤序列將於下一次 GitHub Actions 更新後顯示。",
-        "so_title": "🧠 恐慌指數二階思考：先看恐慌亮燈，再看二次下跌更恐慌與二次止跌",
-        "so_subtitle": "依選定時間區間內序列計算（嚴格 .shift(1) 防前視偏誤）：先看近期雙燈／三燈背景，再判別第一波恐慌陷阱、二次下跌更恐慌（保留三度下跌警覺）、二次止跌與確認轉強。",
+        "so_title": "🧠 恐慌指數二階思考：先看雙燈／三燈第一波，再看選擇權天期內二次探底與二次止跌",
+        "so_subtitle": "以雙燈／三燈（至少兩項破絕對標準）為選定視窗內最近一次第一波恐慌，依選擇權到期天數上限判別二次恐慌探底（留心三度下跌）、二次止跌、確認轉強與休眠燈；逾上限視為獨立事件。",
         "so_contrast_banner": (
             "💡 **兩頁對做提示｜你相信第幾層思考？**\n\n"
-            "本頁的 **🔴 陷阱燈 / 第一波恐慌**，往往正對應上一頁的 **🟢 逆向買點綠燈**——兩個指標看同一組市場變化，"
-            "但解讀完全相反：一階在恐慌時找逆向買點，二階先警戒第一波搶反彈變成失望性賣壓，再看是否出現**二次下跌且更恐慌**（理論上更接近底部，但也可能三度下跌）與**二次止跌**。"
+            "本頁的 **🔴 第一波恐慌**，往往正對應上一頁的 **🟢 逆向買點綠燈**——兩個指標看同一組市場變化，"
+            "但解讀完全相反：一階在恐慌時找逆向買點，二階先警戒第一波搶反彈變成失望性賣壓，再看是否出現**二次恐慌高點**（破第一波低點＝二次恐慌探底並防範三度下跌；守住不破底＝二次止跌）。"
         ),
         "so_index_prompt": "選擇檢視標的（沿用既有資料）：",
         "so_index_opts": {"SP500": "S&P 500 (SP500)", "NDX": "NASDAQ-100 (NDX)"},
-        "so_range_prompt": "二階歷史觀察區間（燈號與統計同步依此區間計算）：",
-        "so_states": {
-            "first_wave_trap": (
-                "🔴 陷阱燈 / 第一波恐慌",
-                "badge-red",
-                "選定區間內近期有雙燈／三燈背景且恐慌仍在升溫（對應上一頁綠燈）。第一波搶反彈容易套牢變失望性賣壓，先看戲不硬接。",
-            ),
-            "second_dip_panic": (
-                "🟠 二次恐慌探底",
-                "badge-yellow",
-                "選定區間內前一波已亮燈，現出現二次下跌且恐慌程度比前一波更高。理論上更接近恐慌宣洩尾聲，但仍保留可能三度下跌的警覺。",
-            ),
-            "second_stabilize": (
-                "🟡 二次止跌",
-                "badge-yellow",
-                "選定區間內經歷前一波亮燈與二次下探後，恐慌不再惡化且價格不再破底，進入「二次止跌」觀察與小額試探階段。",
-            ),
-            "confirmed_reversal": (
-                "🟢 確認轉強",
-                "badge-green",
-                "選定區間內恐慌退潮且價格站穩前 20 日高點，結構轉強後依紀律跟進。",
-            ),
-            "dormant": (
-                "⚪ 休眠燈",
-                "badge-yellow",
-                "選定區間內近期沒有雙燈／三燈背景，也沒有二次探底或轉強訊號，維持常態觀察。",
-            ),
-        },
-        "so_m_spot": "最新收盤價",
-        "so_m_u10": "近 10 日高點 (shift 1)",
-        "so_m_u20": "近 20 日高點 (shift 1)",
-        "so_m_l10": "近 10 日低點 (shift 1)",
-        "so_m_vix_chg": "VIX 日變動率",
         "so_hist_header": "📊 二階燈號區間統計（{range_lbl}｜{horizon} 正報酬比例與平均報酬）",
         "so_log_header": "🕒 最近 10 筆非休眠燈號觸發紀錄（{range_lbl} 區間內）",
-        "so_log_cols": ["日期", "二階燈號", "收盤價", "VIX", "VIX 日變動", "10日報酬", "選定週期報酬"],
         "so_snap_expander": "🔍 檢視目前將隨匿名投票記錄的「已檢視資料快照」",
         "brief_title": "🚦 等燈燈｜美股逆向情緒雷達快報",
         "brief_audio_badge": "🎧 60 秒語音戰情室 · 點擊 ▶ 立即收聽",
@@ -207,7 +197,12 @@ I18N = {
             "- **Fisher, K. L., & Statman, M. (2000).** Investor sentiment and stock returns. *Financial Analysts Journal*, *56*(2), 16–23. https://doi.org/10.2469/faj.v56.n2.2340\n"
             "- **Baker, M., & Wurgler, J. (2006).** Investor sentiment and the cross-section of stock returns. *The Journal of Finance*, *61*(4), 1645–1680. https://doi.org/10.1111/j.1540-6261.2006.00885.x\n"
             "- **Da, Z., Engelberg, J., & Gao, P. (2015).** The sum of all FEARS: Investor sentiment and asset prices. *The Review of Financial Studies*, *28*(1), 1–32. https://doi.org/10.1093/rfs/hhu072\n\n"
-            "#### 2-2 恐慌指數二階思考相關文獻\n\n"
+            "#### 2-2 恐慌指數二階思考與選擇權避險期限文獻\n\n"
+            "- **Bollen, N. P. B., & Whaley, R. E. (2004).** Does net buying pressure affect the shape of implied volatility functions? *The Journal of Finance*, *59*(2), 711–753.\n"
+            "- **Ni, S. X., Pearson, N. D., & Poteshman, A. M. (2005).** Stock price clustering on option expiration dates. *Journal of Financial Economics*, *78*(1), 49–87.\n"
+            "- **Mixon, S. (2007).** The implied volatility term structure of stock index options. *Journal of Empirical Finance*, *14*(3), 333–354.\n"
+            "- **Gârleanu, N., Pedersen, L. H., & Poteshman, A. M. (2009).** Demand-based option pricing. *The Review of Financial Studies*, *22*(10), 4259–4299.\n"
+            "- **Baltussen, G., Da, Z., Lammers, S., & Martens, M. (2021).** Hedging demand and market intraday momentum. *Journal of Financial Economics*, *142*(1), 377–403.\n"
             "- **Marks, H. (2011).** *The most important thing: Uncommon sense for the thoughtful investor*. Columbia University Press.\n"
             "- **Soros, G. (1987).** *The alchemy of finance: Reading the mind of the market*. Wiley.\n"
             "- **Keynes, J. M. (1936).** *The general theory of employment, interest and money*. Macmillan.\n"
@@ -217,7 +212,7 @@ I18N = {
             "- **Hamilton, J. D. (1989).** A new approach to the economic analysis of nonstationary time series and the business cycle. *Econometrica*, *57*(2), 357–384. https://doi.org/10.1912559\n"
             "- **Whaley, R. E. (2009).** Understanding the VIX. *The Journal of Portfolio Management*, *35*(3), 98–105. https://doi.org/10.3905/JPM.2009.35.3.098\n"
             "- **Jegadeesh, N., & Titman, S. (1993).** Returns to buying winners and selling losers: Implications for stock market efficiency. *The Journal of Finance*, *48*(1), 65–91. https://doi.org/10.1111/j.1540-6261.1993.tb04702.x\n"
-            "- **Donchian, R. D. (1957).** High percentage trading. *Commodity Year Book*（通道突破與海龜法則脈絡補充：海龜交易實驗以價格通道突破規則進行趨勢追蹤實證，建議搭配具體研究或 Donchian 通道文獻引註）。\n\n"
+            "- **Donchian, R. D. (1957).** High percentage trading. *Commodity Year Book*.\n\n"
             "### 三、研究限制聲明\n\n"
             "本系統為行為財務學實證模型之教育與研究應用，歷史條件機率不保證未來必然獲利，非投資建議。"
         ),
@@ -278,6 +273,7 @@ I18N = {
         "chart_modes": ["Daily: CNN Fear & VIX", "Weekly: CNN Fear & VIX & AAII Bearish (3-Series Weekly)"],
         "range_opts": ["3M", "6M", "1Y", "3Y", "5Y", "2011+", "ALL"],
         "range_labels": {
+            "1M": "1M",
             "3M": "3M",
             "6M": "6M",
             "1Y": "1Y",
@@ -295,32 +291,18 @@ I18N = {
         "bench_opts": ["S&P 500 (^GSPC)", "NASDAQ-100 (^NDX)"],
         "bench_caption": "Pure background price reference layer (excluded from sentiment signal logic) for post-survey visual comparison.",
         "bench_pending": "⏳ Parallel index price series will appear after the next GitHub Actions run.",
-        "so_title": "🧠 Second-Order Thinking: Panic Context, Second Dip & Second Stabilization",
-        "so_subtitle": "Computed within the selected lookback window (strict .shift(1)): checks recent 2+ green-light context first, then first-wave traps, second-dip panic (with third-dip awareness), second stabilization, and confirmed reversal.",
+        "so_title": "🧠 Second-Order Thinking: Latest 2+ Green-Light Wave & Option-Window Second Wave",
+        "so_subtitle": "Uses the most recent 2+ green-light wave in the selected window as Wave 1, checks Wave 2 panic highs within option-hedging day caps (5/21/42/63 trading days), and tests whether Wave 1 low breaks.",
         "so_contrast_banner": (
             "💡 **Two-Tab Contrast｜Which Order of Thinking Do You Trust?**\n\n"
-            "**🔴 Trap / First-Wave Panic** here often aligns with **🟢 Contrarian Buy Green Light** on Tab 1—same data, opposite lens: "
+            "**🔴 First-Wave Panic** here often aligns with **🟢 Contrarian Buy Green Light** on Tab 1—same data, opposite lens: "
             "first-order looks for contrarian entry on panic, while second-order warns against crowded first-wave dip-buying turning into "
-            "disappointment selling before a deeper second dip (or possible third dip) and second stabilization."
+            "disappointment selling before a second-wave panic high (break Wave 1 low = second-dip panic / third-dip risk; hold Wave 1 low = second stabilization)."
         ),
         "so_index_prompt": "Select Index Series (Existing Data):",
         "so_index_opts": {"SP500": "S&P 500 (SP500)", "NDX": "NASDAQ-100 (NDX)"},
-        "so_range_prompt": "Second-Order Lookback Window (Syncs Signal & Stats):",
-        "so_states": {
-            "first_wave_trap": ("🔴 TRAP / FIRST-WAVE PANIC", "badge-red", "Recent 2+ green-light context within selected window with rising/elevated fear; first-wave dip buyers risk disappointment selling."),
-            "second_dip_panic": ("🟠 SECOND-DIP PANIC", "badge-yellow", "Follows prior panic signal within selected window with a deeper price dip and higher fear; closer to capitulation in theory, though a third dip remains possible."),
-            "second_stabilize": ("🟡 SECOND STABILIZATION", "badge-yellow", "Follows prior signal and second dip within selected window with fear no longer worsening and price holding above recent lows."),
-            "confirmed_reversal": ("🟢 CONFIRMED REVERSAL", "badge-green", "Fear subsiding within selected window with price above 20-day prior high."),
-            "dormant": ("⚪ DORMANT", "badge-yellow", "No recent multi-light panic backdrop or secondary dip/stabilization signal within selected window."),
-        },
-        "so_m_spot": "Latest Close",
-        "so_m_u10": "10D High (shift 1)",
-        "so_m_u20": "20D High (shift 1)",
-        "so_m_l10": "10D Low (shift 1)",
-        "so_m_vix_chg": "VIX Daily % Chg",
         "so_hist_header": "📊 Second-Order Regime Stats ({range_lbl}｜{horizon} Win Rate & Avg Return)",
         "so_log_header": "🕒 Last 10 Active Non-Dormant Signal Dates ({range_lbl})",
-        "so_log_cols": ["Date", "Regime", "Close", "VIX", "VIX Chg", "Fwd 10D", "Selected Horizon"],
         "so_snap_expander": "🔍 Inspect 'Viewed Data Snapshot' Logged With Anonymous Survey",
         "brief_title": "🚦 Deng-Deng-Deng | US Contrarian Sentiment Brief",
         "brief_audio_badge": "🎧 60-Sec Audio War Room · Tap ▶ to Listen",
@@ -343,7 +325,12 @@ I18N = {
             "- **Fisher, K. L., & Statman, M. (2000).** Investor sentiment and stock returns. *Financial Analysts Journal*, *56*(2), 16–23. https://doi.org/10.2469/faj.v56.n2.2340\n"
             "- **Baker, M., & Wurgler, J. (2006).** Investor sentiment and the cross-section of stock returns. *The Journal of Finance*, *61*(4), 1645–1680. https://doi.org/10.1111/j.1540-6261.2006.00885.x\n"
             "- **Da, Z., Engelberg, J., & Gao, P. (2015).** The sum of all FEARS: Investor sentiment and asset prices. *The Review of Financial Studies*, *28*(1), 1–32. https://doi.org/10.1093/rfs/hhu072\n\n"
-            "#### 2-2 Second-Order Thinking Literature\n\n"
+            "#### 2-2 Second-Order Thinking & Option Hedging Window Literature\n\n"
+            "- **Bollen, N. P. B., & Whaley, R. E. (2004).** Does net buying pressure affect the shape of implied volatility functions? *The Journal of Finance*, *59*(2), 711–753.\n"
+            "- **Ni, S. X., Pearson, N. D., & Poteshman, A. M. (2005).** Stock price clustering on option expiration dates. *Journal of Financial Economics*, *78*(1), 49–87.\n"
+            "- **Mixon, S. (2007).** The implied volatility term structure of stock index options. *Journal of Empirical Finance*, *14*(3), 333–354.\n"
+            "- **Gârleanu, N., Pedersen, L. H., & Poteshman, A. M. (2009).** Demand-based option pricing. *The Review of Financial Studies*, *22*(10), 4259–4299.\n"
+            "- **Baltussen, G., Da, Z., Lammers, S., & Martens, M. (2021).** Hedging demand and market intraday momentum. *Journal of Financial Economics*, *142*(1), 377–403.\n"
             "- **Marks, H. (2011).** *The most important thing: Uncommon sense for the thoughtful investor*. Columbia University Press.\n"
             "- **Soros, G. (1987).** *The alchemy of finance: Reading the mind of the market*. Wiley.\n"
             "- **Keynes, J. M. (1936).** *The general theory of employment, interest and money*. Macmillan.\n"
@@ -399,7 +386,7 @@ I18N = {
         "card2_ext": "極値：最小 {min_v:.2f} / 最大 {max_v:.2f}（現在恐怖パーセンタイル {pct:.0f}%）",
         "card3_title": "3. AAII 個人投資家弱気比率 ({date})",
         "card3_sub": "強気 {bull}% / 中立 {neut}%（強弱スプレッド {spread}%）<br>極端な弱気補正：<b>+{bonus}%</b>",
-        "card3_ext": "極値：最小 {min_v:.1f}% / 最大 {max_v:.1f}%（現在弱気パーセンタイル {pct:.0f}%）",
+        "card3_ext": "極値：最小 {min_v:.1f}% / 最大 {max_v:.1f}（現在弱気パーセンタイル {pct:.0f}%）",
         "bearish_unit": "弱気",
         "lights": {
             "cnn": {"green": "🟢 極度の恐怖 (買い点灯)", "yellow": "🟡 恐怖警戒", "red": "🔴 中立・強欲"},
@@ -414,6 +401,7 @@ I18N = {
         "chart_modes": ["日足：CNN恐怖度 & VIX", "週足：CNN恐怖度 & VIX & AAII弱気（週次3指標同框）"],
         "range_opts": ["3M", "6M", "1Y", "3Y", "5Y", "2011+", "ALL"],
         "range_labels": {
+            "1M": "1ヶ月",
             "3M": "3ヶ月",
             "6M": "6ヶ月",
             "1Y": "1年",
@@ -430,31 +418,17 @@ I18N = {
         "bench_opts": ["S&P 500 (^GSPC)", "NASDAQ-100 (^NDX)"],
         "bench_caption": "センチメント判定には含めない純粋な背景参照チャートです。",
         "bench_pending": "⏳ 次回の GitHub Actions 実行後に平行株価データが表示されます。",
-        "so_title": "🧠 恐怖指数二階思考：直近点灯→二次下落の恐怖拡大→二次止跌",
-        "so_subtitle": "選択期間内のデータ系列で判定（.shift(1)使用）：直近の2灯以上点灯を確認したうえで、第一波トラップ、二次下落での恐怖拡大、二次止跌、反転確認を算出します。",
+        "so_title": "🧠 恐怖指数二階思考：直近2灯以上→選択期間内の第二波・二次探底・二次止跌",
+        "so_subtitle": "選択期間内の直近2灯以上点灯を第一波とし、オプション満期日数上限（5/21/42/63営業日）内で第二波恐怖高点と第一波安値の割れの有無を判定します（上限超過は独立イベント）。",
         "so_contrast_banner": (
             "💡 **二画面の対比｜あなたは何段階目の思考を信じますか？**\n\n"
-            "本画面の **🔴 罠ランプ / 第一波の恐怖** は、前画面の **🟢 逆張り買い緑ランプ** と重なることがあります。"
-            "同じ指標でも見方が逆で、二階思考では第一波の飛びつき反発が失望売りになるリスクと、二次下落・二次止跌を確認します。"
+            "本画面の **🔴 第一波恐慌** は、前画面の **🟢 逆張り買い緑ランプ** と重なることがあります。"
+            "同じ指標でも見方が逆で、二階思考では第一波の飛びつき反発が失望売りになるリスクと、二次恐慌高点での安値割れ／止跌を確認します。"
         ),
         "so_index_prompt": "対象指数を選択（既存データ）：",
         "so_index_opts": {"SP500": "S&P 500 (SP500)", "NDX": "NASDAQ-100 (NDX)"},
-        "so_range_prompt": "二階思考の表示期間（ランプ・統計も連動）：",
-        "so_states": {
-            "first_wave_trap": ("🔴 罠ランプ / 第一波の恐怖", "badge-red", "選択期間内の直近に複数点灯があり恐怖が上昇・高止まり中。第一波の飛びつき反発は失望売りに注意。"),
-            "second_dip_panic": ("🟠 二次下落・恐怖拡大", "badge-yellow", "選択期間内で先行点灯後に再下落し恐怖度がさらに上昇。底値に近づく理論的示唆がある一方、三度目の下落にも警戒。"),
-            "second_stabilize": ("🟡 二次止跌", "badge-yellow", "選択期間内で先行点灯と二次下落の後、恐怖悪化が止まり安値を割らずに下げ止まりを確認する段階。"),
-            "confirmed_reversal": ("🟢 反転確認", "badge-green", "選択期間内で恐怖が落ち着き、直近20日高値を超えて構造が上向いた状態。"),
-            "dormant": ("⚪ 休眠ランプ", "badge-yellow", "選択期間内の直近に複数点灯背景や二次下落・止跌シグナルはなく、通常観察段階。"),
-        },
-        "so_m_spot": "最新終値",
-        "so_m_u10": "10日高値 (shift 1)",
-        "so_m_u20": "20日高値 (shift 1)",
-        "so_m_l10": "10日安値 (shift 1)",
-        "so_m_vix_chg": "VIX 前日比",
         "so_hist_header": "📊 二階ランプ別・期間実績（{range_lbl}｜{horizon} 勝率・平均リターン）",
         "so_log_header": "🕒 直近10回の非休眠シグナル発生日（{range_lbl}）",
-        "so_log_cols": ["日付", "二階ランプ", "終値", "VIX", "VIX変化率", "10日後", "選択期間後"],
         "so_snap_expander": "🔍 匿名回答とともに記録される「閲覧データスナップショット」を確認",
         "brief_title": "🚦 等燈燈｜米国株逆張りセンチメント速報",
         "brief_audio_badge": "🎧 60秒音声ブリーフィング · ▶ で今すぐ再生",
@@ -477,7 +451,12 @@ I18N = {
             "- **Fisher, K. L., & Statman, M. (2000).** Investor sentiment and stock returns. *Financial Analysts Journal*, *56*(2), 16–23. https://doi.org/10.2469/faj.v56.n2.2340\n"
             "- **Baker, M., & Wurgler, J. (2006).** Investor sentiment and the cross-section of stock returns. *The Journal of Finance*, *61*(4), 1645–1680. https://doi.org/10.1111/j.1540-6261.2006.00885.x\n"
             "- **Da, Z., Engelberg, J., & Gao, P. (2015).** The sum of all FEARS: Investor sentiment and asset prices. *The Review of Financial Studies*, *28*(1), 1–32. https://doi.org/10.1093/rfs/hhu072\n\n"
-            "#### 2-2 恐怖指数二階思考関連文献\n\n"
+            "#### 2-2 恐怖指数二階思考・オプション期間関連文献\n\n"
+            "- **Bollen, N. P. B., & Whaley, R. E. (2004).** Does net buying pressure affect the shape of implied volatility functions? *The Journal of Finance*, *59*(2), 711–753.\n"
+            "- **Ni, S. X., Pearson, N. D., & Poteshman, A. M. (2005).** Stock price clustering on option expiration dates. *Journal of Financial Economics*, *78*(1), 49–87.\n"
+            "- **Mixon, S. (2007).** The implied volatility term structure of stock index options. *Journal of Empirical Finance*, *14*(3), 333–354.\n"
+            "- **Gârleanu, N., Pedersen, L. H., & Poteshman, A. M. (2009).** Demand-based option pricing. *The Review of Financial Studies*, *22*(10), 4259–4299.\n"
+            "- **Baltussen, G., Da, Z., Lammers, S., & Martens, M. (2021).** Hedging demand and market intraday momentum. *Journal of Financial Economics*, *142*(1), 377–403.\n"
             "- **Marks, H. (2011).** *The most important thing: Uncommon sense for the thoughtful investor*. Columbia University Press.\n"
             "- **Soros, G. (1987).** *The alchemy of finance: Reading the mind of the market*. Wiley.\n"
             "- **Keynes, J. M. (1936).** *The general theory of employment, interest and money*. Macmillan.\n"
@@ -548,105 +527,190 @@ def compute_extremes_summary(df_hist, cnn_val, vix_val, aaii_val):
     return summary
 
 
-def compute_second_order_frame(df_hist, col_name="SP500"):
-    if df_hist is None or df_hist.empty or col_name not in df_hist.columns:
-        return pd.DataFrame()
+def _so_count_episodes(series_codes: pd.Series, code: str) -> int:
+    mask = (series_codes == code).to_numpy()
+    cnt = 0
+    prev = False
+    for cur in mask:
+        if cur and not prev:
+            cnt += 1
+        prev = cur
+    return cnt
 
-    price = pd.to_numeric(df_hist[col_name], errors="coerce")
-    vix = pd.to_numeric(df_hist.get("VIX", pd.Series(index=df_hist.index, dtype=float)), errors="coerce")
-    cnn = pd.to_numeric(df_hist.get("CNN_FG", pd.Series(index=df_hist.index, dtype=float)), errors="coerce")
-    aaii = pd.to_numeric(df_hist.get("AAII_Bearish", pd.Series(index=df_hist.index, dtype=float)), errors="coerce")
 
-    g_cnn = (cnn <= 25.0).astype(int)
-    g_vix = (vix >= 30.0).astype(int)
-    g_aaii = (aaii >= 50.0).astype(int)
-    green_cnt = g_cnn + g_vix + g_aaii
-    recent_multi_green = (green_cnt.rolling(20, min_periods=1).max().shift(1).fillna(0) >= 2)
+def compute_second_order_series(df_win, col_name="SP500", max_gap_days=42, min_gap_days=5):
+    """
+    依選定觀察視窗逐日計算二階燈號與波段錨點：
+    - 第一波恐慌：選定視窗內「最近一次」雙燈或三燈全亮（至少兩項破各自絕對標準：CNN<=25, VIX>=30, AAII>=50%）
+    - 第二波距離上限：第一波結束後 [min_gap_days, max_gap_days] 交易日內再衝出恐慌高點才算同一輪；逾上限視為獨立事件
+    - 破底／守住驗算：第二波恐慌高點時，指數是否跌破第一波恐慌股價低點
+    """
+    if df_win is None or df_win.empty or col_name not in df_win.columns:
+        return pd.DataFrame(), {"has_wave1": False}
 
-    out = pd.DataFrame(index=df_hist.index)
-    out["Close"] = price
-    out["VIX"] = vix
-    out["Upper_10"] = price.rolling(10).max().shift(1)
-    out["Upper_20"] = price.rolling(20).max().shift(1)
-    out["Lower_10"] = price.rolling(10).min().shift(1)
-    out["Lower_Prior_Wave"] = price.rolling(10).min().shift(6)
-    out["VIX_Max_Prior"] = vix.rolling(10).max().shift(6)
-    out["VIX_Pct_Chg"] = vix.pct_change()
-    out["Fwd_10D"] = (price.shift(-10) / price - 1.0) * 100.0
-    out["Fwd_21D"] = (price.shift(-21) / price - 1.0) * 100.0
-    out["Fwd_63D"] = (price.shift(-63) / price - 1.0) * 100.0
-    out["Fwd_126D"] = (price.shift(-126) / price - 1.0) * 100.0
-    out["Fwd_252D"] = (price.shift(-252) / price - 1.0) * 100.0
+    sub = df_win.copy().reset_index()
+    dt_col = sub.columns[0]
+    sub["dt"] = pd.to_datetime(sub[dt_col], errors="coerce")
+    sub["price"] = pd.to_numeric(sub[col_name], errors="coerce")
+    sub["vix"] = pd.to_numeric(sub.get("VIX", pd.Series(index=sub.index, dtype=float)), errors="coerce")
+    sub["cnn"] = pd.to_numeric(sub.get("CNN_FG", pd.Series(index=sub.index, dtype=float)), errors="coerce")
+    sub["aaii"] = pd.to_numeric(sub.get("AAII_Bearish", pd.Series(index=sub.index, dtype=float)), errors="coerce")
+    sub = sub.dropna(subset=["dt", "price"]).reset_index(drop=True)
+    if sub.empty:
+        return pd.DataFrame(), {"has_wave1": False}
 
-    states = []
-    for i in range(len(out)):
-        r = out.iloc[i]
-        c = r["Close"]
-        v = r["VIX"]
-        dv = r["VIX_Pct_Chg"]
-        u20 = r["Upper_20"]
-        lp = r["Lower_10"]
-        lw = r["Lower_Prior_Wave"]
-        vmax = r["VIX_Max_Prior"]
-        has_bg = bool(recent_multi_green.iloc[i])
+    if "green_count" in sub.columns:
+        lights_cnt = pd.to_numeric(sub["green_count"], errors="coerce").fillna(0).astype(int)
+    else:
+        g_cnn = (sub["cnn"] <= 25.0).astype(int)
+        g_vix = (sub["vix"] >= 30.0).astype(int)
+        g_aaii = (sub["aaii"] >= 50.0).astype(int)
+        lights_cnt = g_cnn + g_vix + g_aaii
 
-        prev_c = out["Close"].iloc[i - 1] if i >= 1 else np.nan
-        prev_v = out["VIX"].iloc[i - 1] if i >= 1 else np.nan
-        prev2_c = out["Close"].iloc[i - 2] if i >= 2 else np.nan
+    sub["lights_cnt"] = lights_cnt
+    sub["is_multi_panic"] = sub["lights_cnt"] >= 2
+    vix_fallback = np.where(
+        sub["lights_cnt"] >= 3, 38.0,
+        np.where(sub["lights_cnt"] == 2, 32.0, 20.0),
+    )
+    sub["panic_score"] = sub["vix"].fillna(pd.Series(vix_fallback, index=sub.index))
+    sub["vix_chg_pct"] = sub["vix"].pct_change() * 100.0
 
-        if pd.isna(c):
-            states.append("dormant")
+    prices = sub["price"].to_numpy(dtype=float)
+    n = len(prices)
+    for h_d in [10, 21, 63, 126, 252]:
+        arr = np.full(n, np.nan)
+        if n > h_d:
+            arr[: n - h_d] = (prices[h_d:] / prices[: n - h_d] - 1.0) * 100.0
+        sub[f"Fwd_{h_d}D"] = arr
+
+    sub["so_code"] = "dormant"
+    sub["so_label"] = "⚪ 休眠燈"
+    sub["so_badge"] = "badge-yellow"
+    sub["so_note"] = "選定視窗內尚無雙燈／三燈恐慌背景，維持常態觀察。"
+    sub["wave1_high"] = np.nan
+    sub["wave1_low"] = np.nan
+    sub["wave2_price"] = np.nan
+    sub["wave2_dt"] = pd.NaT
+    sub["gap_days"] = np.nan
+    sub["broke_wave1_low"] = False
+
+    multi_idx = sub.index[sub["is_multi_panic"]].tolist()
+    if not multi_idx:
+        return sub, {"has_wave1": False}
+
+    end_pos = multi_idx[-1]
+    start_pos = end_pos
+    pos_set = set(multi_idx)
+    while (start_pos - 1) in pos_set or (start_pos - 2) in pos_set:
+        if (start_pos - 1) in pos_set:
+            start_pos -= 1
+        elif (start_pos - 2) in pos_set:
+            start_pos -= 2
+        else:
+            break
+
+    pre_start = max(0, start_pos - 15)
+    w1_high_pos = int(sub.loc[pre_start:end_pos, "price"].idxmax())
+    w1_high = float(sub.loc[w1_high_pos, "price"])
+    w1_high_dt = sub.loc[w1_high_pos, "dt"]
+
+    w1_low_pos = int(sub.loc[start_pos:end_pos, "price"].idxmin())
+    w1_low = float(sub.loc[w1_low_pos, "price"])
+    w1_low_dt = sub.loc[w1_low_pos, "dt"]
+
+    w1_peak_pos = int(sub.loc[start_pos:end_pos, "panic_score"].idxmax())
+    w1_panic_peak = float(sub.loc[w1_peak_pos, "panic_score"])
+    peak_lights = int(sub.loc[start_pos:end_pos, "lights_cnt"].max())
+
+    sub.loc[start_pos:, "wave1_high"] = w1_high
+    sub.loc[start_pos:, "wave1_low"] = w1_low
+
+    sub.loc[start_pos:end_pos, "so_code"] = "first_wave_trap"
+    sub.loc[start_pos:end_pos, "so_label"] = "🔴 第一波恐慌"
+    sub.loc[start_pos:end_pos, "so_badge"] = "badge-red"
+    sub.loc[start_pos:end_pos, "so_note"] = (
+        f"選定視窗最近一次雙燈／三燈波段（最高 {peak_lights} 燈），第一波搶反彈易變失望賣壓，先看是否出現第二波恐慌高點。"
+    )
+
+    second_wave_detected = False
+    w2_panic_peak = -np.inf
+    w2_dt = pd.NaT
+    w2_price = np.nan
+    w2_gap = np.nan
+    w2_broke_low = False
+
+    for pos in range(end_pos + 1, n):
+        gap = pos - end_pos
+        if gap > max_gap_days:
+            sub.loc[pos, "so_code"] = "dormant"
+            sub.loc[pos, "so_label"] = "⚪ 休眠燈"
+            sub.loc[pos, "so_badge"] = "badge-yellow"
+            sub.loc[pos, "so_note"] = f"距第一波已超過 {max_gap_days} 交易日上限，視為獨立事件。"
             continue
 
-        is_confirmed = (
-            has_bg
-            and pd.notna(u20)
-            and (c > u20)
-            and pd.notna(v)
-            and (v < 25.0)
-            and (pd.isna(dv) or dv <= 0.0)
-        )
-        is_second_dip_panic = (
-            has_bg
-            and pd.notna(lw)
-            and (c < lw)
-            and pd.notna(v)
-            and (pd.notna(vmax) and v >= vmax)
-        )
-        is_second_stabilize = (
-            has_bg
-            and (not is_second_dip_panic)
-            and pd.notna(lp)
-            and (c >= lp)
-            and pd.notna(prev_c)
-            and (c >= prev_c)
-            and (pd.isna(prev2_c) or prev_c >= prev2_c or (pd.notna(v) and pd.notna(prev_v) and v <= prev_v))
-        )
-        is_first_wave_trap = (
-            has_bg
-            and (not is_second_dip_panic)
-            and (not is_second_stabilize)
-            and (not is_confirmed)
-            and (
-                (pd.notna(v) and v >= 25.0)
-                or (pd.notna(dv) and dv > 0.02)
-                or (pd.notna(prev_c) and c < prev_c)
-            )
-        )
+        cur_score = float(sub.loc[pos, "panic_score"])
+        cur_price = float(sub.loc[pos, "price"])
+        cur_dt = sub.loc[pos, "dt"]
 
-        if is_confirmed:
-            states.append("confirmed_reversal")
-        elif is_second_dip_panic:
-            states.append("second_dip_panic")
-        elif is_second_stabilize:
-            states.append("second_stabilize")
-        elif is_first_wave_trap:
-            states.append("first_wave_trap")
+        floor_start = max(end_pos + 1, pos - 5)
+        recent_floor = float(sub.loc[floor_start:pos, "panic_score"].min()) if pos > end_pos + 1 else cur_score
+        if gap >= min_gap_days and cur_score >= max(w1_panic_peak * 0.98, recent_floor * 1.08) and cur_score > w2_panic_peak:
+            second_wave_detected = True
+            w2_panic_peak = cur_score
+            w2_dt = cur_dt
+            w2_price = cur_price
+            w2_gap = gap
+            w2_broke_low = bool(cur_price < w1_low)
+
+        if second_wave_detected:
+            sub.loc[pos, "wave2_price"] = w2_price
+            sub.loc[pos, "wave2_dt"] = w2_dt
+            sub.loc[pos, "gap_days"] = w2_gap
+            sub.loc[pos, "broke_wave1_low"] = w2_broke_low
+            if w2_broke_low:
+                sub.loc[pos, "so_code"] = "second_dip_panic"
+                sub.loc[pos, "so_label"] = "🟠 二次恐慌探底"
+                sub.loc[pos, "so_badge"] = "badge-yellow"
+                sub.loc[pos, "so_note"] = (
+                    f"第一波後第 {int(w2_gap)} 日再現恐慌高點且跌破第一波低點（{w1_low:,.2f}），進入二次恐慌探底，須留心是否三度下跌。"
+                )
+            else:
+                sub.loc[pos, "so_code"] = "second_stabilize"
+                sub.loc[pos, "so_label"] = "🟡 二次止跌"
+                sub.loc[pos, "so_badge"] = "badge-yellow"
+                sub.loc[pos, "so_note"] = (
+                    f"第一波後第 {int(w2_gap)} 日再現恐慌高點但守住第一波低點（{w1_low:,.2f}），進入二次止跌觀察。"
+                )
         else:
-            states.append("dormant")
+            prev_20_high = float(sub.loc[max(0, pos - 20):max(0, pos - 1), "price"].max()) if pos > 0 else cur_price
+            if cur_price >= max(w1_high, prev_20_high) and cur_score < w1_panic_peak * 0.85:
+                sub.loc[pos, "so_code"] = "confirmed_reversal"
+                sub.loc[pos, "so_label"] = "🟢 確認轉強"
+                sub.loc[pos, "so_badge"] = "badge-green"
+                sub.loc[pos, "so_note"] = "恐慌退潮且價格站穩前波高點，結構轉強。"
+            else:
+                sub.loc[pos, "so_code"] = "first_wave_trap"
+                sub.loc[pos, "so_label"] = "🔴 第一波恐慌"
+                sub.loc[pos, "so_badge"] = "badge-red"
+                sub.loc[pos, "so_note"] = f"第一波後第 {gap} 日，觀察是否出現第二波恐慌高點。"
 
-    out["State"] = states
-    return out.dropna(subset=["Close"])
+    info = {
+        "has_wave1": True,
+        "peak_lights": peak_lights,
+        "w1_high": w1_high,
+        "w1_high_dt": w1_high_dt,
+        "w1_low": w1_low,
+        "w1_low_dt": w1_low_dt,
+        "w1_panic_peak": w1_panic_peak,
+        "second_wave_detected": second_wave_detected,
+        "w2_dt": w2_dt,
+        "w2_price": w2_price,
+        "w2_panic_peak": w2_panic_peak if second_wave_detected else np.nan,
+        "w2_gap": int(w2_gap) if second_wave_detected and pd.notna(w2_gap) else None,
+        "w2_broke_low": w2_broke_low,
+    }
+    return sub, info
 
 
 def load_cjk_font(size):
@@ -1911,58 +1975,129 @@ with tab_second:
     st.caption(t["so_subtitle"])
     st.info(t["so_contrast_banner"])
 
-    so_h_code = st.radio(
-        t["horizon_prompt"],
-        options=["126D", "21D", "63D", "252D"],
-        format_func=lambda k: t["horizons"][k],
+    so_asset = st.radio(
+        t["so_index_prompt"],
+        options=["SP500", "NDX"],
+        format_func=lambda k: t["so_index_opts"][k],
         horizontal=True,
-        key="so_horizon_choice",
+        key="so_asset_choice",
     )
 
-    so_c1, so_c2 = st.columns([1.2, 1.8])
-    with so_c1:
-        so_asset = st.radio(
-            t["so_index_prompt"],
-            options=["SP500", "NDX"],
-            format_func=lambda k: t["so_index_opts"][k],
-            horizontal=True,
-            key="so_asset_choice",
+    # 三組核心設定（含白話說明，對齊第一頁加入 1M 與選擇權到期節點）
+    s_c1, s_c2, s_c3 = st.columns(3)
+    with s_c1:
+        st.markdown("**1. 二階觀察視窗**")
+        st.caption("決定往回看多長，抓這段時間內最近一次「兩燈或三燈全亮」當作第一波恐慌。")
+        win_lbl_list = [f"{w[2]}（{w[0]}）" for w in SO_WINDOW_OPTIONS]
+        win_help_map = {f"{w[2]}（{w[0]}）": w[3] for w in SO_WINDOW_OPTIONS}
+        sel_win_lbl = st.radio(
+            "二階觀察視窗",
+            options=win_lbl_list,
+            index=1,  # 預設近 6 個月
+            key="so_win_radio",
+            label_visibility="collapsed",
         )
-    with so_c2:
-        so_range = st.radio(
-            t["so_range_prompt"],
-            options=["6M", "1Y", "3Y", "5Y", "ALL"],
-            format_func=lambda r: t["range_labels"].get(r, r),
-            index=1,
-            horizontal=True,
-            key="so_range_choice",
+        st.caption(f"👉 {win_help_map[sel_win_lbl]}")
+        win_code, win_bars, win_name_zh, _ = SO_WINDOW_OPTIONS[win_lbl_list.index(sel_win_lbl)]
+
+    with s_c2:
+        st.markdown("**2. 第一波到第二波的最大距離**")
+        st.caption("第一波恐慌結束後，最晚幾天內再衝出恐慌高點才算同一輪；超過就當兩件獨立的事。")
+        gap_lbl_list = [g[1] for g in SO_GAP_OPTIONS]
+        gap_help_map = {g[1]: g[2] for g in SO_GAP_OPTIONS}
+        sel_gap_lbl = st.radio(
+            "第一波到第二波最大距離",
+            options=gap_lbl_list,
+            index=2,  # 預設 42 交易日（約 2 個月）
+            key="so_gap_radio",
+            label_visibility="collapsed",
         )
+        st.caption(f"👉 {gap_help_map[sel_gap_lbl]}")
+        max_gap_days = SO_GAP_OPTIONS[gap_lbl_list.index(sel_gap_lbl)][0]
+
+    with s_c3:
+        st.markdown("**3. 實證回測持有週期**")
+        st.caption("任一二階燈號亮起進場後，往後抱滿多久來計算該燈號過去的勝率與報酬。")
+        hold_lbl_list = [h[1] for h in SO_HOLD_OPTIONS]
+        hold_help_map = {h[1]: h[2] for h in SO_HOLD_OPTIONS}
+        sel_hold_lbl = st.radio(
+            "實證回測持有週期",
+            options=hold_lbl_list,
+            index=2,  # 預設 6 個月（126 交易日）
+            key="so_hold_radio",
+            label_visibility="collapsed",
+        )
+        st.caption(f"👉 {hold_help_map[sel_hold_lbl]}")
+        so_hold_days, _, _ = SO_HOLD_OPTIONS[hold_lbl_list.index(sel_hold_lbl)]
+
+    so_h_code = f"{so_hold_days}D"
+    range_lbl_now = t["range_labels"].get(win_code, win_name_zh)
 
     if df_hist is None or df_hist.empty or so_asset not in df_hist.columns:
         st.info(t["bench_pending"])
     else:
-        max_dt_so = df_hist.index.max()
-        so_days_map = {"6M": 183, "1Y": 365, "3Y": 1096, "5Y": 1826}
-        if so_range in so_days_map and pd.notna(max_dt_so):
-            df_hist_win = df_hist[df_hist.index >= (max_dt_so - pd.Timedelta(days=so_days_map[so_range]))]
+        if win_bars is None:
+            df_hist_win = df_hist.copy()
         else:
-            df_hist_win = df_hist
+            df_hist_win = df_hist.tail(min(len(df_hist), win_bars)).copy()
 
-        # 依選定時間區間重新計算二階序列與最新燈號，避免區間與燈號判斷脫節
-        df_so_win = compute_second_order_frame(df_hist_win, col_name=so_asset)
+        df_so_win, w_info = compute_second_order_series(
+            df_hist_win,
+            col_name=so_asset,
+            max_gap_days=max_gap_days,
+            min_gap_days=5,
+        )
+
         if df_so_win.empty:
             st.info(t["bench_pending"])
         else:
-            latest_so = df_so_win.iloc[-1]
-            cur_state_key = str(latest_so["State"])
-            st_title, st_badge_cls, st_desc = t["so_states"].get(cur_state_key, t["so_states"]["dormant"])
+            # 短／中／長期跨週期狀態對照（1M / 6M / 1Y / 3Y）
+            st.markdown("#### 🧭 短／中／長期跨週期狀態對照（最新一日）")
+            mtf_cols = st.columns(4)
+            sync_w2_cnt = 0
+            for m_idx, (m_code, m_bars, m_title) in enumerate([
+                ("1M", 21, "短線 1M"),
+                ("6M", 126, "短波段 6M"),
+                ("1Y", 252, "中線 1Y"),
+                ("3Y", 756, "長線 3Y"),
+            ]):
+                m_sub_df = df_hist.tail(min(len(df_hist), m_bars)).copy()
+                m_eval, m_info = compute_second_order_series(
+                    m_sub_df,
+                    col_name=so_asset,
+                    max_gap_days=max_gap_days,
+                    min_gap_days=5,
+                )
+                if not m_eval.empty:
+                    m_last = m_eval.iloc[-1]
+                    if m_last["so_code"] in ("second_dip_panic", "second_stabilize"):
+                        sync_w2_cnt += 1
+                    m_delta = (
+                        "跌破第一波低點"
+                        if (m_info.get("has_wave1") and m_info.get("w2_broke_low"))
+                        else ("守住第一波低點" if m_info.get("second_wave_detected") else "尚未形成第二波")
+                    )
+                    with mtf_cols[m_idx]:
+                        st.metric(
+                            label=m_title,
+                            value=m_last["so_label"],
+                            delta=m_delta,
+                            delta_color="inverse" if m_info.get("w2_broke_low") else "off",
+                        )
 
-            spot_v = float(latest_so["Close"])
-            u10_v = float(latest_so["Upper_10"]) if pd.notna(latest_so["Upper_10"]) else None
-            u20_v = float(latest_so["Upper_20"]) if pd.notna(latest_so["Upper_20"]) else None
-            l10_v = float(latest_so["Lower_10"]) if pd.notna(latest_so["Lower_10"]) else None
-            vix_chg_v = float(latest_so["VIX_Pct_Chg"] * 100.0) if pd.notna(latest_so["VIX_Pct_Chg"]) else 0.0
-            range_lbl_now = t["range_labels"].get(so_range, so_range)
+            if sync_w2_cnt >= 2:
+                st.info(
+                    f"⚡ 目前共有 {sync_w2_cnt} 個時間視窗處於第二波恐慌階段，可留意跨週期同步洗盤與後續均值回歸／三度下探風險。"
+                )
+
+            latest_so = df_so_win.iloc[-1]
+            cur_state_key = str(latest_so["so_code"])
+            st_title = str(latest_so["so_label"])
+            st_badge_cls = str(latest_so["so_badge"])
+            st_desc = str(latest_so["so_note"])
+
+            spot_v = float(latest_so["price"])
+            vix_chg_v = float(latest_so["vix_chg_pct"]) if pd.notna(latest_so["vix_chg_pct"]) else 0.0
 
             so_hero_html = (
                 "<div class='radar-card'>"
@@ -1973,32 +2108,62 @@ with tab_second:
             )
             st.markdown(so_hero_html, unsafe_allow_html=True)
 
-            m_cols = st.columns(5)
-            m_cols[0].metric(t["so_m_spot"], f"{spot_v:,.2f}")
-            m_cols[1].metric(t["so_m_u10"], f"{u10_v:,.2f}" if u10_v is not None else "N/A")
-            m_cols[2].metric(t["so_m_u20"], f"{u20_v:,.2f}" if u20_v is not None else "N/A")
-            m_cols[3].metric(t["so_m_l10"], f"{l10_v:,.2f}" if l10_v is not None else "N/A")
-            m_cols[4].metric(t["so_m_vix_chg"], f"{vix_chg_v:+.2f}%")
+            # 第一波高低點、第二波恐慌高點與破底／守住驗算卡
+            k_cols = st.columns(4)
+            k_cols[0].metric("最新收盤價", f"{spot_v:,.2f}", delta=f"VIX 日變動 {vix_chg_v:+.2f}%", delta_color="off")
+            if w_info.get("has_wave1"):
+                k_cols[1].metric(
+                    "第一波恐慌股價高點",
+                    f"{w_info['w1_high']:,.2f}",
+                    delta=w_info["w1_high_dt"].strftime("%Y-%m-%d"),
+                    delta_color="off",
+                )
+                k_cols[2].metric(
+                    "第一波恐慌股價低點",
+                    f"{w_info['w1_low']:,.2f}",
+                    delta=f"{w_info['peak_lights']} 燈波段｜{w_info['w1_low_dt'].strftime('%Y-%m-%d')}",
+                    delta_color="off",
+                )
+                if w_info.get("second_wave_detected"):
+                    broke_txt = "⚠️ 跌破第一波低點" if w_info.get("w2_broke_low") else "✅ 守住第一波低點"
+                    w2_dt_txt = w_info["w2_dt"].strftime("%Y-%m-%d") if pd.notna(w_info["w2_dt"]) else "—"
+                    k_cols[3].metric(
+                        "第二波恐慌高點（價格）",
+                        f"{w_info['w2_price']:,.2f}",
+                        delta=f"{broke_txt}｜隔 {w_info['w2_gap']} 日（{w2_dt_txt}）",
+                        delta_color="inverse" if w_info.get("w2_broke_low") else "normal",
+                    )
+                else:
+                    k_cols[3].metric(
+                        "第二波恐慌高點",
+                        "尚未形成",
+                        delta=f"{max_gap_days} 交易日上限內觀察中",
+                        delta_color="off",
+                    )
+            else:
+                k_cols[1].metric("第一波恐慌股價高點", "—", delta="視窗內無雙燈/三燈", delta_color="off")
+                k_cols[2].metric("第一波恐慌股價低點", "—", delta="視窗內無雙燈/三燈", delta_color="off")
+                k_cols[3].metric("第二波恐慌高點", "—", delta="無第一波基準", delta_color="off")
 
+            # 主圖：指數走勢 + 第一波股價高低點基準線 + 第二波恐慌高點標記
             so_chart_df = pd.DataFrame({
-                "Date": df_so_win.index.strftime("%Y-%m-%d"),
-                "Close": df_so_win["Close"].round(2),
-                "Upper_20": df_so_win["Upper_20"].round(2),
-                "Upper_10": df_so_win["Upper_10"].round(2),
-                "Lower_10": df_so_win["Lower_10"].round(2),
+                "Date": df_so_win["dt"].dt.strftime("%Y-%m-%d"),
+                "Close": df_so_win["price"].round(2),
+                "Wave1_High": df_so_win["wave1_high"].round(2),
+                "Wave1_Low": df_so_win["wave1_low"].round(2),
             }).melt(id_vars=["Date"], var_name="Series", value_name="Level").dropna(subset=["Level"])
 
             so_chart = (
                 alt.Chart(so_chart_df)
-                .mark_line(strokeWidth=2.0)
+                .mark_line(strokeWidth=2.1)
                 .encode(
                     x=alt.X("Date:N", title=None, axis=alt.Axis(labelAngle=-35, tickCount=10)),
                     y=alt.Y("Level:Q", title=t["so_index_opts"][so_asset], scale=alt.Scale(zero=False)),
                     color=alt.Color(
                         "Series:N",
                         scale=alt.Scale(
-                            domain=["Close", "Upper_20", "Upper_10", "Lower_10"],
-                            range=["#1D4ED8", "#16A34A", "#D97706", "#DC2626"],
+                            domain=["Close", "Wave1_High", "Wave1_Low"],
+                            range=["#1D4ED8", "#16A34A", "#DC2626"],
                         ),
                         legend=alt.Legend(title=None, orient="top"),
                     ),
@@ -2007,52 +2172,92 @@ with tab_second:
             )
             st.altair_chart(so_chart, use_container_width=True)
 
-            fwd_col_map = {"21D": "Fwd_21D", "63D": "Fwd_63D", "126D": "Fwd_126D", "252D": "Fwd_252D"}
-            active_fwd_col = fwd_col_map.get(so_h_code, "Fwd_126D")
-            so_h_short = t["horizons"][so_h_code].split("—")[0].strip()
+            if w_info.get("has_wave1") and w_info.get("second_wave_detected") and pd.notna(w_info.get("w2_dt")):
+                w2_status_line = (
+                    "⚠️ 已跌破第一波低點（留心三度下跌）"
+                    if w_info.get("w2_broke_low")
+                    else "✅ 守住第一波低點（二次止跌觀察）"
+                )
+                st.caption(
+                    f"📌 關鍵點位摘要｜第一波高點：{w_info['w1_high']:,.2f}（{w_info['w1_high_dt'].strftime('%Y-%m-%d')}）"
+                    f"｜第一波低點：{w_info['w1_low']:,.2f}（{w_info['w1_low_dt'].strftime('%Y-%m-%d')}）"
+                    f"｜第二波恐慌高點：{w_info['w2_price']:,.2f}（隔 {w_info['w2_gap']} 交易日，{w_info['w2_dt'].strftime('%Y-%m-%d')}）"
+                    f"｜{w2_status_line}"
+                )
 
+            active_fwd_col = f"Fwd_{so_hold_days}D"
+            so_h_short = f"{so_hold_days} 交易日"
+
+            # 統計表：休眠燈不與恐慌進場勝率混算，並列出獨立波段次數與已結算樣本數 (N)
             st.subheader(t["so_hist_header"].format(range_lbl=range_lbl_now, horizon=so_h_short))
+            st.caption("僅統計各二階波段燈號亮起後的歷史報酬；「休眠燈」代表無雙燈／三燈恐慌背景或已逾距離上限，不列入進場勝率計算。")
             stat_rows = []
-            for sk in ["first_wave_trap", "second_dip_panic", "second_stabilize", "confirmed_reversal", "dormant"]:
-                sub_s = df_so_win[df_so_win["State"] == sk]
-                s_lbl, _, _ = t["so_states"][sk]
-                r_sel = sub_s[active_fwd_col].dropna()
-                win_sel = f"{(r_sel > 0).mean() * 100.0:.1f}%" if not r_sel.empty else "—"
-                avg_sel = f"{r_sel.mean():+.2f}%" if not r_sel.empty else "—"
-                stat_rows.append({
-                    "二階燈號 / Regime": s_lbl,
-                    "區間天數": int(len(sub_s)),
-                    f"{so_h_short} 正報酬比例": win_sel,
-                    f"{so_h_short} 平均報酬": avg_sel,
-                })
+            for sk, s_lbl in [
+                ("first_wave_trap", "🔴 第一波恐慌"),
+                ("second_dip_panic", "🟠 二次恐慌探底"),
+                ("second_stabilize", "🟡 二次止跌"),
+                ("confirmed_reversal", "🟢 確認轉強"),
+                ("dormant", "⚪ 休眠燈（不列入進場勝率）"),
+            ]:
+                sub_s = df_so_win[df_so_win["so_code"] == sk]
+                ep_cnt = _so_count_episodes(df_so_win["so_code"], sk)
+                if sk == "dormant":
+                    share_p = len(sub_s) / max(len(df_so_win), 1) * 100.0
+                    stat_rows.append({
+                        "二階燈號": s_lbl,
+                        "亮燈天數": f"{len(sub_s)} 天（{share_p:.1f}%）",
+                        "獨立波段次數": f"{ep_cnt} 次",
+                        "已結算樣本 (N)": "—",
+                        f"{so_h_short} 正報酬比例": "—",
+                        f"{so_h_short} 平均報酬": "—",
+                    })
+                else:
+                    r_sel = sub_s[active_fwd_col].dropna()
+                    win_sel = f"{(r_sel > 0).mean() * 100.0:.1f}%" if not r_sel.empty else "—"
+                    avg_sel = f"{r_sel.mean():+.2f}%" if not r_sel.empty else "—"
+                    stat_rows.append({
+                        "二階燈號": s_lbl,
+                        "亮燈天數": f"{len(sub_s)} 天",
+                        "獨立波段次數": f"{ep_cnt} 次",
+                        "已結算樣本 (N)": f"{len(r_sel)} 筆",
+                        f"{so_h_short} 正報酬比例": win_sel,
+                        f"{so_h_short} 平均報酬": avg_sel,
+                    })
             st.dataframe(pd.DataFrame(stat_rows), use_container_width=True, hide_index=True)
 
+            # 最近 10 筆非休眠燈號觸發紀錄：改列第一波低點、間隔天數與是否破第一波低點
             st.subheader(t["so_log_header"].format(range_lbl=range_lbl_now))
-            active_df = df_so_win[df_so_win["State"] != "dormant"].tail(10).iloc[::-1]
+            active_df = df_so_win[df_so_win["so_code"] != "dormant"].tail(10).iloc[::-1]
             if active_df.empty:
                 st.info("選定觀察區間內尚無非休眠燈號觸發紀錄。")
             else:
-                l_cols = t["so_log_cols"]
                 log_rows = []
-                for dt_idx, r in active_df.iterrows():
-                    s_lbl, _, _ = t["so_states"].get(r["State"], (r["State"], "", ""))
+                for _, r in active_df.iterrows():
+                    broke_txt = (
+                        "第一波階段"
+                        if pd.isna(r["gap_days"])
+                        else ("⚠️ 已跌破" if bool(r["broke_wave1_low"]) else "✅ 守住未破")
+                    )
                     sel_val = r.get(active_fwd_col, np.nan)
                     log_rows.append({
-                        l_cols[0]: dt_idx.strftime("%Y-%m-%d"),
-                        l_cols[1]: s_lbl,
-                        l_cols[2]: f"{float(r['Close']):,.2f}",
-                        l_cols[3]: f"{float(r['VIX']):.2f}" if pd.notna(r["VIX"]) else "N/A",
-                        l_cols[4]: f"{float(r['VIX_Pct_Chg'] * 100.0):+.2f}%" if pd.notna(r["VIX_Pct_Chg"]) else "N/A",
-                        l_cols[5]: f"{float(r['Fwd_10D']):+.2f}%" if pd.notna(r["Fwd_10D"]) else "—",
-                        l_cols[6]: f"{float(sel_val):+.2f}%" if pd.notna(sel_val) else "—",
+                        "日期": r["dt"].strftime("%Y-%m-%d"),
+                        "二階燈號": str(r["so_label"]),
+                        "收盤價": f"{float(r['price']):,.2f}",
+                        "第一波低點": f"{float(r['wave1_low']):,.2f}" if pd.notna(r["wave1_low"]) else "—",
+                        "距第一波": f"{int(r['gap_days'])} 日" if pd.notna(r["gap_days"]) else "—",
+                        "是否破第一波低點": broke_txt,
+                        "VIX": f"{float(r['vix']):.2f}" if pd.notna(r["vix"]) else "—",
+                        "VIX 日變動": f"{float(r['vix_chg_pct']):+.2f}%" if pd.notna(r["vix_chg_pct"]) else "—",
+                        f"抱滿 {so_hold_days}D 報酬": f"{float(sel_val):+.2f}%" if pd.notna(sel_val) else "尚未走滿週期",
                     })
                 st.dataframe(pd.DataFrame(log_rows), use_container_width=True, hide_index=True)
 
             so_snapshot_str = (
-                f"Tab:SecondOrder | Asset:{so_asset} | Horizon:{so_h_code} | Range:{so_range} (WindowEvaluated) | State:{cur_state_key} | "
-                f"Close:{spot_v:.2f} | U10:{u10_v if u10_v is not None else 'NA'} | "
-                f"U20:{u20_v if u20_v is not None else 'NA'} | L10:{l10_v if l10_v is not None else 'NA'} | "
-                f"VIX:{vix['vix']} (dVIX:{vix_chg_v:+.2f}%) | CNN:{cnn['score']} | AAII:{aaii['bearish']}%"
+                f"Tab:SecondOrder | Asset:{so_asset} | Win:{win_code} | GapCap:{max_gap_days}D | Hold:{so_hold_days}D | "
+                f"State:{cur_state_key} | Close:{spot_v:.2f} | "
+                f"W1Low:{w_info['w1_low'] if w_info.get('has_wave1') else 'NA'} | "
+                f"W2Detected:{w_info.get('second_wave_detected', False)} | "
+                f"W2BrokeLow:{w_info.get('w2_broke_low', False)}"
             )
 
             with st.expander(t["so_snap_expander"], expanded=False):
@@ -2069,13 +2274,13 @@ with tab_second:
                 aaii=aaii,
                 lights=lights,
                 win_rates=win_rates,
-                h_code=so_h_code,
+                h_code=so_h_code if so_h_code in win_rates else "126D",
                 win_val=win_rates.get(so_h_code, win_rates["126D"])["final_win_rate"],
-                active_chart_range=so_range,
+                active_chart_range=win_code,
                 viewed_snapshot_str=so_snapshot_str,
                 form_action_url=SECOND_ORDER_FORM_ACTION_URL,
                 entry_map=second_order_entry_map,
-                extra_lead_note="📌 本頁紅燈對應上一頁綠燈（兩頁對做）——你相信第幾層思考？",
+                extra_lead_note="📌 本頁第一波恐慌對應上一頁綠燈（兩頁對做）——你相信第幾層思考？",
             )
 
 with tab_brief:
@@ -2191,12 +2396,12 @@ with tab_acad:
             "Hirshleifer & Teoh (2003) 羊群行為；Kahneman & Tversky (1979) 前景理論；Andrew Lo (2004) 適應性市場假說。相似的停損與分批掛單容易在明顯關卡形成流動性聚集，增加假突破或掃損的結構摩擦。",
         ),
         (
-            "3. 唐奇安通道與錨定偏誤突破",
-            "Richard Donchian 海龜突破法則；Jegadeesh & Titman (1993) 動能異象。投資人常對近期高點產生錨定偏誤，觀察前 10 日／前 20 日高點（以 .shift(1) 防前視偏誤）有助於分辨單純反彈與結構轉強。",
+            "3. 選擇權避險期限與通道突破",
+            "Bollen & Whaley (2004)、Mixon (2007)、Gârleanu et al. (2009) 選擇權避險與期限結構；Richard Donchian 海龜突破法則。恐慌時買進的避險選擇權有固定存續窗口，逾時則屬獨立事件；突破前波高低點則有助分辨反彈與轉強。",
         ),
         (
             "4. 波動率狀態轉換與分歧過濾",
-            "Hamilton (1989) 狀態轉換模型；Whaley (2009) VIX 均值回歸與尾部風險。價格創高但 VIX 同步走高（VIX Divergence）常代表對沖需求上升；突破搭配 VIX 收斂則代表波動壓力緩解。",
+            "Hamilton (1989) 狀態轉換模型；Whaley (2009) VIX 均值回歸與尾部風險。第二波恐慌若跌破第一波低點（二次恐慌探底）需留心三度下跌；若守住第一波低點則進入二次止跌觀察。",
         ),
     ]
     for idx, (p_title, p_body) in enumerate(pillars_cards):
@@ -2212,9 +2417,9 @@ with tab_acad:
 
     h_cols = st.columns(3)
     hyp_cards = [
-        ("H1 一階接刀陷阱假說", "在恐慌指標初升或 VIX 急升階段立即逆向重壓，相比等待突破與波動率回落，更容易承受較深的回檔與負偏態風險。"),
-        ("H2 VIX 分歧過濾假說", "突破前高若伴隨 VIX 走高，假突破風險較高；要求 VIX 同步收斂可作為過濾雜訊的輔助條件。"),
-        ("H3 非對稱報酬分佈假說", "結合 10 日試單、20 日確認與 10 日低點移動防守的結構，旨在控制左尾極端回檔並保留右尾趨勢空間。"),
+        ("H1 一階接刀陷阱假說", "在第一波雙燈／三燈恐慌剛亮起就立即逆向重壓，相比等待第二波驗算與結構確認，更容易承受二次恐慌探底或三度下跌。"),
+        ("H2 破底與止跌分流假說", "第二波恐慌高點若跌破第一波股價低點，下行與三度探底風險較高；若守住第一波低點，則較有機會進入二次止跌修復。"),
+        ("H3 選擇權到期窗口假說", "第一波與第二波若間隔超過選擇權主力到期週期上限（5 / 21 / 42 / 63 交易日），多半已脫離同一輪避險對沖循環，宜視為獨立事件。"),
     ]
     for idx, (h_title, h_body) in enumerate(hyp_cards):
         with h_cols[idx]:
