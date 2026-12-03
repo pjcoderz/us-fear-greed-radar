@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-03 17:17 UTC+8",
+  "updated_at": "2026-12-03 17:40 UTC+8",
   "alert_threshold": 90.0,
   "sp500": {
     "close": 7401.26,
@@ -11,7 +11,7 @@
     "prev_close": 32.43
   },
   "vix": {
-    "vix": 19.02,
+    "vix": 19.32,
     "vix_prev": 18.38
   },
   "aaii": {
@@ -74,7 +74,7 @@
       "close": 7401.26,
       "upper_10": 7404.2,
       "upper_20": 7619.38,
-      "vix_pct_chg": 3.48,
+      "vix_pct_chg": 5.11,
       "is_alert": true
     },
     "NDX": {
@@ -85,7 +85,7 @@
       "close": 27367.56,
       "upper_10": 27523.77,
       "upper_20": 28374.25,
-      "vix_pct_chg": 3.48,
+      "vix_pct_chg": 5.11,
       "is_alert": true
     }
   }
