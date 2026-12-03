@@ -155,17 +155,20 @@ I18N = {
             "2011+": "2011 年至今",
             "ALL": "全部歷史",
         },
+        "show_caption_toggle": "顯示圖說解讀",
         "chart_caption": (
             "同向門檻解讀：三條線皆為「越高＝越恐慌」，紅色虛線（100%）為逆向買點綠燈門檻"
             "（CNN_Fear ≥ 75 即原 CNN ≤ 25；VIX ≥ 30；AAII_Bearish ≥ 50%）。指標尚未發展或缺漏期間直接留白；"
-            "滑鼠移過或手指點選任一日期，十字準星 Tooltip 會同步顯示該日「S&P 500 距前高回檔比例」。"
+            "滑鼠移過或手指點選任一日期，十字準星 Tooltip 會同步顯示該日「該指數距前高回檔比例」。"
         ),
-        "bench_expander": "📉 點開平行大盤價格走勢對照（S&P 500 / NASDAQ-100，與上方時間區間同步）",
+        "bench_expander": "📉 點開平行大盤價格走勢對照（同日十字準星連動，與上方時間區間同步）",
         "bench_opts": ["S&P 500 (^GSPC)", "NASDAQ-100 (^NDX)"],
         "bench_caption": (
-            "純背景基準參考圖層（不參與情緒燈號運算）；Y 軸已依選定區間高低點縮放（保留真實點位）以凸顯波段轉折。"
+            "平行對照解讀：上方三條線皆為「越高＝越恐慌」，紅色虛線（100%）為逆向買點綠燈門檻"
+            "（CNN_Fear ≥ 75 即原 CNN ≤ 25；VIX ≥ 30；AAII_Bearish ≥ 50%），缺漏期間直接留白。"
+            "下方大盤走勢為純背景基準參考圖層（不參與情緒燈號運算），Y 軸已依選定區間高低點縮放（保留真實點位）以凸顯波段轉折；"
             "實心點大小代表當日亮燈數（1/2/3 燈），外圈標示區間最高點（深綠圈）與最低點（橘紅圈）；"
-            "滑鼠移過或點選可看垂直準星與懸浮視窗（三指標皆為越高越恐慌，達標指標前方顯示 🟢）。"
+            "滑鼠移過或點選可看上下同日垂直準星與懸浮視窗（含該指數距前高回檔比例與 🟢 達標指標）。"
         ),
         "bench_pending": "⏳ 平行指數收盤序列將於下一次 GitHub Actions 更新後顯示。",
         "so_title": "🧠 恐慌指數二階思考：雙燈以上且價格弱勢定第一波（搶進日錨點），隔天起算追蹤二次探底與止跌",
@@ -286,17 +289,19 @@ I18N = {
             "2011+": "2011+",
             "ALL": "ALL",
         },
+        "show_caption_toggle": "Show Chart Caption",
         "chart_caption": (
             "Unified Threshold Interpretation: Higher = More Panic across all three lines. "
             "The red dashed line (100%) marks the contrarian green-light threshold (CNN_Fear ≥ 75, VIX ≥ 30, AAII_Bearish ≥ 50%). "
-            "Missing historical periods are left blank; hover or tap any date to inspect S&P 500 drawdown from prior peak."
+            "Missing historical periods are left blank; hover or tap any date to inspect index drawdown from prior peak."
         ),
-        "bench_expander": "📉 Expand Parallel Equity Benchmark (S&P 500 / NASDAQ-100, synced with time range above)",
+        "bench_expander": "📉 Expand Parallel Equity Benchmark (Synced Crosshair, Same Time Range)",
         "bench_opts": ["S&P 500 (^GSPC)", "NASDAQ-100 (^NDX)"],
         "bench_caption": (
-            "Pure background reference chart (not used in signal calculation) with Y-axis scaled to window min/max (non-zero) to highlight turning points. "
+            "Unified Threshold Interpretation: Higher = More Panic across all three lines; red dashed line (100%) marks the contrarian green-light threshold "
+            "(CNN_Fear ≥ 75, VIX ≥ 30, AAII_Bearish ≥ 50%). Bottom chart is a pure background reference (not used in signal calculation) with Y-axis scaled to window min/max (non-zero). "
             "Dot size reflects active green lights (1/2/3); outer rings mark window high (green ring) and low (orange-red ring). "
-            "Hover/tap for crosshair and tooltip (all 3 gauges higher = more panic; 🟢 prefixes triggered thresholds)."
+            "Hover/tap for synced vertical crosshair and tooltip (including index drawdown from prior peak and 🟢 triggered thresholds)."
         ),
         "bench_pending": "⏳ Parallel index series will appear after the next GitHub Actions update.",
         "so_title": "🧠 Second-Order Panic Thinking: ≥2 Lights + Price Weakness Anchors Wave 1 (Day 0), Tracking Retest From Day 1",
@@ -417,15 +422,17 @@ I18N = {
             "2011+": "2011年〜",
             "ALL": "全期間",
         },
+        "show_caption_toggle": "チャート解説を表示",
         "chart_caption": (
             "統一閾値の見方：3本とも「上に行くほど恐怖が強い」ことを示し、赤破線（100%）が逆張り買い基準"
-            "（CNN_Fear ≥ 75、VIX ≥ 30、AAII_Bearish ≥ 50%）です。未整備期間は空白表示、カーソルを合わせるとS&P 500高値からの下落率を表示します。"
+            "（CNN_Fear ≥ 75、VIX ≥ 30、AAII_Bearish ≥ 50%）です。未整備期間は空白表示、カーソルを合わせると当該指数の高値からの下落率を表示します。"
         ),
-        "bench_expander": "📉 並行株価指数チャートを開く（S&P 500 / NASDAQ-100、上の期間と連動）",
+        "bench_expander": "📉 並行株価指数チャートを開く（クロスヘア連動・上の期間と同期）",
         "bench_opts": ["S&P 500 (^GSPC)", "NASDAQ-100 (^NDX)"],
         "bench_caption": (
-            "背景基準レイヤー（シグナル計算には不使用）。Y軸は期間高低点に合わせて調整し波段の起伏を見やすくしています。"
-            "ドットサイズは点灯数（1/2/3灯）、外枠は期間最高値（緑枠）と最安値（オレンジ枠）を示します。"
+            "統一閾値の見方：3本とも「上に行くほど恐怖が強い」ことを示し、赤破線（100%）が逆張り買い基準（CNN_Fear ≥ 75、VIX ≥ 30、AAII_Bearish ≥ 50%）です。"
+            "下段チャートは背景基準レイヤー（シグナル計算には不使用）で、Y軸は期間高低点に合わせて調整しています。"
+            "ドットサイズは点灯数（1/2/3灯）、外枠は期間最高値（緑枠）と最安値（オレンジ枠）を示し、カーソル連動で下落率と🟢点灯指標を表示します。"
         ),
         "bench_pending": "⏳ 次回の GitHub Actions 更新後に指数チャートが表示されます。",
         "so_title": "🧠 恐怖指数の二階思考：2灯以上＋価格弱気で第1波（押し目買い日）を固定し、翌日から二番底・下げ止まりを追跡",
@@ -1252,7 +1259,7 @@ def main():
 
         if df is not None and not df.empty:
             st.subheader(t["chart_header"])
-            col_m, col_r = st.columns([1.3, 1])
+            col_m, col_r, col_idx_top = st.columns([1.25, 1.05, 1.1])
             with col_m:
                 chart_mode = st.radio("Mode", t["chart_modes"], index=0, horizontal=True, label_visibility="collapsed")
             with col_r:
@@ -1264,12 +1271,34 @@ def main():
                     horizontal=True,
                     label_visibility="collapsed",
                 )
+            with col_idx_top:
+                b_choice = st.radio(
+                    "Benchmark",
+                    t["bench_opts"],
+                    horizontal=True,
+                    label_visibility="collapsed",
+                    key="t1_top_bench_choice",
+                )
+
+            show_t1_caption = st.checkbox(t["show_caption_toggle"], value=True, key="t1_show_caption")
 
             sub = filter_df_by_range(df, rng)
             if chart_mode == t["chart_modes"][1]:
                 sub = sub.set_index("Date").resample("W-FRI").last().reset_index()
 
-            plot_df = pd.DataFrame({"Date": sub["Date"]})
+            b_col = "SP500" if b_choice == t["bench_opts"][0] else "NDX"
+            if b_col in sub.columns:
+                idx_s = pd.to_numeric(sub[b_col], errors="coerce")
+                cum_peak = idx_s.cummax()
+                idx_drawdown = ((idx_s / cum_peak - 1.0) * 100.0).round(2)
+            elif "SP500" in sub.columns:
+                sp_s = pd.to_numeric(sub["SP500"], errors="coerce")
+                cum_peak = sp_s.cummax()
+                idx_drawdown = ((sp_s / cum_peak - 1.0) * 100.0).round(2)
+            else:
+                idx_drawdown = pd.Series(np.nan, index=sub.index)
+
+            plot_df = pd.DataFrame({"Date": sub["Date"], "Idx_Drawdown": idx_drawdown})
             if cnn_col is not None and cnn_col in sub.columns:
                 plot_df["CNN_Fear (%)"] = (100.0 - pd.to_numeric(sub[cnn_col], errors="coerce")) / 75.0 * 100.0
             if "VIX" in sub.columns:
@@ -1277,23 +1306,24 @@ def main():
             if chart_mode == t["chart_modes"][1] and "AAII_Bearish" in sub.columns:
                 plot_df["AAII_Bearish (%)"] = pd.to_numeric(sub["AAII_Bearish"], errors="coerce") / 50.0 * 100.0
 
-            if "SP500" in sub.columns:
-                sp_s = pd.to_numeric(sub["SP500"], errors="coerce")
-                cum_peak = sp_s.cummax()
-                plot_df["SP500_Drawdown"] = ((sp_s / cum_peak - 1.0) * 100.0).round(2)
-            else:
-                plot_df["SP500_Drawdown"] = np.nan
-
             val_cols = [c for c in ["CNN_Fear (%)", "VIX (%)", "AAII_Bearish (%)"] if c in plot_df.columns]
             melted = plot_df.melt(
-                id_vars=["Date", "SP500_Drawdown"],
+                id_vars=["Date", "Idx_Drawdown"],
                 value_vars=val_cols,
                 var_name="Indicator",
                 value_name="Threshold_Pct",
             ).dropna(subset=["Threshold_Pct"])
 
+            shared_hover = alt.selection_point(
+                name="t1_shared_hover",
+                nearest=True,
+                on="pointerover",
+                fields=["Date"],
+                empty=False,
+            )
+
+            top_chart = None
             if not melted.empty:
-                nearest = alt.selection_point(nearest=True, on="pointerover", fields=["Date"], empty=False)
                 line = (
                     alt.Chart(melted)
                     .mark_line(strokeWidth=2.2)
@@ -1318,32 +1348,26 @@ def main():
                     alt.Chart(melted)
                     .mark_point()
                     .encode(x="Date:T", opacity=alt.value(0))
-                    .add_params(nearest)
+                    .add_params(shared_hover)
                 )
                 points = line.mark_point(size=65).encode(
-                    opacity=alt.condition(nearest, alt.value(1), alt.value(0)),
+                    opacity=alt.condition(shared_hover, alt.value(1), alt.value(0)),
                     tooltip=[
                         alt.Tooltip("Date:T", title="日期", format="%Y-%m-%d"),
                         alt.Tooltip("Indicator:N", title="指標"),
                         alt.Tooltip("Threshold_Pct:Q", title="門檻比例(%)", format=".1f"),
-                        alt.Tooltip("SP500_Drawdown:Q", title="S&P 500 距前高回檔(%)", format="+.2f"),
+                        alt.Tooltip("Idx_Drawdown:Q", title="該指數距前高回檔比例(%)", format="+.2f"),
                     ],
                 )
                 rules = (
                     alt.Chart(melted)
                     .mark_rule(color="#94A3B8", strokeDash=[3, 3])
                     .encode(x="Date:T")
-                    .transform_filter(nearest)
+                    .transform_filter(shared_hover)
                 )
-                st.altair_chart(
-                    alt.layer(line, rule, selectors, points, rules).properties(height=360).interactive(bind_y=False),
-                    use_container_width=True,
-                )
-                st.caption(t["chart_caption"])
+                top_chart = alt.layer(line, rule, selectors, points, rules).properties(height=330)
 
             with st.expander(t["bench_expander"], expanded=False):
-                b_choice = st.radio("Benchmark", t["bench_opts"], horizontal=True, label_visibility="collapsed")
-                b_col = "SP500" if b_choice == t["bench_opts"][0] else "NDX"
                 if b_col in sub.columns and sub[b_col].dropna().shape[0] > 1:
                     price_raw = pd.to_numeric(sub[b_col], errors="coerce")
                     cnn_raw = (
@@ -1372,6 +1396,7 @@ def main():
                         {
                             "Date": sub["Date"],
                             "Price": price_raw,
+                            "Idx_Drawdown": idx_drawdown,
                             "Lights_Count": lights_s,
                             "CNN_Fear_Val": cnn_fear_s.round(1),
                             "VIX_Fear_Val": vix_raw.round(2),
@@ -1414,7 +1439,6 @@ def main():
                             for _, r in b_df.iterrows()
                         ]
 
-                        b_nearest = alt.selection_point(nearest=True, on="pointerover", fields=["Date"], empty=False)
                         b_area = (
                             alt.Chart(b_df)
                             .mark_area(
@@ -1475,7 +1499,7 @@ def main():
                             alt.Chart(b_df)
                             .mark_point()
                             .encode(x="Date:T", opacity=alt.value(0))
-                            .add_params(b_nearest)
+                            .add_params(shared_hover)
                         )
                         b_hover_pt = (
                             alt.Chart(b_df)
@@ -1483,10 +1507,11 @@ def main():
                             .encode(
                                 x="Date:T",
                                 y="Price:Q",
-                                opacity=alt.condition(b_nearest, alt.value(1), alt.value(0)),
+                                opacity=alt.condition(shared_hover, alt.value(1), alt.value(0)),
                                 tooltip=[
                                     alt.Tooltip("Date:T", title="日期", format="%Y-%m-%d"),
                                     alt.Tooltip("Price:Q", title=f"{b_choice} 收盤", format=",.2f"),
+                                    alt.Tooltip("Idx_Drawdown:Q", title="該指數距前高回檔比例(%)", format="+.2f"),
                                     alt.Tooltip("CNN_Tip:N", title="CNN恐慌度(越高越恐慌, ≥75)"),
                                     alt.Tooltip("VIX_Tip:N", title="VIX恐慌度(越高越恐慌, ≥30)"),
                                     alt.Tooltip("AAII_Tip:N", title="AAII看空%(越高越恐慌, ≥50%)"),
@@ -1498,19 +1523,35 @@ def main():
                             alt.Chart(b_df)
                             .mark_rule(color="#94A3B8", strokeDash=[3, 3])
                             .encode(x="Date:T")
-                            .transform_filter(b_nearest)
+                            .transform_filter(shared_hover)
                         )
-                        st.altair_chart(
-                            alt.layer(b_area, lit_pts, ext_rings, b_selectors, b_hover_pt, b_rules)
-                            .properties(height=265)
-                            .interactive(bind_y=False),
-                            use_container_width=True,
+                        bot_chart = alt.layer(b_area, lit_pts, ext_rings, b_selectors, b_hover_pt, b_rules).properties(
+                            height=250
                         )
-                        st.caption(t["bench_caption"])
+
+                        if top_chart is not None:
+                            merged_chart = (
+                                alt.vconcat(top_chart, bot_chart, spacing=14)
+                                .resolve_scale(x="shared")
+                                .interactive(bind_y=False)
+                            )
+                            st.altair_chart(merged_chart, use_container_width=True)
+                            if show_t1_caption:
+                                st.caption(t["bench_caption"])
+                            st.session_state["t1_vconcat_rendered"] = True
+                        else:
+                            st.altair_chart(bot_chart.interactive(bind_y=False), use_container_width=True)
+                            if show_t1_caption:
+                                st.caption(t["bench_caption"])
                     else:
                         st.info(t["bench_pending"])
                 else:
                     st.info(t["bench_pending"])
+
+            if not st.session_state.pop("t1_vconcat_rendered", False) and top_chart is not None:
+                st.altair_chart(top_chart.interactive(bind_y=False), use_container_width=True)
+                if show_t1_caption:
+                    st.caption(t["chart_caption"])
 
     # =========================================================================
     # TAB 2: 恐慌指數二階思考
