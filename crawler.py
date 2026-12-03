@@ -1,4 +1,3 @@
-
 import asyncio
 import datetime
 import glob
@@ -36,30 +35,30 @@ HEADERS = {
 }
 
 SECOND_ORDER_META = {
-    "trap": {
-        "label": "🔴 陷阱燈 (TRAP ALERT)",
+    "first_wave_trap": {
+        "label": "🔴 陷阱燈 / 第一波恐慌",
         "alert": True,
-        "note": "VIX 高位急升或波動擴張，一階接刀／賣 Put 易遭二次反身性擠壓，宜嚴控風險。",
+        "note": "本頁紅燈常對應上一頁綠燈；第一波搶反彈易套牢成失望賣壓，先等是否二次下探，不急著一次重壓。",
     },
-    "bull_trap": {
-        "label": "⚠️ 假突破警告 (BULL TRAP)",
+    "second_dip_panic": {
+        "label": "🟠 二次恐慌探底",
         "alert": True,
-        "note": "價格越過前 10 日高點但 VIX 同步走高，需防範對沖需求升高與假突破反轉。",
+        "note": "出現二次下跌且恐慌程度高於前一波，較接近情緒宣洩尾聲，但仍保留三度下跌警覺，緊盯止跌訊號。",
     },
-    "full_breakout": {
-        "label": "🟢 獵殺燈 (FULL BREAKOUT)",
+    "second_stabilize": {
+        "label": "🟡 二次止跌",
         "alert": True,
-        "note": "突破前 20 日高點且 VIX 回落、處於相對低檔，動能與波動率結構較一致。",
+        "note": "恐慌不再惡化且價格不再破底，進入二次止跌觀察與小額試單階段，仍須防範假止跌。",
     },
-    "scout": {
-        "label": "🟡 試單燈 (SCOUT ENTRY)",
-        "alert": False,
-        "note": "站上近 10 日高點且 VIX 轉弱回落，屬早期動能轉換觀察區間。",
+    "confirmed_reversal": {
+        "label": "🟢 確認轉強",
+        "alert": True,
+        "note": "恐慌降溫且站穩前 20 日高點，結構轉強，依紀律跟進並設好防守。",
     },
     "dormant": {
-        "label": "⚪ 休眠燈 (DORMANT / CHOP)",
+        "label": "⚪ 休眠燈",
         "alert": False,
-        "note": "尚未觸發突破或極端波動條件，維持既有觀察節奏，不盲目猜底追高。",
+        "note": "近期無雙燈／三燈恐慌背景且無二次探底或轉強訊號，維持常態觀察。",
     },
 }
 
@@ -347,39 +346,48 @@ def compute_empirical_win_rates(df, cnn_now, vix_now, aaii_bear_now):
 
 
 def compute_second_order_summary(df, col_name, display_name):
-    """使用既有收盤序列與 .shift(1) 防前視偏誤，回傳最新二階狀態摘要"""
+    """
+    二階思考狀態燈號（先檢視近 20 日內是否出現第一頁雙燈/三燈，再判斷第一波陷阱、
+    二次恐慌探底、二次止跌或確認轉強；所有高低點均以 .shift(1) 防前視偏誤）。
+    """
+    default_res = {
+        "asset": display_name,
+        "state": "dormant",
+        "label": SECOND_ORDER_META["dormant"]["label"],
+        "note": SECOND_ORDER_META["dormant"]["note"],
+        "close": None,
+        "upper_10": None,
+        "upper_20": None,
+        "vix_pct_chg": 0.0,
+        "is_alert": False,
+    }
     if df is None or df.empty or col_name not in df.columns:
-        return {
-            "asset": display_name,
-            "state": "dormant",
-            "label": SECOND_ORDER_META["dormant"]["label"],
-            "note": SECOND_ORDER_META["dormant"]["note"],
-            "close": None,
-            "upper_10": None,
-            "upper_20": None,
-            "vix_pct_chg": 0.0,
-            "is_alert": False,
-        }
+        return default_res
 
     price = pd.to_numeric(df[col_name], errors="coerce")
     vix = pd.to_numeric(df.get("VIX", pd.Series(index=df.index, dtype=float)), errors="coerce")
+    cnn = pd.to_numeric(df.get("CNN_FG", pd.Series(index=df.index, dtype=float)), errors="coerce")
+    aaii = pd.to_numeric(df.get("AAII_Bearish", pd.Series(index=df.index, dtype=float)), errors="coerce")
+
+    g_cnn = (cnn <= 25.0).astype(int)
+    g_vix = (vix >= 30.0).astype(int)
+    g_aaii = (aaii >= 50.0).astype(int)
+    green_cnt = g_cnn + g_vix + g_aaii
+    has_prior_signal = (green_cnt.rolling(20, min_periods=1).max() >= 2) | (vix.rolling(20, min_periods=1).max() >= 28.0)
+
     u10 = price.rolling(10).max().shift(1)
     u20 = price.rolling(20).max().shift(1)
+    l10 = price.rolling(10).min().shift(1)
     vix_chg = vix.pct_change()
+    vix_prev1 = vix.shift(1)
+    vix_prev2 = vix.shift(2)
+    c_prev1 = price.shift(1)
+    l10_prev1 = l10.shift(1)
+    vix_max_10_prev = vix.rolling(10).max().shift(1)
 
     valid_idx = price.dropna().index
     if valid_idx.empty:
-        return {
-            "asset": display_name,
-            "state": "dormant",
-            "label": SECOND_ORDER_META["dormant"]["label"],
-            "note": SECOND_ORDER_META["dormant"]["note"],
-            "close": None,
-            "upper_10": None,
-            "upper_20": None,
-            "vix_pct_chg": 0.0,
-            "is_alert": False,
-        }
+        return default_res
 
     last_dt = valid_idx[-1]
     c = float(price.loc[last_dt])
@@ -387,15 +395,63 @@ def compute_second_order_summary(df, col_name, display_name):
     dv = float(vix_chg.loc[last_dt]) if pd.notna(vix_chg.loc[last_dt]) else None
     h10 = float(u10.loc[last_dt]) if pd.notna(u10.loc[last_dt]) else None
     h20 = float(u20.loc[last_dt]) if pd.notna(u20.loc[last_dt]) else None
+    l10_now = float(l10.loc[last_dt]) if pd.notna(l10.loc[last_dt]) else None
+    prior_ok = bool(has_prior_signal.loc[last_dt]) if pd.notna(has_prior_signal.loc[last_dt]) else False
 
-    if v is not None and v >= 28.0 and dv is not None and dv > 0.03:
-        state_key = "trap"
-    elif h10 is not None and c > h10 and dv is not None and dv > 0.03:
-        state_key = "bull_trap"
-    elif h20 is not None and c > h20 and dv is not None and dv < 0.0 and v is not None and v < 25.0:
-        state_key = "full_breakout"
-    elif h10 is not None and c > h10 and (h20 is None or c <= h20) and dv is not None and dv < 0.0:
-        state_key = "scout"
+    v1 = float(vix_prev1.loc[last_dt]) if pd.notna(vix_prev1.loc[last_dt]) else None
+    v2 = float(vix_prev2.loc[last_dt]) if pd.notna(vix_prev2.loc[last_dt]) else None
+    c1 = float(c_prev1.loc[last_dt]) if pd.notna(c_prev1.loc[last_dt]) else None
+    l10_1 = float(l10_prev1.loc[last_dt]) if pd.notna(l10_prev1.loc[last_dt]) else None
+    vmax10 = float(vix_max_10_prev.loc[last_dt]) if pd.notna(vix_max_10_prev.loc[last_dt]) else None
+
+    is_second_dip = (
+        prior_ok
+        and l10_now is not None
+        and c < l10_now
+        and (
+            (vmax10 is not None and v is not None and v >= vmax10)
+            or (dv is not None and dv > 0.03)
+        )
+    )
+    is_second_stab = (
+        prior_ok
+        and not is_second_dip
+        and l10_now is not None
+        and c >= l10_now
+        and (c1 is not None and l10_1 is not None and c1 >= l10_1)
+        and (
+            (v is not None and v1 is not None and v <= v1)
+            or (v is not None and v1 is not None and v2 is not None and v < v1 and v1 < v2)
+        )
+        and (h20 is None or c <= h20)
+    )
+    is_confirmed = (
+        prior_ok
+        and h20 is not None
+        and c > h20
+        and v is not None
+        and v < 25.0
+        and (dv is None or dv <= 0.0)
+    )
+    is_first_trap = (
+        prior_ok
+        and not is_second_dip
+        and not is_second_stab
+        and not is_confirmed
+        and (
+            (v is not None and v >= 28.0)
+            or (dv is not None and dv > 0.03)
+        )
+    )
+
+    if is_second_dip:
+        state_key = "second_dip_panic"
+    elif is_second_stab:
+        state_key = "second_stabilize"
+    elif is_confirmed:
+        state_key = "confirmed_reversal"
+    elif is_first_trap:
+        state_key = "first_wave_trap"
     else:
         state_key = "dormant"
 
@@ -622,7 +678,6 @@ def send_notifications(payload):
     win_126 = payload["win_rates"]["126D"]["final_win_rate"]
     base_body = _build_digest_body(payload)
 
-    # 第一軌：每日戰情快報（每次執行固定寄送）
     daily_subject = f"📊【等燈燈每日戰情快報】{green_count}/3 燈｜6M 勝率 {win_126}%"
     try:
         _send_gmail_message(gmail_user, gmail_pass, recipient, daily_subject, base_body)
@@ -630,7 +685,6 @@ def send_notifications(payload):
     except Exception as e:
         print(f"[WARN] Failed to send daily brief email: {e}")
 
-    # 第二軌：一階雙燈以上 或 二階高風險／特殊訊號觸發時，連動寄出高戒備警報信
     so = payload.get("second_order", {})
     sp_so = so.get("SP500", {})
     ndx_so = so.get("NDX", {})
@@ -647,7 +701,7 @@ def send_notifications(payload):
         alert_subject = f"🚨🚨【等燈燈高戒備警報】{reason_str}｜6M 勝率 {win_126}%"
         alert_body = (
             f"⚠️ 觸發提醒原因：{reason_str}\n"
-            "請打開儀表板檢視盤面結構、波動率變化與分批節奏！\n"
+            "請打開儀表板檢視盤面結構、二次恐慌／止跌狀態與分批節奏！\n"
             "========================================\n\n"
             + base_body
         )
