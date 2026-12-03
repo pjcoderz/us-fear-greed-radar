@@ -52,7 +52,7 @@ SECOND_ORDER_META = {
     },
     "confirmed_reversal": {
         "label": "🟢 確認轉強",
-        "alert": True,
+        "alert": False,
         "note": "恐慌降溫且站穩前 20 日高點，結構轉強，依紀律跟進並設好防守。",
     },
     "dormant": {
@@ -347,8 +347,8 @@ def compute_empirical_win_rates(df, cnn_now, vix_now, aaii_bear_now):
 
 def compute_second_order_summary(df, col_name, display_name):
     """
-    二階思考狀態燈號（先檢視近 20 日內是否出現第一頁雙燈/三燈，再判斷第一波陷阱、
-    二次恐慌探底、二次止跌或確認轉強；所有高低點均以 .shift(1) 防前視偏誤）。
+    二階思考狀態燈號（與 app.py 同步：先看近 20 日雙燈/三燈背景，
+    再區分第一波恐慌陷阱、二次恐慌探底、二次止跌、確認轉強與休眠燈；嚴格 .shift(1)）。
     """
     default_res = {
         "asset": display_name,
@@ -373,84 +373,79 @@ def compute_second_order_summary(df, col_name, display_name):
     g_vix = (vix >= 30.0).astype(int)
     g_aaii = (aaii >= 50.0).astype(int)
     green_cnt = g_cnn + g_vix + g_aaii
-    has_prior_signal = (green_cnt.rolling(20, min_periods=1).max() >= 2) | (vix.rolling(20, min_periods=1).max() >= 28.0)
+    recent_multi_green = (green_cnt.rolling(20, min_periods=1).max().shift(1).fillna(0) >= 2)
 
     u10 = price.rolling(10).max().shift(1)
     u20 = price.rolling(20).max().shift(1)
     l10 = price.rolling(10).min().shift(1)
+    lw = price.rolling(10).min().shift(6)
+    vmax = vix.rolling(10).max().shift(6)
     vix_chg = vix.pct_change()
-    vix_prev1 = vix.shift(1)
-    vix_prev2 = vix.shift(2)
-    c_prev1 = price.shift(1)
-    l10_prev1 = l10.shift(1)
-    vix_max_10_prev = vix.rolling(10).max().shift(1)
 
     valid_idx = price.dropna().index
     if valid_idx.empty:
         return default_res
 
     last_dt = valid_idx[-1]
-    c = float(price.loc[last_dt])
-    v = float(vix.loc[last_dt]) if pd.notna(vix.loc[last_dt]) else None
-    dv = float(vix_chg.loc[last_dt]) if pd.notna(vix_chg.loc[last_dt]) else None
-    h10 = float(u10.loc[last_dt]) if pd.notna(u10.loc[last_dt]) else None
-    h20 = float(u20.loc[last_dt]) if pd.notna(u20.loc[last_dt]) else None
-    l10_now = float(l10.loc[last_dt]) if pd.notna(l10.loc[last_dt]) else None
-    prior_ok = bool(has_prior_signal.loc[last_dt]) if pd.notna(has_prior_signal.loc[last_dt]) else False
+    pos = df.index.get_loc(last_dt)
 
-    v1 = float(vix_prev1.loc[last_dt]) if pd.notna(vix_prev1.loc[last_dt]) else None
-    v2 = float(vix_prev2.loc[last_dt]) if pd.notna(vix_prev2.loc[last_dt]) else None
-    c1 = float(c_prev1.loc[last_dt]) if pd.notna(c_prev1.loc[last_dt]) else None
-    l10_1 = float(l10_prev1.loc[last_dt]) if pd.notna(l10_prev1.loc[last_dt]) else None
-    vmax10 = float(vix_max_10_prev.loc[last_dt]) if pd.notna(vix_max_10_prev.loc[last_dt]) else None
+    c = float(price.iloc[pos])
+    v = float(vix.iloc[pos]) if pd.notna(vix.iloc[pos]) else np.nan
+    dv = float(vix_chg.iloc[pos]) if pd.notna(vix_chg.iloc[pos]) else np.nan
+    h10 = float(u10.iloc[pos]) if pd.notna(u10.iloc[pos]) else None
+    h20 = float(u20.iloc[pos]) if pd.notna(u20.iloc[pos]) else np.nan
+    lp = float(l10.iloc[pos]) if pd.notna(l10.iloc[pos]) else np.nan
+    lw_v = float(lw.iloc[pos]) if pd.notna(lw.iloc[pos]) else np.nan
+    vmax_v = float(vmax.iloc[pos]) if pd.notna(vmax.iloc[pos]) else np.nan
+    has_bg = bool(recent_multi_green.iloc[pos])
 
-    is_second_dip = (
-        prior_ok
-        and l10_now is not None
-        and c < l10_now
-        and (
-            (vmax10 is not None and v is not None and v >= vmax10)
-            or (dv is not None and dv > 0.03)
-        )
-    )
-    is_second_stab = (
-        prior_ok
-        and not is_second_dip
-        and l10_now is not None
-        and c >= l10_now
-        and (c1 is not None and l10_1 is not None and c1 >= l10_1)
-        and (
-            (v is not None and v1 is not None and v <= v1)
-            or (v is not None and v1 is not None and v2 is not None and v < v1 and v1 < v2)
-        )
-        and (h20 is None or c <= h20)
-    )
+    prev_c = float(price.iloc[pos - 1]) if pos >= 1 and pd.notna(price.iloc[pos - 1]) else np.nan
+    prev_v = float(vix.iloc[pos - 1]) if pos >= 1 and pd.notna(vix.iloc[pos - 1]) else np.nan
+    prev2_c = float(price.iloc[pos - 2]) if pos >= 2 and pd.notna(price.iloc[pos - 2]) else np.nan
+
     is_confirmed = (
-        prior_ok
-        and h20 is not None
-        and c > h20
-        and v is not None
-        and v < 25.0
-        and (dv is None or dv <= 0.0)
+        has_bg
+        and pd.notna(h20)
+        and (c > h20)
+        and pd.notna(v)
+        and (v < 25.0)
+        and (pd.isna(dv) or dv <= 0.0)
     )
-    is_first_trap = (
-        prior_ok
-        and not is_second_dip
-        and not is_second_stab
-        and not is_confirmed
+    is_second_dip_panic = (
+        has_bg
+        and pd.notna(lw_v)
+        and (c < lw_v)
+        and pd.notna(v)
+        and (pd.notna(vmax_v) and v >= vmax_v)
+    )
+    is_second_stabilize = (
+        has_bg
+        and (not is_second_dip_panic)
+        and pd.notna(lp)
+        and (c >= lp)
+        and pd.notna(prev_c)
+        and (c >= prev_c)
+        and (pd.isna(prev2_c) or prev_c >= prev2_c or (pd.notna(v) and pd.notna(prev_v) and v <= prev_v))
+    )
+    is_first_wave_trap = (
+        has_bg
+        and (not is_second_dip_panic)
+        and (not is_second_stabilize)
+        and (not is_confirmed)
         and (
-            (v is not None and v >= 28.0)
-            or (dv is not None and dv > 0.03)
+            (pd.notna(v) and v >= 25.0)
+            or (pd.notna(dv) and dv > 0.02)
+            or (pd.notna(prev_c) and c < prev_c)
         )
     )
 
-    if is_second_dip:
-        state_key = "second_dip_panic"
-    elif is_second_stab:
-        state_key = "second_stabilize"
-    elif is_confirmed:
+    if is_confirmed:
         state_key = "confirmed_reversal"
-    elif is_first_trap:
+    elif is_second_dip_panic:
+        state_key = "second_dip_panic"
+    elif is_second_stabilize:
+        state_key = "second_stabilize"
+    elif is_first_wave_trap:
         state_key = "first_wave_trap"
     else:
         state_key = "dormant"
@@ -463,8 +458,8 @@ def compute_second_order_summary(df, col_name, display_name):
         "note": meta["note"],
         "close": round(c, 2),
         "upper_10": round(h10, 2) if h10 is not None else None,
-        "upper_20": round(h20, 2) if h20 is not None else None,
-        "vix_pct_chg": round(dv * 100.0, 2) if dv is not None else 0.0,
+        "upper_20": round(h20, 2) if pd.notna(h20) else None,
+        "vix_pct_chg": round(float(dv) * 100.0, 2) if pd.notna(dv) else 0.0,
         "is_alert": bool(meta["alert"]),
     }
 
