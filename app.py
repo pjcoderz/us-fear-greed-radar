@@ -81,7 +81,7 @@ I18N = {
         "contact_header": "📬 專案與學術說明",
         "github_btn": "💻 GitHub 專案原始碼",
         "contact_btn": "✉️ 聯絡作者（回饋表單）",
-        "contact_desc": "本系統僅供行為財務學與投資情緒研究探討。",
+        "contact_desc": "本系統僅供行為財務學與投資情緒研究探討（開發者：pjcoderz）。",
         "meta_line": "資料更新：{updated} ｜ 累積瀏覽人次：{visitors:,} ｜ 寄信警報門檻：≥ {threshold}%",
         "tab_dashboard": "📊 即時指標與勝率儀表板",
         "tab_second": "🧠 恐慌指數二階思考",
@@ -141,7 +141,7 @@ I18N = {
         "bench_caption": "純背景基準參考圖層（不參與情緒燈號運算），可垂直對照上方情緒未亮燈時的緩跌與三燈齊亮時的位置。",
         "bench_pending": "⏳ 平行指數收盤序列將於下一次 GitHub Actions 更新後顯示。",
         "so_title": "🧠 恐慌指數二階思考：先看恐慌亮燈，再看二次下跌更恐慌與二次止跌",
-        "so_subtitle": "先檢查近期是否出現第一頁雙燈／三燈背景，再觀察第一波恐慌陷阱、二次下跌更恐慌（保留三度下跌警覺）、二次止跌與確認轉強（嚴格 .shift(1) 防前視偏誤）。",
+        "so_subtitle": "依選定時間區間內序列計算（嚴格 .shift(1) 防前視偏誤）：先看近期雙燈／三燈背景，再判別第一波恐慌陷阱、二次下跌更恐慌（保留三度下跌警覺）、二次止跌與確認轉強。",
         "so_contrast_banner": (
             "💡 **兩頁對做提示｜你相信第幾層思考？**\n\n"
             "本頁的 **🔴 陷阱燈 / 第一波恐慌**，往往正對應上一頁的 **🟢 逆向買點綠燈**——兩個指標看同一組市場變化，"
@@ -149,32 +149,32 @@ I18N = {
         ),
         "so_index_prompt": "選擇檢視標的（沿用既有資料）：",
         "so_index_opts": {"SP500": "S&P 500 (SP500)", "NDX": "NASDAQ-100 (NDX)"},
-        "so_range_prompt": "二階歷史觀察區間：",
+        "so_range_prompt": "二階歷史觀察區間（燈號與統計同步依此區間計算）：",
         "so_states": {
             "first_wave_trap": (
                 "🔴 陷阱燈 / 第一波恐慌",
                 "badge-red",
-                "近期有雙燈／三燈背景且恐慌仍在升溫（對應上一頁綠燈）。第一波搶反彈容易套牢變失望性賣壓，先看戲不硬接。",
+                "選定區間內近期有雙燈／三燈背景且恐慌仍在升溫（對應上一頁綠燈）。第一波搶反彈容易套牢變失望性賣壓，先看戲不硬接。",
             ),
             "second_dip_panic": (
                 "🟠 二次恐慌探底",
                 "badge-yellow",
-                "前一波已亮燈，現出現二次下跌且恐慌程度比前一波更高。理論上更接近恐慌宣洩尾聲，但仍保留可能三度下跌的警覺。",
+                "選定區間內前一波已亮燈，現出現二次下跌且恐慌程度比前一波更高。理論上更接近恐慌宣洩尾聲，但仍保留可能三度下跌的警覺。",
             ),
             "second_stabilize": (
                 "🟡 二次止跌",
                 "badge-yellow",
-                "經歷前一波亮燈與二次下探後，恐慌不再惡化且價格不再破底，進入「二次止跌」觀察與小額試探階段。",
+                "選定區間內經歷前一波亮燈與二次下探後，恐慌不再惡化且價格不再破底，進入「二次止跌」觀察與小額試探階段。",
             ),
             "confirmed_reversal": (
                 "🟢 確認轉強",
                 "badge-green",
-                "恐慌退潮且價格站穩前 20 日高點，結構轉強後依紀律跟進。",
+                "選定區間內恐慌退潮且價格站穩前 20 日高點，結構轉強後依紀律跟進。",
             ),
             "dormant": (
                 "⚪ 休眠燈",
                 "badge-yellow",
-                "近期沒有雙燈／三燈背景，也沒有二次探底或轉強訊號，維持常態觀察。",
+                "選定區間內近期沒有雙燈／三燈背景，也沒有二次探底或轉強訊號，維持常態觀察。",
             ),
         },
         "so_m_spot": "最新收盤價",
@@ -182,8 +182,8 @@ I18N = {
         "so_m_u20": "近 20 日高點 (shift 1)",
         "so_m_l10": "近 10 日低點 (shift 1)",
         "so_m_vix_chg": "VIX 日變動率",
-        "so_hist_header": "📊 二階燈號歷史統計（{horizon} 正報酬比例與平均報酬）",
-        "so_log_header": "🕒 最近 10 筆非休眠燈號觸發紀錄",
+        "so_hist_header": "📊 二階燈號區間統計（{range_lbl}｜{horizon} 正報酬比例與平均報酬）",
+        "so_log_header": "🕒 最近 10 筆非休眠燈號觸發紀錄（{range_lbl} 區間內）",
         "so_log_cols": ["日期", "二階燈號", "收盤價", "VIX", "VIX 日變動", "10日報酬", "選定週期報酬"],
         "so_snap_expander": "🔍 檢視目前將隨匿名投票記錄的「已檢視資料快照」",
         "brief_title": "🚦 等燈燈｜美股逆向情緒雷達快報",
@@ -214,7 +214,7 @@ I18N = {
             "- **Hirshleifer, D., & Teoh, S. H. (2003).** Herd behaviour and cascading in capital markets: A review and synthesis. *European Financial Management*, *9*(1), 25–66. https://doi.org/10.1111/1468-036x.00207\n"
             "- **Kahneman, D., & Tversky, A. (1979).** Prospect theory: An analysis of decision under risk. *Econometrica*, *47*(2), 263–292. https://doi.org/10.2307/1914185\n"
             "- **Lo, A. W. (2004).** The adaptive markets hypothesis: Market efficiency from an evolutionary perspective. *The Journal of Portfolio Management*, *30*(5), 15–29. https://doi.org/10.3905/jpm.2004.442611\n"
-            "- **Hamilton, J. D. (1989).** A new approach to the economic analysis of nonstationary time series and the business cycle. *Econometrica*, *57*(2), 357–384. https://doi.org/10.2307/1912559\n"
+            "- **Hamilton, J. D. (1989).** A new approach to the economic analysis of nonstationary time series and the business cycle. *Econometrica*, *57*(2), 357–384. https://doi.org/10.1912559\n"
             "- **Whaley, R. E. (2009).** Understanding the VIX. *The Journal of Portfolio Management*, *35*(3), 98–105. https://doi.org/10.3905/JPM.2009.35.3.098\n"
             "- **Jegadeesh, N., & Titman, S. (1993).** Returns to buying winners and selling losers: Implications for stock market efficiency. *The Journal of Finance*, *48*(1), 65–91. https://doi.org/10.1111/j.1540-6261.1993.tb04702.x\n"
             "- **Donchian, R. D. (1957).** High percentage trading. *Commodity Year Book*（通道突破與海龜法則脈絡補充：海龜交易實驗以價格通道突破規則進行趨勢追蹤實證，建議搭配具體研究或 Donchian 通道文獻引註）。\n\n"
@@ -296,7 +296,7 @@ I18N = {
         "bench_caption": "Pure background price reference layer (excluded from sentiment signal logic) for post-survey visual comparison.",
         "bench_pending": "⏳ Parallel index price series will appear after the next GitHub Actions run.",
         "so_title": "🧠 Second-Order Thinking: Panic Context, Second Dip & Second Stabilization",
-        "so_subtitle": "Checks recent multi-green-light context first, then distinguishes first-wave traps, deeper second-dip panic (with third-dip awareness), second stabilization, and confirmed reversal (strict .shift(1)).",
+        "so_subtitle": "Computed within the selected lookback window (strict .shift(1)): checks recent 2+ green-light context first, then first-wave traps, second-dip panic (with third-dip awareness), second stabilization, and confirmed reversal.",
         "so_contrast_banner": (
             "💡 **Two-Tab Contrast｜Which Order of Thinking Do You Trust?**\n\n"
             "**🔴 Trap / First-Wave Panic** here often aligns with **🟢 Contrarian Buy Green Light** on Tab 1—same data, opposite lens: "
@@ -305,21 +305,21 @@ I18N = {
         ),
         "so_index_prompt": "Select Index Series (Existing Data):",
         "so_index_opts": {"SP500": "S&P 500 (SP500)", "NDX": "NASDAQ-100 (NDX)"},
-        "so_range_prompt": "Second-Order Lookback Window:",
+        "so_range_prompt": "Second-Order Lookback Window (Syncs Signal & Stats):",
         "so_states": {
-            "first_wave_trap": ("🔴 TRAP / FIRST-WAVE PANIC", "badge-red", "Recent 2+ green-light context with rising/elevated fear; first-wave dip buyers risk disappointment selling."),
-            "second_dip_panic": ("🟠 SECOND-DIP PANIC", "badge-yellow", "Follows prior panic signal with a deeper price dip and higher fear; closer to capitulation in theory, though a third dip remains possible."),
-            "second_stabilize": ("🟡 SECOND STABILIZATION", "badge-yellow", "Follows prior signal and second dip with fear no longer worsening and price holding above recent lows."),
-            "confirmed_reversal": ("🟢 CONFIRMED REVERSAL", "badge-green", "Fear subsiding with price above 20-day prior high."),
-            "dormant": ("⚪ DORMANT", "badge-yellow", "No recent multi-light panic backdrop or secondary dip/stabilization signal."),
+            "first_wave_trap": ("🔴 TRAP / FIRST-WAVE PANIC", "badge-red", "Recent 2+ green-light context within selected window with rising/elevated fear; first-wave dip buyers risk disappointment selling."),
+            "second_dip_panic": ("🟠 SECOND-DIP PANIC", "badge-yellow", "Follows prior panic signal within selected window with a deeper price dip and higher fear; closer to capitulation in theory, though a third dip remains possible."),
+            "second_stabilize": ("🟡 SECOND STABILIZATION", "badge-yellow", "Follows prior signal and second dip within selected window with fear no longer worsening and price holding above recent lows."),
+            "confirmed_reversal": ("🟢 CONFIRMED REVERSAL", "badge-green", "Fear subsiding within selected window with price above 20-day prior high."),
+            "dormant": ("⚪ DORMANT", "badge-yellow", "No recent multi-light panic backdrop or secondary dip/stabilization signal within selected window."),
         },
         "so_m_spot": "Latest Close",
         "so_m_u10": "10D High (shift 1)",
         "so_m_u20": "20D High (shift 1)",
         "so_m_l10": "10D Low (shift 1)",
         "so_m_vix_chg": "VIX Daily % Chg",
-        "so_hist_header": "📊 Second-Order Regime Stats ({horizon} Win Rate & Avg Return)",
-        "so_log_header": "🕒 Last 10 Active Non-Dormant Signal Dates",
+        "so_hist_header": "📊 Second-Order Regime Stats ({range_lbl}｜{horizon} Win Rate & Avg Return)",
+        "so_log_header": "🕒 Last 10 Active Non-Dormant Signal Dates ({range_lbl})",
         "so_log_cols": ["Date", "Regime", "Close", "VIX", "VIX Chg", "Fwd 10D", "Selected Horizon"],
         "so_snap_expander": "🔍 Inspect 'Viewed Data Snapshot' Logged With Anonymous Survey",
         "brief_title": "🚦 Deng-Deng-Deng | US Contrarian Sentiment Brief",
@@ -350,7 +350,7 @@ I18N = {
             "- **Hirshleifer, D., & Teoh, S. H. (2003).** Herd behaviour and cascading in capital markets: A review and synthesis. *European Financial Management*, *9*(1), 25–66. https://doi.org/10.1111/1468-036x.00207\n"
             "- **Kahneman, D., & Tversky, A. (1979).** Prospect theory: An analysis of decision under risk. *Econometrica*, *47*(2), 263–292. https://doi.org/10.2307/1914185\n"
             "- **Lo, A. W. (2004).** The adaptive markets hypothesis: Market efficiency from an evolutionary perspective. *The Journal of Portfolio Management*, *30*(5), 15–29. https://doi.org/10.3905/jpm.2004.442611\n"
-            "- **Hamilton, J. D. (1989).** A new approach to the economic analysis of nonstationary time series and the business cycle. *Econometrica*, *57*(2), 357–384. https://doi.org/10.2307/1912559\n"
+            "- **Hamilton, J. D. (1989).** A new approach to the economic analysis of nonstationary time series and the business cycle. *Econometrica*, *57*(2), 357–384. https://doi.org/10.1912559\n"
             "- **Whaley, R. E. (2009).** Understanding the VIX. *The Journal of Portfolio Management*, *35*(3), 98–105. https://doi.org/10.3905/JPM.2009.35.3.098\n"
             "- **Jegadeesh, N., & Titman, S. (1993).** Returns to buying winners and selling losers: Implications for stock market efficiency. *The Journal of Finance*, *48*(1), 65–91. https://doi.org/10.1111/j.1540-6261.1993.tb04702.x\n"
             "- **Donchian, R. D. (1957).** High percentage trading. *Commodity Year Book*.\n\n"
@@ -431,7 +431,7 @@ I18N = {
         "bench_caption": "センチメント判定には含めない純粋な背景参照チャートです。",
         "bench_pending": "⏳ 次回の GitHub Actions 実行後に平行株価データが表示されます。",
         "so_title": "🧠 恐怖指数二階思考：直近点灯→二次下落の恐怖拡大→二次止跌",
-        "so_subtitle": "直近の2灯以上点灯を確認したうえで、第一波トラップ、二次下落での恐怖拡大（三度下落の可能性も考慮）、二次止跌、反転確認を判定します。",
+        "so_subtitle": "選択期間内のデータ系列で判定（.shift(1)使用）：直近の2灯以上点灯を確認したうえで、第一波トラップ、二次下落での恐怖拡大、二次止跌、反転確認を算出します。",
         "so_contrast_banner": (
             "💡 **二画面の対比｜あなたは何段階目の思考を信じますか？**\n\n"
             "本画面の **🔴 罠ランプ / 第一波の恐怖** は、前画面の **🟢 逆張り買い緑ランプ** と重なることがあります。"
@@ -439,21 +439,21 @@ I18N = {
         ),
         "so_index_prompt": "対象指数を選択（既存データ）：",
         "so_index_opts": {"SP500": "S&P 500 (SP500)", "NDX": "NASDAQ-100 (NDX)"},
-        "so_range_prompt": "二階思考の表示期間：",
+        "so_range_prompt": "二階思考の表示期間（ランプ・統計も連動）：",
         "so_states": {
-            "first_wave_trap": ("🔴 罠ランプ / 第一波の恐怖", "badge-red", "直近に複数点灯があり恐怖が上昇・高止まり中。第一波の飛びつき反発は失望売りに注意。"),
-            "second_dip_panic": ("🟠 二次下落・恐怖拡大", "badge-yellow", "先行点灯後に再下落し恐怖度がさらに上昇。底値に近づく理論的示唆がある一方、三度目の下落にも警戒。"),
-            "second_stabilize": ("🟡 二次止跌", "badge-yellow", "先行点灯と二次下落の後、恐怖悪化が止まり安値を割らずに下げ止まりを確認する段階。"),
-            "confirmed_reversal": ("🟢 反転確認", "badge-green", "恐怖が落ち着き、直近20日高値を超えて構造が上向いた状態。"),
-            "dormant": ("⚪ 休眠ランプ", "badge-yellow", "直近の複数点灯背景や二次下落・止跌シグナルはなく、通常観察段階。"),
+            "first_wave_trap": ("🔴 罠ランプ / 第一波の恐怖", "badge-red", "選択期間内の直近に複数点灯があり恐怖が上昇・高止まり中。第一波の飛びつき反発は失望売りに注意。"),
+            "second_dip_panic": ("🟠 二次下落・恐怖拡大", "badge-yellow", "選択期間内で先行点灯後に再下落し恐怖度がさらに上昇。底値に近づく理論的示唆がある一方、三度目の下落にも警戒。"),
+            "second_stabilize": ("🟡 二次止跌", "badge-yellow", "選択期間内で先行点灯と二次下落の後、恐怖悪化が止まり安値を割らずに下げ止まりを確認する段階。"),
+            "confirmed_reversal": ("🟢 反転確認", "badge-green", "選択期間内で恐怖が落ち着き、直近20日高値を超えて構造が上向いた状態。"),
+            "dormant": ("⚪ 休眠ランプ", "badge-yellow", "選択期間内の直近に複数点灯背景や二次下落・止跌シグナルはなく、通常観察段階。"),
         },
         "so_m_spot": "最新終値",
         "so_m_u10": "10日高値 (shift 1)",
         "so_m_u20": "20日高値 (shift 1)",
         "so_m_l10": "10日安値 (shift 1)",
         "so_m_vix_chg": "VIX 前日比",
-        "so_hist_header": "📊 二階ランプ別・過去実績（{horizon} 勝率・平均リターン）",
-        "so_log_header": "🕒 直近10回の非休眠シグナル発生日",
+        "so_hist_header": "📊 二階ランプ別・期間実績（{range_lbl}｜{horizon} 勝率・平均リターン）",
+        "so_log_header": "🕒 直近10回の非休眠シグナル発生日（{range_lbl}）",
         "so_log_cols": ["日付", "二階ランプ", "終値", "VIX", "VIX変化率", "10日後", "選択期間後"],
         "so_snap_expander": "🔍 匿名回答とともに記録される「閲覧データスナップショット」を確認",
         "brief_title": "🚦 等燈燈｜米国株逆張りセンチメント速報",
@@ -484,14 +484,14 @@ I18N = {
             "- **Hirshleifer, D., & Teoh, S. H. (2003).** Herd behaviour and cascading in capital markets: A review and synthesis. *European Financial Management*, *9*(1), 25–66. https://doi.org/10.1111/1468-036x.00207\n"
             "- **Kahneman, D., & Tversky, A. (1979).** Prospect theory: An analysis of decision under risk. *Econometrica*, *47*(2), 263–292. https://doi.org/10.2307/1914185\n"
             "- **Lo, A. W. (2004).** The adaptive markets hypothesis: Market efficiency from an evolutionary perspective. *The Journal of Portfolio Management*, *30*(5), 15–29. https://doi.org/10.3905/jpm.2004.442611\n"
-            "- **Hamilton, J. D. (1989).** A new approach to the economic analysis of nonstationary time series and the business cycle. *Econometrica*, *57*(2), 357–384. https://doi.org/10.2307/1912559\n"
+            "- **Hamilton, J. D. (1989).** A new approach to the economic analysis of nonstationary time series and the business cycle. *Econometrica*, *57*(2), 357–384. https://doi.org/10.1912559\n"
             "- **Whaley, R. E. (2009).** Understanding the VIX. *The Journal of Portfolio Management*, *35*(3), 98–105. https://doi.org/10.3905/JPM.2009.35.3.098\n"
             "- **Jegadeesh, N., & Titman, S. (1993).** Returns to buying winners and selling losers: Implications for stock market efficiency. *The Journal of Finance*, *48*(1), 65–91. https://doi.org/10.1111/j.1540-6261.1993.tb04702.x\n"
             "- **Donchian, R. D. (1957).** High percentage trading. *Commodity Year Book*.\n\n"
             "### 3. 免責事項\n\n"
             "本アプリケーションは行動ファイナンスの実証モデルを学ぶための学術・教育用途であり、投資助言ではありません。"
         ),
-        "so_acad_section_title": "🧩 二階思考・ボラティリティ構造拡張：四大理論・仮説・歴史事例",
+        "so_acad_section_title": "🧩 二階思考・ボラティリティ構造擴充：四大理論、假說與歷史案例",
         "so_acad_section_sub": "二階思考とブレイクアウト分析の主要理論、検証仮説（H1〜H3）、歴史的事例です（投資助言ではありません）。",
     },
 }
@@ -1933,49 +1933,53 @@ with tab_second:
             t["so_range_prompt"],
             options=["6M", "1Y", "3Y", "5Y", "ALL"],
             format_func=lambda r: t["range_labels"].get(r, r),
-            index=2,
+            index=1,
             horizontal=True,
             key="so_range_choice",
         )
 
-    df_so_all = compute_second_order_frame(df_hist, col_name=so_asset)
-    if df_so_all.empty:
+    if df_hist is None or df_hist.empty or so_asset not in df_hist.columns:
         st.info(t["bench_pending"])
     else:
-        max_dt_so = df_so_all.index.max()
+        max_dt_so = df_hist.index.max()
         so_days_map = {"6M": 183, "1Y": 365, "3Y": 1096, "5Y": 1826}
         if so_range in so_days_map and pd.notna(max_dt_so):
-            df_so_win = df_so_all[df_so_all.index >= (max_dt_so - pd.Timedelta(days=so_days_map[so_range]))]
+            df_hist_win = df_hist[df_hist.index >= (max_dt_so - pd.Timedelta(days=so_days_map[so_range]))]
         else:
-            df_so_win = df_so_all
+            df_hist_win = df_hist
 
-        latest_so = df_so_all.iloc[-1]
-        cur_state_key = str(latest_so["State"])
-        st_title, st_badge_cls, st_desc = t["so_states"].get(cur_state_key, t["so_states"]["dormant"])
+        # 依選定時間區間重新計算二階序列與最新燈號，避免區間與燈號判斷脫節
+        df_so_win = compute_second_order_frame(df_hist_win, col_name=so_asset)
+        if df_so_win.empty:
+            st.info(t["bench_pending"])
+        else:
+            latest_so = df_so_win.iloc[-1]
+            cur_state_key = str(latest_so["State"])
+            st_title, st_badge_cls, st_desc = t["so_states"].get(cur_state_key, t["so_states"]["dormant"])
 
-        spot_v = float(latest_so["Close"])
-        u10_v = float(latest_so["Upper_10"]) if pd.notna(latest_so["Upper_10"]) else None
-        u20_v = float(latest_so["Upper_20"]) if pd.notna(latest_so["Upper_20"]) else None
-        l10_v = float(latest_so["Lower_10"]) if pd.notna(latest_so["Lower_10"]) else None
-        vix_chg_v = float(latest_so["VIX_Pct_Chg"] * 100.0) if pd.notna(latest_so["VIX_Pct_Chg"]) else 0.0
+            spot_v = float(latest_so["Close"])
+            u10_v = float(latest_so["Upper_10"]) if pd.notna(latest_so["Upper_10"]) else None
+            u20_v = float(latest_so["Upper_20"]) if pd.notna(latest_so["Upper_20"]) else None
+            l10_v = float(latest_so["Lower_10"]) if pd.notna(latest_so["Lower_10"]) else None
+            vix_chg_v = float(latest_so["VIX_Pct_Chg"] * 100.0) if pd.notna(latest_so["VIX_Pct_Chg"]) else 0.0
+            range_lbl_now = t["range_labels"].get(so_range, so_range)
 
-        so_hero_html = (
-            "<div class='radar-card'>"
-            "<span class='" + st_badge_cls + "'>" + st_title + "</span>"
-            "<div class='metric-big'>" + t["so_index_opts"][so_asset] + " · " + f"{spot_v:,.2f}" + "</div>"
-            "<div style='opacity:0.9;'>" + st_desc + "</div>"
-            "</div>"
-        )
-        st.markdown(so_hero_html, unsafe_allow_html=True)
+            so_hero_html = (
+                "<div class='radar-card'>"
+                "<span class='" + st_badge_cls + "'>" + st_title + "</span>"
+                "<div class='metric-big'>" + t["so_index_opts"][so_asset] + " · " + f"{spot_v:,.2f}" + "</div>"
+                "<div style='opacity:0.9;'>" + st_desc + "</div>"
+                "</div>"
+            )
+            st.markdown(so_hero_html, unsafe_allow_html=True)
 
-        m_cols = st.columns(5)
-        m_cols[0].metric(t["so_m_spot"], f"{spot_v:,.2f}")
-        m_cols[1].metric(t["so_m_u10"], f"{u10_v:,.2f}" if u10_v is not None else "N/A")
-        m_cols[2].metric(t["so_m_u20"], f"{u20_v:,.2f}" if u20_v is not None else "N/A")
-        m_cols[3].metric(t["so_m_l10"], f"{l10_v:,.2f}" if l10_v is not None else "N/A")
-        m_cols[4].metric(t["so_m_vix_chg"], f"{vix_chg_v:+.2f}%")
+            m_cols = st.columns(5)
+            m_cols[0].metric(t["so_m_spot"], f"{spot_v:,.2f}")
+            m_cols[1].metric(t["so_m_u10"], f"{u10_v:,.2f}" if u10_v is not None else "N/A")
+            m_cols[2].metric(t["so_m_u20"], f"{u20_v:,.2f}" if u20_v is not None else "N/A")
+            m_cols[3].metric(t["so_m_l10"], f"{l10_v:,.2f}" if l10_v is not None else "N/A")
+            m_cols[4].metric(t["so_m_vix_chg"], f"{vix_chg_v:+.2f}%")
 
-        if not df_so_win.empty:
             so_chart_df = pd.DataFrame({
                 "Date": df_so_win.index.strftime("%Y-%m-%d"),
                 "Close": df_so_win["Close"].round(2),
@@ -2003,76 +2007,76 @@ with tab_second:
             )
             st.altair_chart(so_chart, use_container_width=True)
 
-        fwd_col_map = {"21D": "Fwd_21D", "63D": "Fwd_63D", "126D": "Fwd_126D", "252D": "Fwd_252D"}
-        active_fwd_col = fwd_col_map.get(so_h_code, "Fwd_126D")
-        so_h_short = t["horizons"][so_h_code].split("—")[0].strip()
+            fwd_col_map = {"21D": "Fwd_21D", "63D": "Fwd_63D", "126D": "Fwd_126D", "252D": "Fwd_252D"}
+            active_fwd_col = fwd_col_map.get(so_h_code, "Fwd_126D")
+            so_h_short = t["horizons"][so_h_code].split("—")[0].strip()
 
-        st.subheader(t["so_hist_header"].format(horizon=so_h_short))
-        stat_rows = []
-        for sk in ["first_wave_trap", "second_dip_panic", "second_stabilize", "confirmed_reversal", "dormant"]:
-            sub_s = df_so_all[df_so_all["State"] == sk]
-            s_lbl, _, _ = t["so_states"][sk]
-            r_sel = sub_s[active_fwd_col].dropna()
-            win_sel = f"{(r_sel > 0).mean() * 100.0:.1f}%" if not r_sel.empty else "—"
-            avg_sel = f"{r_sel.mean():+.2f}%" if not r_sel.empty else "—"
-            stat_rows.append({
-                "二階燈號 / Regime": s_lbl,
-                "歷史天數": int(len(sub_s)),
-                f"{so_h_short} 正報酬比例": win_sel,
-                f"{so_h_short} 平均報酬": avg_sel,
-            })
-        st.dataframe(pd.DataFrame(stat_rows), use_container_width=True, hide_index=True)
-
-        st.subheader(t["so_log_header"])
-        active_df = df_so_all[df_so_all["State"] != "dormant"].tail(10).iloc[::-1]
-        if active_df.empty:
-            st.info("目前歷史序列中尚無非休眠燈號觸發紀錄。")
-        else:
-            l_cols = t["so_log_cols"]
-            log_rows = []
-            for dt_idx, r in active_df.iterrows():
-                s_lbl, _, _ = t["so_states"].get(r["State"], (r["State"], "", ""))
-                sel_val = r.get(active_fwd_col, np.nan)
-                log_rows.append({
-                    l_cols[0]: dt_idx.strftime("%Y-%m-%d"),
-                    l_cols[1]: s_lbl,
-                    l_cols[2]: f"{float(r['Close']):,.2f}",
-                    l_cols[3]: f"{float(r['VIX']):.2f}" if pd.notna(r["VIX"]) else "N/A",
-                    l_cols[4]: f"{float(r['VIX_Pct_Chg'] * 100.0):+.2f}%" if pd.notna(r["VIX_Pct_Chg"]) else "N/A",
-                    l_cols[5]: f"{float(r['Fwd_10D']):+.2f}%" if pd.notna(r["Fwd_10D"]) else "—",
-                    l_cols[6]: f"{float(sel_val):+.2f}%" if pd.notna(sel_val) else "—",
+            st.subheader(t["so_hist_header"].format(range_lbl=range_lbl_now, horizon=so_h_short))
+            stat_rows = []
+            for sk in ["first_wave_trap", "second_dip_panic", "second_stabilize", "confirmed_reversal", "dormant"]:
+                sub_s = df_so_win[df_so_win["State"] == sk]
+                s_lbl, _, _ = t["so_states"][sk]
+                r_sel = sub_s[active_fwd_col].dropna()
+                win_sel = f"{(r_sel > 0).mean() * 100.0:.1f}%" if not r_sel.empty else "—"
+                avg_sel = f"{r_sel.mean():+.2f}%" if not r_sel.empty else "—"
+                stat_rows.append({
+                    "二階燈號 / Regime": s_lbl,
+                    "區間天數": int(len(sub_s)),
+                    f"{so_h_short} 正報酬比例": win_sel,
+                    f"{so_h_short} 平均報酬": avg_sel,
                 })
-            st.dataframe(pd.DataFrame(log_rows), use_container_width=True, hide_index=True)
+            st.dataframe(pd.DataFrame(stat_rows), use_container_width=True, hide_index=True)
 
-        so_snapshot_str = (
-            f"Tab:SecondOrder | Asset:{so_asset} | Horizon:{so_h_code} | Range:{so_range} | State:{cur_state_key} | "
-            f"Close:{spot_v:.2f} | U10:{u10_v if u10_v is not None else 'NA'} | "
-            f"U20:{u20_v if u20_v is not None else 'NA'} | L10:{l10_v if l10_v is not None else 'NA'} | "
-            f"VIX:{vix['vix']} (dVIX:{vix_chg_v:+.2f}%) | CNN:{cnn['score']} | AAII:{aaii['bearish']}%"
-        )
+            st.subheader(t["so_log_header"].format(range_lbl=range_lbl_now))
+            active_df = df_so_win[df_so_win["State"] != "dormant"].tail(10).iloc[::-1]
+            if active_df.empty:
+                st.info("選定觀察區間內尚無非休眠燈號觸發紀錄。")
+            else:
+                l_cols = t["so_log_cols"]
+                log_rows = []
+                for dt_idx, r in active_df.iterrows():
+                    s_lbl, _, _ = t["so_states"].get(r["State"], (r["State"], "", ""))
+                    sel_val = r.get(active_fwd_col, np.nan)
+                    log_rows.append({
+                        l_cols[0]: dt_idx.strftime("%Y-%m-%d"),
+                        l_cols[1]: s_lbl,
+                        l_cols[2]: f"{float(r['Close']):,.2f}",
+                        l_cols[3]: f"{float(r['VIX']):.2f}" if pd.notna(r["VIX"]) else "N/A",
+                        l_cols[4]: f"{float(r['VIX_Pct_Chg'] * 100.0):+.2f}%" if pd.notna(r["VIX_Pct_Chg"]) else "N/A",
+                        l_cols[5]: f"{float(r['Fwd_10D']):+.2f}%" if pd.notna(r["Fwd_10D"]) else "—",
+                        l_cols[6]: f"{float(sel_val):+.2f}%" if pd.notna(sel_val) else "—",
+                    })
+                st.dataframe(pd.DataFrame(log_rows), use_container_width=True, hide_index=True)
 
-        with st.expander(t["so_snap_expander"], expanded=False):
-            st.code(so_snapshot_str, language=None)
+            so_snapshot_str = (
+                f"Tab:SecondOrder | Asset:{so_asset} | Horizon:{so_h_code} | Range:{so_range} (WindowEvaluated) | State:{cur_state_key} | "
+                f"Close:{spot_v:.2f} | U10:{u10_v if u10_v is not None else 'NA'} | "
+                f"U20:{u20_v if u20_v is not None else 'NA'} | L10:{l10_v if l10_v is not None else 'NA'} | "
+                f"VIX:{vix['vix']} (dVIX:{vix_chg_v:+.2f}%) | CNN:{cnn['score']} | AAII:{aaii['bearish']}%"
+            )
 
-        render_survey_lab_block(
-            container_key="survey_so_lab_box",
-            session_voted_key="so_voted_in_session",
-            session_animal_key="so_thank_animal",
-            selected_lang=selected_lang,
-            data=data,
-            cnn=cnn,
-            vix=vix,
-            aaii=aaii,
-            lights=lights,
-            win_rates=win_rates,
-            h_code=so_h_code,
-            win_val=win_rates.get(so_h_code, win_rates["126D"])["final_win_rate"],
-            active_chart_range=so_range,
-            viewed_snapshot_str=so_snapshot_str,
-            form_action_url=SECOND_ORDER_FORM_ACTION_URL,
-            entry_map=second_order_entry_map,
-            extra_lead_note="📌 本頁紅燈對應上一頁綠燈（兩頁對做）——你相信第幾層思考？",
-        )
+            with st.expander(t["so_snap_expander"], expanded=False):
+                st.code(so_snapshot_str, language=None)
+
+            render_survey_lab_block(
+                container_key="survey_so_lab_box",
+                session_voted_key="so_voted_in_session",
+                session_animal_key="so_thank_animal",
+                selected_lang=selected_lang,
+                data=data,
+                cnn=cnn,
+                vix=vix,
+                aaii=aaii,
+                lights=lights,
+                win_rates=win_rates,
+                h_code=so_h_code,
+                win_val=win_rates.get(so_h_code, win_rates["126D"])["final_win_rate"],
+                active_chart_range=so_range,
+                viewed_snapshot_str=so_snapshot_str,
+                form_action_url=SECOND_ORDER_FORM_ACTION_URL,
+                entry_map=second_order_entry_map,
+                extra_lead_note="📌 本頁紅燈對應上一頁綠燈（兩頁對做）——你相信第幾層思考？",
+            )
 
 with tab_brief:
     st.subheader(t["brief_title"])
