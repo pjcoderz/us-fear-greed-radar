@@ -186,7 +186,6 @@ I18N = {
         "#### 2-2 恐慌指數二階思考相關文獻\n\n"
         "- **Marks, H. (2011).** *The most important thing: Uncommon sense for the thoughtful investor*. Columbia University Press.\n"
         "- **Soros, G. (1987).** *The alchemy of finance: Reading the mind of the market*. Wiley.\n"
-        "- **Keynes, J. M. (1936).** *The general theory of employment, interest and money*. Macmillan.\n"
         "- **Hirshleifer, D., & Teoh, S. H. (2003).** Herd behaviour and cascading in capital markets: A review and synthesis. *European Financial Management*, *9*(1), 25–66. https://doi.org/10.1111/1468-036x.00207\n"
         "- **Kahneman, D., & Tversky, A. (1979).** Prospect theory: An analysis of decision under risk. *Econometrica*, *47*(2), 263–292. https://doi.org/10.2307/1914185\n"
         "- **Lo, A. W. (2004).** The adaptive markets hypothesis: Market efficiency from an evolutionary perspective. *The Journal of Portfolio Management*, *30*(5), 15–29. https://doi.org/10.3905/jpm.2004.442611\n"
