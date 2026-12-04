@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-04 14:29 UTC+8",
+  "updated_at": "2026-12-04 19:11 UTC+8",
   "alert_threshold": 90.0,
   "sp500": {
     "close": 7405.98,
@@ -11,8 +11,8 @@
     "prev_close": 47.11
   },
   "vix": {
-    "vix": 18.46,
-    "vix_prev": 18.38
+    "vix": 20.5,
+    "vix_prev": 18.46
   },
   "aaii": {
     "date": "2026-11-19",
@@ -23,23 +23,23 @@
   },
   "lights": {
     "cnn_level": "red",
-    "vix_level": "red",
+    "vix_level": "yellow",
     "aaii_level": "yellow",
     "green_count": 0
   },
   "win_rates": {
     "21D": {
-      "final_win_rate": 68.99,
-      "win_cnn": 68.76,
-      "win_vix": 63.22,
+      "final_win_rate": 69.0,
+      "win_cnn": 68.78,
+      "win_vix": 63.23,
       "aaii_bonus": 3.0,
       "sp_avg_ret": 1.11,
       "ndx_avg_ret": 1.95,
-      "sample_size": 3439
+      "sample_size": 3440
     },
     "63D": {
-      "final_win_rate": 75.04,
-      "win_cnn": 75.42,
+      "final_win_rate": 75.02,
+      "win_cnn": 75.38,
       "win_vix": 68.66,
       "aaii_bonus": 3.0,
       "sp_avg_ret": 3.22,
@@ -48,7 +48,7 @@
     },
     "126D": {
       "final_win_rate": 76.36,
-      "win_cnn": 78.08,
+      "win_cnn": 78.1,
       "win_vix": 68.63,
       "aaii_bonus": 3.0,
       "sp_avg_ret": 5.61,
@@ -56,8 +56,8 @@
       "sample_size": 3436
     },
     "252D": {
-      "final_win_rate": 80.21,
-      "win_cnn": 82.0,
+      "final_win_rate": 80.22,
+      "win_cnn": 82.01,
       "win_vix": 72.42,
       "aaii_bonus": 3.0,
       "sp_avg_ret": 9.38,
@@ -68,25 +68,25 @@
   "second_order": {
     "SP500": {
       "asset": "S&P 500 (SP500)",
-      "state": "dormant",
-      "label": "⚪ 休眠燈",
-      "note": "近期無雙燈／三燈恐慌背景且無二次探底或轉強訊號，維持常態觀察。",
+      "state": "second_stabilize",
+      "label": "🟡 二次止跌",
+      "note": "恐慌不再惡化且價格不再破底，進入二次止跌觀察與小額試單階段，仍須防範假止跌。",
       "close": 7405.98,
-      "upper_10": 7404.2,
+      "upper_10": 7405.98,
       "upper_20": 7619.38,
-      "vix_pct_chg": 0.44,
-      "is_alert": false
+      "vix_pct_chg": 11.05,
+      "is_alert": true
     },
     "NDX": {
       "asset": "NASDAQ-100 (NDX)",
-      "state": "dormant",
-      "label": "⚪ 休眠燈",
-      "note": "近期無雙燈／三燈恐慌背景且無二次探底或轉強訊號，維持常態觀察。",
+      "state": "second_stabilize",
+      "label": "🟡 二次止跌",
+      "note": "恐慌不再惡化且價格不再破底，進入二次止跌觀察與小額試單階段，仍須防範假止跌。",
       "close": 27610.99,
-      "upper_10": 27523.77,
+      "upper_10": 27610.99,
       "upper_20": 28374.25,
-      "vix_pct_chg": 0.44,
-      "is_alert": false
+      "vix_pct_chg": 11.05,
+      "is_alert": true
     }
   }
 }
